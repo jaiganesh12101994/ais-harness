@@ -16,7 +16,7 @@ import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory
 
 /** One machine a Session's tool calls may run on. */
 export type AllowedHost =
-  /** The machine dsh runs on, where calls use the Session's working directory. */
+  /** The machine ais runs on, where calls use the Session's working directory. */
   | { readonly kind: 'local' }
   /** An execution host, by its registry handle, and the directory there that relative paths resolve against. */
   | { readonly kind: 'exec-host'; readonly id: string; readonly cwd: string }

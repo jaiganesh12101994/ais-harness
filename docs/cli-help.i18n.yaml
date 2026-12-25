@@ -5,36 +5,36 @@
 /:
   en: d11ca88bdc409249
   zh: d11ca88bdc409249
-/dsh-cli-help:
-  en: b7174eab3476579d
-  zh: 5ddab967320e3cff
-/dsh-cli-help/contents:
-  en: 31bb2df46519e8c4
-  zh: 81922979d1d60a86
-/dsh-cli-help/dsh:
-  en: e0695abcf7d8b521
-  zh: 712c23b3c8a115ca
-/dsh-cli-help/dsh-plugin:
-  en: adad99c125d0ac51
-  zh: f11024971184f737
-/dsh-cli-help/dsh-acp:
-  en: 2268bd3e0a355896
-  zh: 6e6915012df5d734
-/dsh-cli-help/dsh-cua-mcp:
-  en: de9600e0fee62ad8
-  zh: 968425d97c41d6ae
-/dsh-cli-help/dsh-headless:
-  en: 878a1dd78017964d
-  zh: bb43d91b4beb9bda
-/dsh-cli-help/dsh-sdk:
-  en: 701f239c5157dedb
-  zh: ee11be2932b05ce4
-/dsh-cli-help/dsh-sdk-minimal:
-  en: ee007f3fc95d1813
-  zh: 4e42ef72c9df4c44
-/dsh-cli-help/dsh-sdk-preset:
-  en: 7a450daf089fb347
-  zh: 2006ee799307e13d
-/dsh-cli-help/dsh-web:
-  en: 5d073104e8954cc8
-  zh: 91cd28f7c6ac96ac
+/ais-cli-help:
+  en: 526f399d336df76b
+  zh: 52a009c7d9b20552
+/ais-cli-help/contents:
+  en: ca5e2c614dae99bb
+  zh: e0087b10344cb477
+/ais-cli-help/ais:
+  en: c41ea7c7f2d067fe
+  zh: c93ad6edd9f7cd01
+/ais-cli-help/ais-plugin:
+  en: 7022113fb552a661
+  zh: 7359ff1c874bfb04
+/ais-cli-help/ais-acp:
+  en: 6eb666fca1ec29a8
+  zh: 6b623117d66c08cb
+/ais-cli-help/ais-cua-mcp:
+  en: 7189184811b78e15
+  zh: 53b633fb2acc7d15
+/ais-cli-help/ais-headless:
+  en: 0a63e7e962a26341
+  zh: 80fd4c3755ca67f4
+/ais-cli-help/ais-sdk:
+  en: 16067a5c80196e11
+  zh: 91659f26be5d7f1d
+/ais-cli-help/ais-sdk-minimal:
+  en: 98088beafcfda3f8
+  zh: 7b3d6c810b58fdda
+/ais-cli-help/ais-sdk-preset:
+  en: 50e0fe8da941328b
+  zh: 42a5d5997c15b76c
+/ais-cli-help/ais-web:
+  en: 314ab84835a829a8
+  zh: 8fdde221c0c5e28e

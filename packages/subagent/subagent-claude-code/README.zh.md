@@ -29,7 +29,7 @@ kind: "package-bundle"
 
 ### 安装 Bundle
 
-官方条目可离线显示。启用时，普通 bundle 安装器会安装[当前 DSH 安装对应的目标](../../boot/plugin-manager/README.zh.md#use-this-package)并选择其配置层。此层注册提供方和全局工具 `subagent_claude_code`。实际委派时才会启动原生进程。安装器提示需要重启时，请重启应用。
+官方条目可离线显示。启用时，普通 bundle 安装器会安装[当前 AIS 安装对应的目标](../../boot/plugin-manager/README.zh.md#use-this-package)并选择其配置层。此层注册提供方和全局工具 `subagent_claude_code`。实际委派时才会启动原生进程。安装器提示需要重启时，请重启应用。
 
 关闭只会取消选择配置层，保留已安装的包。移除是独立的包操作。启用或关闭组合包会在运行中的 Host 注册或移除该工具。如果当前预设允许使用该工具，变更从下一次模型请求起生效。
 

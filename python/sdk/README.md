@@ -1,8 +1,8 @@
-# DeepSeek Harness Python SDK
+# AIS Harness Python SDK
 
 English | [中文](README.zh.md)
 
-Python subprocess SDK for driving DeepSeek Harness over newline-delimited JSON-RPC on stdio. Install `deepseek-harness-sdk`; it installs the exact same-version `deepseek-harness-runtime-bin` wheel for the current platform.
+Python subprocess SDK for driving AIS Harness over newline-delimited JSON-RPC on stdio. Install `deepseek-harness-sdk`; it installs the exact same-version `deepseek-harness-runtime-bin` wheel for the current platform.
 
 ```sh
 python -m pip install deepseek-harness-sdk
@@ -28,9 +28,9 @@ The authoring environment is independently optional through `deepseek_harness_ru
 
 ## Start a runtime
 
-The Python SDK has no separate application entrypoint. It launches the bundled `dsh` CLI with `--profile sdk`; the selected profile owns the JSON-RPC server, agent composition, credentials, persistence, tools, and shutdown behavior. Pass `profile="sdk-preset"` to run Agents composed from the Web app's agent presets; the [SDK preset bundle](../../packages/bundle/sdk-preset/README.md) describes preset selection and patches.
+The Python SDK has no separate application entrypoint. It launches the bundled `ais` CLI with `--profile sdk`; the selected profile owns the JSON-RPC server, agent composition, credentials, persistence, tools, and shutdown behavior. Pass `profile="sdk-preset"` to run Agents composed from the Web app's agent presets; the [SDK preset bundle](../../packages/bundle/sdk-preset/README.md) describes preset selection and patches.
 
-Every launch requires an explicit Harness home. Pass `dsh_home` or provide a non-empty `DSH_HOME` in the child environment. The SDK deliberately never discovers `~/.dsh`.
+Every launch requires an explicit Harness home. Pass `dsh_home` or provide a non-empty `DSH_HOME` in the child environment. The SDK deliberately never discovers `~/.ais-harness`.
 
 ```py
 from deepseek_harness import DeepSeekHarness
@@ -50,7 +50,7 @@ print(result.final_response)
 
 `DeepSeekHarness` starts lazily and reuses its runtime until `close()` or context-manager exit. The initial profile handshake has an independent 30-second default bound through `initialize_timeout_seconds`; ordinary activity remains unbounded after its protocol response, whose wait can be limited with `request_timeout_seconds`. A timeout names the selected profile and includes retained runtime diagnostics. `cwd` is the agent workspace; `runtime_cwd` independently selects the subprocess working directory. Both become absolute before launch. `provider`, `model`, optional `reasoning_effort`, and optional positive `max_tokens` are sent during JSON-RPC initialization. `base_url` and `api_key` explicitly override `DEEPSEEK_BASE_URL` and `DEEPSEEK_API_KEY` in the child environment.
 
-The SDK logs every line the runtime writes to stderr, as it arrives, to the Python logger `deepseek_harness.runtime` at `INFO`, prefixed with `dsh runtime[<pid>] stderr:`. That stream carries the runtime's fatal reports, including the stack of an uncaught exception or unhandled rejection that ends the process. A host that configures logging at `INFO`, for example with `logging.basicConfig(level=logging.INFO)`, receives these lines in its own log; without logging configuration Python shows nothing below `WARNING`. Set that logger's level to silence it.
+The SDK logs every line the runtime writes to stderr, as it arrives, to the Python logger `deepseek_harness.runtime` at `INFO`, prefixed with `ais runtime[<pid>] stderr:`. That stream carries the runtime's fatal reports, including the stack of an uncaught exception or unhandled rejection that ends the process. A host that configures logging at `INFO`, for example with `logging.basicConfig(level=logging.INFO)`, receives these lines in its own log; without logging configuration Python shows nothing below `WARNING`. Set that logger's level to silence it.
 
 `harness.resume_session(saved_session_id)` restores persisted history and returns a `Session` ready for `run()`. Save the original session id and reuse its `dsh_home` and workspace. Restoration preserves the stored directory, repairs an interrupted final turn, and sends no new input. Missing, unreadable, incompatible, or occupied sessions raise without creating a replacement. `start_session(id)` only opens a lazy handle; it does not request persisted restoration. This API does not restore shell, browser, or other external processes.
 
@@ -110,15 +110,15 @@ with HarnessClient(HarnessConfig(dsh_home="/absolute/path/to/dsh-home")) as clie
 
 ## Customize plugins
 
-Persistent customization belongs to a `dsh` profile. Initialize the shipped SDK profile and install an external bundle with the runtime wheel's `dsh` command:
+Persistent customization belongs to a `ais` profile. Initialize the shipped SDK profile and install an external bundle with the runtime wheel's `ais` command:
 
 ```sh
 export DSH_HOME=/absolute/path/to/isolated-dsh-home
-dsh --profile sdk --dump-default-config >/dev/null
-dsh plugin --profile sdk add file:/absolute/path/to/my-plugin-bundle
+ais --profile sdk --dump-default-config >/dev/null
+ais plugin --profile sdk add file:/absolute/path/to/my-plugin-bundle
 ```
 
-The `file:` form installs the local bundle into the profile package tree, where its peer imports reach the bundled installation fallback. The profile manifest records installed dependencies and ordered bundle layers; its `$DSH_HOME/profiles/sdk/cordis.patch.yml` is the persistent user patch. `dsh plugin` needs `pnpm` only when managing external packages. Running the SDK does not require system Node.js.
+The `file:` form installs the local bundle into the profile package tree, where its peer imports reach the bundled installation fallback. The profile manifest records installed dependencies and ordered bundle layers; its `$DSH_HOME/profiles/sdk/cordis.patch.yml` is the persistent user patch. `ais plugin` needs `pnpm` only when managing external packages. Running the SDK does not require system Node.js.
 
 For an invocation-specific change, pass one or more patch files. They become absolute and are forwarded in order after the profile and home patch layers:
 
@@ -131,7 +131,7 @@ with DeepSeekHarness(
     result = harness.run("Make the requested code change.")
 ```
 
-`profile` may select another existing profile, but that composition must retain `@deepseek-ai/dsh-sdk-app` or another `@deepseek-ai/dsh-sdk-jsonrpc-server` row. Misconfiguration fails during CLI boot or SDK initialization; there is no complete-config fallback. `dsh_bin` may select another `dsh` executable while preserving the same profile grammar. Arbitrary argv replacement remains an internal fake-runtime test adapter, not public API.
+`profile` may select another existing profile, but that composition must retain `@deepseek-ai/dsh-sdk-app` or another `@deepseek-ai/dsh-sdk-jsonrpc-server` row. Misconfiguration fails during CLI boot or SDK initialization; there is no complete-config fallback. `dsh_bin` may select another `ais` executable while preserving the same profile grammar. Arbitrary argv replacement remains an internal fake-runtime test adapter, not public API.
 
 `provider` selects a provider route registered by the chosen Cordis composition; `model` is the model id resolved by that adapter. `reasoning_effort` is an optional non-empty adapter-owned identifier for that exact route; omission preserves the model's own default. `max_tokens` is an optional positive per-request output-token cap for the root agent and its in-process descendants; omission leaves the provider default in control. Initialization rejects a missing adapter, unavailable model, or unsupported effort before a prompt runs. Compaction summaries keep the separate limit configured by their compaction plugin. The bundled default composition registers `deepseek-official`. A custom composition can mount `llm-pi-ai`, configure provider-specific credentials/endpoints there, and select any provider/model present in pi-ai's installed catalog.
 

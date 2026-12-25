@@ -1,4 +1,4 @@
-/** Required budget for the time a large projection cache adds to `dsh --profile web` startup. */
+/** Required budget for the time a large projection cache adds to `ais --profile web` startup. */
 
 import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { availableParallelism, cpus, tmpdir } from 'node:os'
@@ -31,7 +31,7 @@ const IO_SHARE = 0.05
 
 const CASE: BenchmarkCase = {
   id: 'web-startup/projection-cache',
-  measures: `Built dsh --profile web launch until it prints its URL, with an empty home and with ${MEASURED_RECORDS.toLocaleString('en-US')} `
+  measures: `Built ais --profile web launch until it prints its URL, with an empty home and with ${MEASURED_RECORDS.toLocaleString('en-US')} `
     + 'projection-cache records of the measured size distribution.',
   affects: 'Starting the Web GUI, desktop app, or headless run for a user with thousands of Sessions.',
 }

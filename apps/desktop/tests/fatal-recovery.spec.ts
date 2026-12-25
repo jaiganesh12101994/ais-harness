@@ -32,7 +32,7 @@ async function shown(operations: { show: ReturnType<typeof vi.fn> }): Promise<vo
   await vi.waitFor(() => { expect(operations.show).toHaveBeenCalled() })
 }
 
-const REPORT_PATH = 'C:\\Users\\someone\\AppData\\Roaming\\DeepSeek Harness\\logs\\crash-2026-09-22T10-30-00-000Z-host.log'
+const REPORT_PATH = 'C:\\Users\\someone\\AppData\\Roaming\\AIS Harness\\logs\\crash-2026-09-22T10-30-00-000Z-host.log'
 
 afterEach(() => { vi.restoreAllMocks() })
 
@@ -354,11 +354,11 @@ it.each([false, true])('keeps the original attachment when revealing after a rec
   expect(operations.revealReport).toHaveBeenCalledExactlyOnceWith(REPORT_PATH)
 })
 
-const CREDENTIALS_PATH = 'C:\\Users\\someone\\.dsh\\.credentials.yaml'
+const CREDENTIALS_PATH = 'C:\\Users\\someone\\.ais-harness\\.credentials.yaml'
 
 /** The Host failure the shell receives when the credentials provider rejects its document at startup. */
 function credentialsFailure(issue: CredentialsDocumentIssue = { kind: 'syntax', line: 5, column: 1 }): DesktopHostFatalError {
-  const error = new DesktopHostFatalError('dsh: startup failed: 1 required plugin did not activate', undefined)
+  const error = new DesktopHostFatalError('ais: startup failed: 1 required plugin did not activate', undefined)
   error.cause = invalidCredentialsDocument(CREDENTIALS_PATH, issue, 'credentials-local: the Host rejected the document')
   return error
 }
@@ -582,7 +582,7 @@ it('falls back to the format reason for an entry with neither a name nor a posit
 })
 
 it('carries the reset notice into the restart that follows a reset and into no other restart', () => {
-  const launched = ['/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness', '--updated']
+  const launched = ['/Applications/AIS Harness.app/Contents/MacOS/AIS Harness', '--updated']
   expect(relaunchArguments(launched, 'credentials-reset')).toEqual(['--updated', CREDENTIALS_RESET_ARGUMENT])
   // The process a reset relaunched restarts again for another reason: the notice must not follow it.
   const afterReset = [...launched, CREDENTIALS_RESET_ARGUMENT]

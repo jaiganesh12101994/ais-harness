@@ -267,7 +267,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Launcher-owned profile data',
     mode: 'core',
     consumers: ['plugin-manager'],
-    note: 'The dsh launcher supplies data-only profile locations and composition inputs; reload scheduling belongs to dsh-hmr.',
+    note: 'The ais launcher supplies data-only profile locations and composition inputs; reload scheduling belongs to dsh-hmr.',
   },
   {
     key: 'connection',
@@ -1346,7 +1346,7 @@ function stripYamlScalar(value: string): string {
 
 const BASE_COMPOSITION = {
   id: 'dsh_base',
-  title: 'DSH Base Composition',
+  title: 'AIS Base Composition',
   label: 'packages/bundle/base/cordis.patch.yml',
   config: 'packages/bundle/base/cordis.patch.yml',
   summary: 'The dsh-base bundle patch shared by the web, headless, sdk, sdk-preset, and acp profiles; their mode bundles and user layers patch over it, while sdk-minimal owns a separate standalone tree.',

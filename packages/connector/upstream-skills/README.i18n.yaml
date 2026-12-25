@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/connector/upstream-skills/README.md
 /:
-  en: 2901b7fe88b3d1e8
-  zh: 231b9b01a75b317f
+  en: a2072ecb9cd67b97
+  zh: 300894ed89e80d5d
 /deepseek-ai-dsh-upstream-skills:
   en: f3158e9291ae2f3d
   zh: 58b89910c6fa6980
 /deepseek-ai-dsh-upstream-skills/summary:
-  en: 985af9365ec4f322
-  zh: 62bf184310772f11
+  en: a3e3b2f528845016
+  zh: 48b004caa6419446
 /deepseek-ai-dsh-upstream-skills/table-of-contents:
   en: d152484eb41ac6b4
   zh: 5b6bd00fce5371c3
@@ -30,8 +30,8 @@
   en: 0633b5470e6b4e6c
   zh: 419916b5b305aa7d
 /deepseek-ai-dsh-upstream-skills/use-this-package/replaced-pins:
-  en: 543da0e2871bec3d
-  zh: ed80c0c59040440b
+  en: b07c2d219af5215e
+  zh: 60e95297a92935cd
 /deepseek-ai-dsh-upstream-skills/use-this-package/pinning-a-commit:
   en: ea5587081cc3b471
   zh: e0993a154ae79dc1

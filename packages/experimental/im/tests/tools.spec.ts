@@ -369,7 +369,7 @@ describe('im tool registration', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.ais-harness/im',
         },
       },
     })
@@ -430,7 +430,7 @@ describe('im tool registration', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.ais-harness/im',
         },
       },
     })
@@ -528,7 +528,7 @@ describe('im_read and im_history', () => {
     const custom = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 3, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 3, fileDir: '.ais-harness/im',
         },
       },
     })
@@ -545,7 +545,7 @@ describe('im_read and im_history', () => {
     const large = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 600, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 600, maxMemberPages: 10, fileDir: '.ais-harness/im',
         },
       },
     })
@@ -564,7 +564,7 @@ describe('im_read and im_history', () => {
     const small = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 2, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 2, maxMemberPages: 10, fileDir: '.ais-harness/im',
         },
       },
     })
@@ -634,7 +634,7 @@ describe('im_read and im_history', () => {
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 80, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 80, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.ais-harness/im',
         },
       },
     })
@@ -858,7 +858,7 @@ describe('im_read_file', () => {
     const result = value(await mounted.call('im_read_file', { id: '1.2' }))
     expect(result).toMatchObject({ id: '1.2', chat: CHAT, file: attachment })
     const path = result.path as string
-    expect(path).toMatch(/^\/work\/\.dsh\/im\/[0-9a-f]{8}\/1\.2-report\.pdf$/)
+    expect(path).toMatch(/^\/work\/\.ais-harness\/im\/[0-9a-f]{8}\/1\.2-report\.pdf$/)
     expect(mounted.fs.writes).toEqual([{ key: path, data }])
   })
 
@@ -993,7 +993,7 @@ describe('im_read_file', () => {
       })
       expect(denied.isError).toBe(true)
       expect(textOf(denied)).toContain('read-only')
-      expect(existsSync(join(workspace, '.dsh'))).toBe(false)
+      expect(existsSync(join(workspace, '.ais-harness'))).toBe(false)
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
@@ -1044,7 +1044,7 @@ describe('im_read_file', () => {
       expect(new Uint8Array(await readFile(stagedPath))).toEqual(data)
 
       // Staging outside the session's workspace (even under the deployment fallback) is refused by the session policy.
-      config.tools.fileDir = '../fallback/.dsh/im'
+      config.tools.fileDir = '../fallback/.ais-harness/im'
       const escaped = await executeToolFixture(ctx, {
         name: 'im_read_file',
         arguments: { id: '1.2' },
@@ -1053,7 +1053,7 @@ describe('im_read_file', () => {
         agent,
       })
       expect(escaped.isError).toBe(true)
-      expect(existsSync(join(fallbackDir, '.dsh'))).toBe(false)
+      expect(existsSync(join(fallbackDir, '.ais-harness'))).toBe(false)
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
@@ -1102,7 +1102,7 @@ describe('model-visible surface', () => {
     const readOnlyMount = await mount({
       config: {
         tools: {
-          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: true, maxReadBytes: 65536, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.ais-harness/im',
         },
       },
     })
@@ -1251,7 +1251,7 @@ describe('thread chat root access, resolve-chat routing, subagent idempotency, a
     const mounted = await mount({
       config: {
         tools: {
-          readOnly: false, maxReadBytes: 10, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.dsh/im',
+          readOnly: false, maxReadBytes: 10, maxHistoryItems: 50, maxMembers: 200, maxMemberPages: 10, fileDir: '.ais-harness/im',
         },
       },
     })

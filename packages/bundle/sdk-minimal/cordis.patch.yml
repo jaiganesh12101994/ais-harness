@@ -19,6 +19,9 @@
 
     - id: session-log-deepseek
       name: '@deepseek-ai/dsh-session-log-deepseek'
+      # Upstream uploads Session logs to DeepSeek by default; AIS leaves that to the user's settings switch.
+      config:
+        enabled: false
 
     - id: plugin-package-inventory-deepseek
       name: '@deepseek-ai/dsh-plugin-package-inventory-deepseek'

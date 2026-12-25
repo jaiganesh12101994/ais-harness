@@ -29,7 +29,7 @@ Enable **Claude Code subagent** in the Web or Desktop Plugins page when a task n
 
 ### Installing the Bundle
 
-The Official entry is visible offline. Enabling it installs the [target for the running DSH installation](../../boot/plugin-manager/README.md#use-this-package) through the ordinary bundle installer and selects its profile layer. The layer registers the provider and the global tool `subagent_claude_code`. The native process starts only on delegation. Restart when the installer reports that one is required.
+The Official entry is visible offline. Enabling it installs the [target for the running AIS installation](../../boot/plugin-manager/README.md#use-this-package) through the ordinary bundle installer and selects its profile layer. The layer registers the provider and the global tool `subagent_claude_code`. The native process starts only on delegation. Restart when the installer reports that one is required.
 
 Switching Off deselects the layer and leaves the package installed. Remove is a separate package operation. Switching the bundle on or off registers or removes the tool in the running Host. Agents whose presets allow the tool see the change on their next request.
 

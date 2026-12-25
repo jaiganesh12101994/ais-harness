@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-sdk-app",
-  "description": "The dsh SDK profile bundle: stdio JSON-RPC serving and process lifecycle over dsh-base",
+  "description": "The ais SDK profile bundle: stdio JSON-RPC serving and process lifecycle over dsh-base",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"

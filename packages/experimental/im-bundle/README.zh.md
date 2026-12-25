@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用方式
 
-按包名安装本组合包：运行 `dsh plugin --profile web add @deepseek-ai/dsh-im-bundle`，或在插件管理器的“添加插件”对话框中输入 `@deepseek-ai/dsh-im-bundle`。安装后，它会出现在已安装的插件中，可以在那里关闭或移除。IM 条目随该 profile 的进程运行，并随之停止。
+按包名安装本组合包：运行 `ais plugin --profile web add @deepseek-ai/dsh-im-bundle`，或在插件管理器的“添加插件”对话框中输入 `@deepseek-ai/dsh-im-bundle`。安装后，它会出现在已安装的插件中，可以在那里关闭或移除。IM 条目随该 profile 的进程运行，并随之停止。
 
 ### 创建机器人
 

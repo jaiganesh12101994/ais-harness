@@ -21,7 +21,7 @@
   "scripts": {
     "review": "node scripts/review-workbench/src/cli.ts",
     "prepare:primary-runtime": "tsx scripts/primary-runtime/prepare.ts",
-    "build": "tsx scripts/build.ts --stage-dsh-docs",
+    "build": "tsx scripts/build.ts --profile official --stage-dsh-docs",
     "build:artifacts": "tsx scripts/build.ts --scope artifacts",
     "build:check": "tsx scripts/build.ts --scope check",
     "build:bench": "npm run build:native-system && npm run build:lib && tsdown --config-loader native --config benchmarks/tsdown.config.ts",
@@ -238,6 +238,7 @@
     "release:pack": "tsx scripts/release/pack.ts",
     "release:verify-packed-install": "tsx scripts/release/verify-packed-install.ts",
     "release:publish": "tsx scripts/release/publish.ts",
+    "ais": "node --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts",
     "dsh": "node --heapsnapshot-near-heap-limit=1 --report-on-fatalerror --import tsx/esm apps/cli/src/bin.ts",
     "demo:ptc": "node scripts/demo-ptc.mjs",
     "demo:inspector": "node --import tsx/esm apps/cli/src/bin.ts web --patch ./packages/experimental/inspector/cordis.source.patch.yml",

@@ -198,10 +198,10 @@ describe('repository build steps', () => {
   })
 
   it('skips the animator with a warning when its toolchain is not installed, and fails when the check itself fails', () => {
-    const missing = animatorBuild(root, 'win32', () => ({ status: 2, stderr: 'cua-animations: the .NET SDK is not installed\n' }))
+    const missing = animatorBuild(root, 'win32', () => ({ status: 2, stderr: 'cua-animations: the .NET 10 SDK is not installed\n' }))
     expect(missing).toEqual({
       build: false,
-      warning: 'build: skipping the Computer Use animator: cua-animations: the .NET SDK is not installed. Computer Use draws no window '
+      warning: 'build: skipping the Computer Use animator: cua-animations: the .NET 10 SDK is not installed. Computer Use draws no window '
         + 'border or pointer until `pnpm --dir packages/computer-use/cua-animations run build:native` builds it.',
     })
     expect(() => animatorBuild(root, 'darwin', () => ({ status: 1, stderr: 'Unknown option\n' })))

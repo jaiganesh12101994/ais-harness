@@ -269,8 +269,8 @@ export class CodexAppServerWire {
   async initialize(signal: AbortSignal): Promise<void> {
     object(await this.guarded(this.transport.request('initialize', {
       clientInfo: {
-        name: 'deepseek-harness',
-        title: 'DeepSeek Harness',
+        name: 'ais-harness',
+        title: 'AIS Harness',
         version: '0.0.1',
       },
       capabilities: {

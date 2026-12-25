@@ -131,7 +131,7 @@ describe('official connector cards', () => {
     }
   })
 
-  it('installs a connector the profile does not hold at the DSH version and records it enabled', async () => {
+  it('installs a connector the profile does not hold at the AIS version and records it enabled', async () => {
     const f = await connectorCard()
     expect(await f.act('enable')).toEqual(decision('enabled'))
     expect(await f.act('enable')).toEqual(decision('enabled'))

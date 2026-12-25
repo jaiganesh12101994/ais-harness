@@ -66,7 +66,7 @@ describe('the first-party Host inspect providers', () => {
     await ctx.fiber.dispose()
   })
 
-  it('answers the Runtime version query with the running DSH version', async () => {
+  it('answers the Runtime version query with the running AIS version', async () => {
     const ctx = await host()
     await ctx.plugin(DynamicCordisRunnerService, {})
     const agent = { ctx } as never

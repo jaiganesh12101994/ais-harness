@@ -1,4 +1,4 @@
-# The snapshot harness supplies scenario-local .dsh and .agents roots.
+# The snapshot harness supplies scenario-local .ais-harness and .agents roots.
 - id: agent-default-model
   name: '@deepseek-ai/dsh-agent-default-model'
   config:

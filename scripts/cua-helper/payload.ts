@@ -7,7 +7,7 @@ import { z } from 'zod'
 /** Architectures carried by each published macOS provider package. */
 export const CUA_ARCHITECTURES = ['arm64', 'x64'] as const
 /** Native application name shared with the provider receipt. */
-export const CUA_APPLICATION = 'DSH Computer Use.app'
+export const CUA_APPLICATION = 'AIS Computer Use.app'
 /** Completion record written after the selected applications pass distribution checks. */
 export const CUA_MANIFEST = 'cua-helper.json'
 const Architecture = z.enum(CUA_ARCHITECTURES)

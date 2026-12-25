@@ -84,7 +84,7 @@ describe('three-mode acceptance: real-profile base', () => {
   it('completes one real turn, writes through the real tool, and reclaims the workspace', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'liveshare-profile-'))
     try {
-      const home = join(cwd, '.dsh')
+      const home = join(cwd, '.ais-harness')
       const sessions = join(home, 'sessions')
       const profileDir = join(home, 'profiles', 'headless')
       await mkdir(profileDir, { recursive: true })

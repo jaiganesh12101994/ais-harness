@@ -1,7 +1,7 @@
 /**
  * The Connectors section inside the Installed workspace lists official connectors before Experimental plugins,
  * deduplicates installed connectors from the Installed group, switches an installed one, shows a missing one with its
- * packed feature preview, and installs it at the running DSH version.
+ * packed feature preview, and installs it at the running AIS version.
  */
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -171,7 +171,7 @@ const connectorFiles = (name: string, id: string, version: string) => ({
   'index.js': 'export function apply() {}\n',
 })
 
-it('lists official connectors in the Installed workspace section, switches an installed one, previews a missing one, and installs it at the running DSH version', async () => {
+it('lists official connectors in the Installed workspace section, switches an installed one, previews a missing one, and installs it at the running AIS version', async () => {
   const root = await mkdtemp(join(tmpdir(), 'connectors-tab-web-'))
   const owned: { scaffold?: WebScaffold; browser?: Browser } = {}
   onTestFinished(async () => {

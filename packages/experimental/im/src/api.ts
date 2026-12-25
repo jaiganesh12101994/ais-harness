@@ -515,7 +515,7 @@ export interface ImConfig {
     maxMemberPages: number
     /**
      * Session-relative directory `im_read_file` writes a downloaded file into (default
-     * `.dsh/im`); the path a chat file is staged at stays inside the working directory so
+     * `.ais-harness/im`); the path a chat file is staged at stays inside the working directory so
      * the model's own file tools and its subagents can read it.
      */
     fileDir: string

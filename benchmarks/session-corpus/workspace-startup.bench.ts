@@ -21,7 +21,7 @@ const BOOTSTRAP_REALPATH_LIMIT = PROJECTS
 const CASE = {
   id: `session-corpus/workspace-startup-${String(SESSIONS)}`,
   measures: `Cold sessionPersistence.list() and Workspace registry startup over ${SESSIONS.toLocaleString('en-US')} header-only Sessions in ${PROJECTS} project directories.`,
-  affects: 'Starting DSH Web: the Session and Workspace controllers wait for the Workspace registry.',
+  affects: 'Starting AIS Web: the Session and Workspace controllers wait for the Workspace registry.',
 } as const
 
 let root: string

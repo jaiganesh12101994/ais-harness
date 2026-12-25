@@ -353,11 +353,11 @@ export interface ExecHostOpenContext {
   readonly confirm?: (question: ExecHostConfirmation) => Promise<boolean>
 }
 
-/** A copy of one regular file between a trusted dsh host caller and the selected execution host. */
+/** A copy of one regular file between a trusted ais host caller and the selected execution host. */
 export interface ExecHostCopyRequest {
-  /** Upload reads the dsh host's file; download reads the execution host's file. */
+  /** Upload reads the ais host's file; download reads the execution host's file. */
   readonly direction: 'upload' | 'download'
-  /** Absolute path on the dsh host. */
+  /** Absolute path on the ais host. */
   readonly localPath: string
   /** Absolute path in the execution host's native syntax. */
   readonly remotePath: string

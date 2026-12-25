@@ -178,7 +178,7 @@ export function isUserGlobalDirectory(directory: string): boolean {
 
 /**
  * Whether a decoded scope directory is a user-global root in the home directory of a selected execution host, such as
- * `/home/u/.dsh`. Only such a directory is absolute: project scopes are project-relative, and
+ * `/home/u/.ais-harness`. Only such a directory is absolute: project scopes are project-relative, and
  * {@link escapeProjectDisplayPath} keeps them from reading as absolute paths.
  * @param directory - `user-global`, `agents-global`, `.`, a project-relative directory, or an absolute directory.
  * @returns true for an absolute directory in POSIX or Windows form.

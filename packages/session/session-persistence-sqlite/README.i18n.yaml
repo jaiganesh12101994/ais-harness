@@ -21,8 +21,8 @@
   en: ba3e9beb0182a0c3
   zh: a094ed7def7325d6
 /deepseek-ai-dsh-session-persistence-sqlite/use-this-package/query-the-database:
-  en: 257f7dce19e36fa2
-  zh: 3f88a6899aa3c5d0
+  en: 03a2a482b1002830
+  zh: f39ffd571d0cb6e8
 /deepseek-ai-dsh-session-persistence-sqlite/use-this-package/opening-existing-history:
   en: 3e7d7dbce6e73c05
   zh: caf1844290efeda4
@@ -30,8 +30,8 @@
   en: 1f97962dd63424c3
   zh: beb6cd34b242c700
 /deepseek-ai-dsh-session-persistence-sqlite/use-this-package/compact-the-store:
-  en: b907467e8fb17ea6
-  zh: 1ddd845b3909d0a5
+  en: 75a95f4023d6af48
+  zh: 3f8f979bf8679151
 /deepseek-ai-dsh-session-persistence-sqlite/use-this-package/durability-and-shutdown:
   en: c9adc0dab479e1a6
   zh: 53d323222a1535ea

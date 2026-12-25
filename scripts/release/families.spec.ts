@@ -99,7 +99,7 @@ describe('release families', () => {
     ])
   })
 
-  it('bumps private dsh workspaces without adding release tags', () => {
+  it('bumps private ais workspaces without adding release tags', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-release-version-'))
     roots.push(root)
     write(join(root, 'package.json'), '{"version":"0.0.1"}\n')
@@ -120,7 +120,7 @@ describe('release families', () => {
   })
 
   it.each(['0.0.2-alpha.1', '0.0.2-canary.1', '0.0.2-rc.1'])(
-    'accepts the explicit dsh prerelease version %s',
+    'accepts the explicit ais prerelease version %s',
     (version) => {
       const root = mkdtempSync(join(tmpdir(), 'dsh-release-prerelease-'))
       roots.push(root)
@@ -135,7 +135,7 @@ describe('release families', () => {
     },
   )
 
-  it('names one tag for the whole dsh family and one per vendored package', () => {
+  it('names one tag for the whole ais family and one per vendored package', () => {
     const dsh = releaseFamily('dsh')
     const vendor = releaseFamily('vendor')
     const cli = member('apps/cli', '@deepseek-ai/dsh')
@@ -149,7 +149,7 @@ describe('release families', () => {
     expect(vendor.tagFor({ ...cordis, version: '4.0.0-rc.7' })).toBe('vendor-cordis-v4.0.0-rc.7')
   })
 
-  it('assigns alpha and canary dist-tags only to dsh releases', () => {
+  it('assigns alpha and canary dist-tags only to ais releases', () => {
     const dsh = releaseFamily('dsh')
     const vendor = releaseFamily('vendor')
 
@@ -180,7 +180,7 @@ describe('release families', () => {
     expect(() => { vendor.verifyVersions([{ ...members[0]!, version: 'latest' }]) }).toThrow(/unpublishable version/)
   })
 
-  it('requires a current official client build only for dsh artifacts', () => {
+  it('requires a current official client build only for ais artifacts', () => {
     const dsh = releaseFamily('dsh')
     const vendor = releaseFamily('vendor')
     const officialEnvironment = officialClientBuildEnvironment(resolve(import.meta.dirname, '../..'))
@@ -214,7 +214,7 @@ describe('release families', () => {
     ])
   })
 
-  it('publishes on-demand catalog members before dsh without adding installed dependencies', () => {
+  it('publishes on-demand catalog members before ais without adding installed dependencies', () => {
     const dsh = member('apps/cli', '@deepseek-ai/dsh')
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name))
     const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
@@ -228,7 +228,7 @@ describe('release families', () => {
       .toThrow('Official catalog prerequisite')
   })
 
-  it('keeps catalog prerequisites ahead of a dsh peer declaration', () => {
+  it('keeps catalog prerequisites ahead of a ais peer declaration', () => {
     const dsh = member('apps/cli', '@deepseek-ai/dsh')
     const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name, {
       peerDependencies: { '@deepseek-ai/dsh': 'workspace:*' },
@@ -239,7 +239,7 @@ describe('release families', () => {
   })
 
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(
-    'requires exact packed DSH %s while preserving external ranges', (section) => {
+    'requires exact packed AIS %s while preserving external ranges', (section) => {
       const pkg = member('packages/example/provider', '@deepseek-ai/dsh-provider')
       const family = releaseFamily('dsh')
       const manifest = { name: pkg.name, version: pkg.version, [section]: { '@deepseek-ai/dsh-tools': pkg.version, external: '^4.0.0' } }

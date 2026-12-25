@@ -1,6 +1,6 @@
 /**
  * Static comparison of every plugin row of the shipped `sdk-preset` profile with the Desktop composition, read from
- * `dsh --dump-config` without booting. The agent preset declarations must be equal. A Host row compares with the
+ * `ais --dump-config` without booting. The agent preset declarations must be equal. A Host row compares with the
  * Desktop Host row of the same id, and a row enabled on one side only is reported. Rows switched off on both sides
  * are not compared, and neither are Desktop rows of browser UI plugins (`@deepseek-ai/dsh-client-ui-*`), which a
  * composition without a browser cannot mount. Record differences in `presetConfigParityExceptions`.

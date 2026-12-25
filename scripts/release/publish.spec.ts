@@ -157,7 +157,7 @@ describe('release publication channels', () => {
     ]))
   })
 
-  it('uses an explicit channel instead of the dsh prerelease default', async () => {
+  it('uses an explicit channel instead of the ais prerelease default', async () => {
     const fixture = packedRelease(['0.2.1-alpha.1'], [windowsName])
     registry()
 
@@ -318,7 +318,7 @@ describe('release publication channels', () => {
   })
 })
 
-it.each([0, 2])('rejects a DSH release with %i Windows providers before any npm command', async (count) => {
+it.each([0, 2])('rejects an AIS release with %i Windows providers before any npm command', async (count) => {
   const names = ['@deepseek-ai/release-fixture', ...Array<string>(count).fill(windowsName)]
   const fixture = packedRelease(names.map(() => '1.0.0'), names)
   await expect(publishRelease('dsh', fixture.directory, CHANNEL)).rejects.toThrow('exactly one Windows CUA package')

@@ -587,7 +587,7 @@ export class BrowserAuth {
     })
     res.end(req.method === 'HEAD'
       ? undefined
-      : 'dsh web authentication required; reopen the URL printed by dsh web.\n')
+      : 'ais web authentication required; reopen the URL printed by ais web.\n')
   }
 
   private writeUnavailable(req: ConnectionIndexRequest, res: ConnectionIndexResponse): false {

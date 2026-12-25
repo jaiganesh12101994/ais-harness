@@ -25,18 +25,18 @@ afterEach(() => {
 })
 
 describe('dsh path helpers', () => {
-  it('owns the shared default DSH home directory name', () => {
-    expect(DSH_HOME_DIR_NAME).toBe('.dsh')
-    expect(DEFAULT_DSH_HOME_DISPLAY).toBe('~/.dsh')
-    expect(defaultDshHome()).toBe(join(homedir(), '.dsh'))
+  it('owns the shared default AIS home directory name', () => {
+    expect(DSH_HOME_DIR_NAME).toBe('.ais-harness')
+    expect(DEFAULT_DSH_HOME_DISPLAY).toBe('~/.ais-harness')
+    expect(defaultDshHome()).toBe(join(homedir(), '.ais-harness'))
   })
 
   it('expands tilde paths without changing non-tilde paths', () => {
     expect(expandHomePath('~')).toBe(homedir())
-    expect(expandHomePath('~/.dsh')).toBe(join(homedir(), '.dsh'))
-    expect(expandHomePath('~\\.dsh')).toBe(join(homedir(), '.dsh'))
-    expect(expandHomePath('/tmp/.dsh')).toBe('/tmp/.dsh')
-    expect(expandHomePath('~other/.dsh')).toBe('~other/.dsh')
+    expect(expandHomePath('~/.ais-harness')).toBe(join(homedir(), '.ais-harness'))
+    expect(expandHomePath('~\\.ais-harness')).toBe(join(homedir(), '.ais-harness'))
+    expect(expandHomePath('/tmp/.ais-harness')).toBe('/tmp/.ais-harness')
+    expect(expandHomePath('~other/.ais-harness')).toBe('~other/.ais-harness')
   })
 
   it('resolves explicit path before DSH_HOME and the default', () => {
@@ -59,7 +59,7 @@ describe('dsh path helpers', () => {
   })
 
   it('labels a resolved home by whether it is the default root', () => {
-    expect(dshHomeDisplay(resolve(defaultDshHome()))).toBe('~/.dsh')
+    expect(dshHomeDisplay(resolve(defaultDshHome()))).toBe('~/.ais-harness')
     expect(dshHomeDisplay('/some/other/root')).toBe('$DSH_HOME')
   })
 
@@ -88,9 +88,9 @@ describe('dsh path helpers', () => {
   })
 
   it.each([
-    [undefined, join(homedir(), '.dsh')],
-    ['', join(homedir(), '.dsh')],
-    ['   ', join(homedir(), '.dsh')],
+    [undefined, join(homedir(), '.ais-harness')],
+    ['', join(homedir(), '.ais-harness')],
+    ['   ', join(homedir(), '.ais-harness')],
     ['~/env-dsh', join(homedir(), 'env-dsh')],
     ['./relative-dsh', resolve('./relative-dsh')],
   ] as const)('resolves cache paths with DSH_HOME=%j', (home, expectedHome) => {
@@ -116,8 +116,8 @@ describe('dsh path helpers', () => {
   })
 
   it.each([
-    [undefined, join(homedir(), '.dsh')],
-    ['', join(homedir(), '.dsh')],
+    [undefined, join(homedir(), '.ais-harness')],
+    ['', join(homedir(), '.ais-harness')],
     ['~/env-dsh', join(homedir(), 'env-dsh')],
     ['./relative-dsh', resolve('./relative-dsh')],
   ] as const)('resolves category paths with DSH_HOME=%j', (home, expectedHome) => {

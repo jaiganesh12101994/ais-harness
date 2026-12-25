@@ -684,7 +684,7 @@ export async function apply(ctx: Context, config: Config): Promise<() => Promise
 /**
  * Take this host's claim on the owner state directory.
  *
- * A second host on the same DSH home reads the shares without publishing them: it must not move the
+ * A second host on the same AIS home reads the shares without publishing them: it must not move the
  * holder's Relay registrations, and a share operation there would otherwise run against a state
  * another process is serving.
  * @param dir - Directory that holds the owner state file.
@@ -695,7 +695,7 @@ function takeOwnerStateClaim(dir: string): OwnerHostClaim | undefined {
     return claimOwnerHost(dir)
   } catch (error: unknown) {
     if (!(error instanceof OwnerHostClaimHeldError)) throw error
-    console.warn(`[liveshare] the owner state is held by dsh pid ${String(error.holderPid)}; this instance reads the shares without registering them`)
+    console.warn(`[liveshare] the owner state is held by ais pid ${String(error.holderPid)}; this instance reads the shares without registering them`)
     return undefined
   }
 }
@@ -713,7 +713,7 @@ function bundleGroupingOf(titles: ReadonlyMap<string, BundleTitleEntry>): Plugin
 }
 
 function defaultOwnerStateFile(): string {
-  const dshHome = nonEmpty(process.env.DSH_HOME) ?? join(homedir(), '.dsh')
+  const dshHome = nonEmpty(process.env.DSH_HOME) ?? join(homedir(), '.ais-harness')
   return join(dshHome, 'liveshare', 'owner-shares.json')
 }
 

@@ -1,6 +1,6 @@
 # AGENTS.md — Web client stack
 
-Rules for `packages/client/*` (the browser side of the dsh web GUI) plus its build entry `apps/web`. They supplement repo-wide [conventions](../../AGENTS.md#conventions) and [package rules](../AGENTS.md). Read [Web Client architecture](../../docs/subsystems/web-client.md), [Slots](../../docs/subsystems/slots.md), [Conversation](../../docs/subsystems/conversation.md), [Client component rules](../../docs/defensive-patterns/client-components.md), and [Conversation and Session rules](../../docs/defensive-patterns/conversation-and-session.md) before changing the corresponding layer.
+Rules for `packages/client/*` (the browser side of the ais web GUI) plus its build entry `apps/web`. They supplement repo-wide [conventions](../../AGENTS.md#conventions) and [package rules](../AGENTS.md). Read [Web Client architecture](../../docs/subsystems/web-client.md), [Slots](../../docs/subsystems/slots.md), [Conversation](../../docs/subsystems/conversation.md), [Client component rules](../../docs/defensive-patterns/client-components.md), and [Conversation and Session rules](../../docs/defensive-patterns/conversation-and-session.md) before changing the corresponding layer.
 
 Packages here use the directory prefix `@deepseek-ai/dsh-client-<name>`.
 
@@ -115,5 +115,5 @@ Reference examples: `ui-workspace` (complete), `ui-sidebar` / `ui-user-questions
 2. **Three required registrations:** `tsconfig.client.json` `references` entry; `dsh.client` row in `packages/bundle/web-app/cordis.patch.yml`; dependency in `packages/bundle/web-app/package.json`.
 3. **`dsh.client` manifest:** `platform: 'web'` and `./client` export required; `immediately: true` only for stage-one-prefetch infrastructure; `inject` edges are informational only (activation order is Cordis service `inject`); non-baseline `external` sequences dynamic suppliers ([shared modules](#shared-modules-and-the-module-graph)).
 4. **Cross-package slots:** use `ctx.slots.inject(name, () => ctx.slots.register(...))` (return a generator yielding each registration for atomic multi-registration rollback); a bare `slots.register` into an undeclared slot throws.
-5. **Bundle before probing `dsh web`:** run `pnpm --filter <pkg> bundle` — the registry serves `lib/client.js`, not sources.
+5. **Bundle before probing `ais web`:** run `pnpm --filter <pkg> bundle` — the registry serves `lib/client.js`, not sources.
 6. **Verify declarations:** check every edge against [dependency declaration](#dependency-declaration) and [shared modules](#shared-modules-and-the-module-graph).

@@ -182,7 +182,7 @@ it('keeps vendor publication manual and entirely hosted', () => {
   expect(Object.keys(publish.on)).toEqual(['workflow_dispatch'])
   for (const job of Object.values(publish.jobs)) expect(job['runs-on']).toBe(hosted)
 })
-it('keeps DSH publication manual, selects the macOS and signed Windows helpers', () => {
+it('keeps AIS publication manual, selects the macOS and signed Windows helpers', () => {
   const publish = workflow('release-publish.yml')
   expect(Object.keys(publish.on)).toEqual(['workflow_dispatch'])
   const helper = publish.jobs['cua-helper-macos']!
@@ -213,7 +213,7 @@ const companions = [
   ['dispatch-docs', 'deploy-docs', 'docs-pages.yml', []],
 ] as const
 
-it.each(companions)('runs %s independently when requested on a DSH tag', (jobId, input) => {
+it.each(companions)('runs %s independently when requested on an AIS tag', (jobId, input) => {
   const publish = workflow('release-publish.yml')
   const dispatch = publish.jobs[jobId]!
   expect(publish.on['workflow_dispatch']).toMatchObject({ inputs: { [input]: { type: 'boolean', default: false } } })

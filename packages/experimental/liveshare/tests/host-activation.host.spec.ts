@@ -32,7 +32,7 @@ function connection(paths: string[]) {
 const config: Config = {}
 
 /**
- * Give the case its own DSH home, which is where an empty configuration keeps the owner state.
+ * Give the case its own AIS home, which is where an empty configuration keeps the owner state.
  *
  * The developer's own home may belong to a running owner, whose state this host would read and whose
  * claim it would contend for.

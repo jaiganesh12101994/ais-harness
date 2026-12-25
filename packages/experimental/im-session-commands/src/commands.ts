@@ -1,5 +1,5 @@
 /**
- * Command dispatch of session-commands: one class over the IM session host, the dsh command registry, the agent
+ * Command dispatch of session-commands: one class over the IM session host, the ais command registry, the agent
  * registry, and durable command receipts (`im_session_commands`). Each handled command persists its first reply and
  * session list before calling `event.reply`, so a redelivery after a transient `store.settle` failure or restart
  * replays the original reply instead of recomputing against mutated session state.
@@ -65,7 +65,7 @@ export type ImSessionCommandsDomain = Domain<typeof imSessionCommandsDomain>
 
 /**
  * Answers the commands the plugin owns (`/stop`, `/clear`, `/new`, `/status`, `/help`) and forwards configured names
- * to the dsh command registry, persisting and replaying each handled message's first reply and outcome.
+ * to the ais command registry, persisting and replaying each handled message's first reply and outcome.
  *
  * One instance per plugin row; `handle` is its `im/message` waterfall listener.
  */
@@ -304,7 +304,7 @@ export class SessionCommands {
     return { reply: lines.join('\n'), sessions: [primary.sessionId] }
   }
 
-  /** A passthrough name: run the registered dsh command against the chat's primary session. */
+  /** A passthrough name: run the registered ais command against the chat's primary session. */
   private async forward(
     records: ImSessionRecord[],
     name: string,

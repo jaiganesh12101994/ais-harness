@@ -159,7 +159,7 @@ it('names the rejected credentials document in the fatal event of a failed start
       try {
         parseCredentialsDocument('version: 1\\nrefs:\\n  1key: sk-fixture-value\\n', ${JSON.stringify(document)});
       } catch (error) {
-        throw new Error('dsh: startup failed: 1 required plugin did not activate', {
+        throw new Error('ais: startup failed: 1 required plugin did not activate', {
           cause: new AggregateError([new Error('another entry failed'), error], 'Plugin activation failures'),
         });
       }

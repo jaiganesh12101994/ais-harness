@@ -48,9 +48,9 @@ kind: "package-reference"
 | `style` | `switch` | 模型选择主机的方式：`switch`（`change_host`）、`parameter`（支持执行主机的工具上的可选参数）或 `prefix`（支持执行主机的工具的带前缀副本） |
 | `parameter` | `host` | `parameter` 风格的参数名 |
 | `separator` | `_` | `prefix` 风格中主机与工具名之间的分隔符 |
-| `localAlias` | `local` | dsh 所在机器的主机名 |
+| `localAlias` | `local` | ais 所在机器的主机名 |
 
-Session 允许的主机决定其模型能做什么。没有记录列表的 Session 只能使用本机。在 `switch` 风格下，可以使用多于一台机器的 Session，其模型会得到 `list_host` 和 `change_host`；对其他每个 Agent，插件通过该 Agent 上的工具限制隐藏这两个工具。其他插件从 `ctx.execHostPolicy` 读取 `canSwitchHosts(session)` 和本地主机别名；在每种风格下，`canSwitchHosts(session)` 都只根据列表的长度作答，不报告调用在哪台机器上运行，因此列表中唯一的机器不是所选机器的 Session 会被读作无法切换。模型无法切换时，选中的执行主机就是它唯一的机器：模型上下文中的工作目录行和 `workspace-write` 根目录给出该主机上的目录；工作区指令保留本机的用户全局指令，并在该主机 checkout 的指令之前加入该主机的 `~/.dsh/AGENTS.md` 和 `~/.agents/AGENTS.md`，二者以绝对路径标明；skill（技能）目录包含该主机的项目 skill 和家目录 skill，以及资源位于 URL 或没有资源基底的其他 skill，不包含安装在本机上的 skill；连接器的 CLI（命令行界面）路径以及本机的 DeepSeek Harness checkout 和 Web GUI URL 都被略去。模型可以切换时，选中其他主机期间，本机的用户全局指令和 skill 仍然可用，指令路径和 skill 路径会标明其所在的主机。
+Session 允许的主机决定其模型能做什么。没有记录列表的 Session 只能使用本机。在 `switch` 风格下，可以使用多于一台机器的 Session，其模型会得到 `list_host` 和 `change_host`；对其他每个 Agent，插件通过该 Agent 上的工具限制隐藏这两个工具。其他插件从 `ctx.execHostPolicy` 读取 `canSwitchHosts(session)` 和本地主机别名；在每种风格下，`canSwitchHosts(session)` 都只根据列表的长度作答，不报告调用在哪台机器上运行，因此列表中唯一的机器不是所选机器的 Session 会被读作无法切换。模型无法切换时，选中的执行主机就是它唯一的机器：模型上下文中的工作目录行和 `workspace-write` 根目录给出该主机上的目录；工作区指令保留本机的用户全局指令，并在该主机 checkout 的指令之前加入该主机的 `~/.ais-harness/AGENTS.md` 和 `~/.agents/AGENTS.md`，二者以绝对路径标明；skill（技能）目录包含该主机的项目 skill 和家目录 skill，以及资源位于 URL 或没有资源基底的其他 skill，不包含安装在本机上的 skill；连接器的 CLI（命令行界面）路径以及本机的 AIS Harness checkout 和 Web GUI URL 都被略去。模型可以切换时，选中其他主机期间，本机的用户全局指令和 skill 仍然可用，指令路径和 skill 路径会标明其所在的主机。
 
 在 Session 不得使用的机器上发起的调用，会在审批和策略运行之前以 `HOST_NOT_ALLOWED` 失败。在 `switch` 风格下，这指的是列表不包含的所选机器。在 `parameter` 风格下，省略主机参数的调用在本机上运行，列表不包含本机时失败；指定列表之外的主机则属于未知主机。在 `prefix` 风格下，Agent 只能看到其 Session 的执行主机对应的带前缀副本，列表不包含本机时，不带前缀的名称调用失败。拒绝会给出允许的机器，或者报告其中没有一台已注册，并且只对支持执行主机的工具告诉模型如何指定允许的主机：不支持执行主机的工具既没有主机参数，也没有带前缀的副本，在这样的 Session 中无法运行。声明 `host: 'independent'` 的工具（例如 `list_host`）不访问任何机器，在任何 Session 中都能运行，`'explicit'` 工具 `change_host` 也是如此。在 `parameter` 风格下，不支持执行主机却声明了同名参数的工具保留它自己的参数，对它的调用在本机上运行，而列表必须包含本机。没有 Agent 的调用只能使用本机。
 
@@ -237,7 +237,7 @@ unknown host "<name>"; available hosts: <quoted names>
 - **包含多台机器却不包含本机的列表仍会让上下文给出本机**——构建模型上下文的插件读取 `canSwitchHosts(session)`，此时它为 true，因此[工作目录上下文](../../context/working-directory-context/README.zh.md)、[沙箱根目录](../../sandbox/sandbox-policy/README.zh.md)、[连接器路径](../../connector/cli-account/README.zh.md)、[指令链](../../context/agent-instructions/README.zh.md)、[skill 目录](../../skill/tool-skill/README.zh.md)以及 Harness checkout 和 Web GUI URL 都像对任何可以切换的 Session 那样给出本机的目录和文件，尽管该 Session 的每次调用都在列表中的某台执行主机上运行。
 - **位于已记录 worktree 中的 Session 无法选择执行主机**——Session 的目录位于 [worktree 插件](../worktree/README.zh.md#known-limitations-and-deferred-work)记录的 worktree 中期间，该插件拒绝这一选择。在 `parameter` 或 `prefix` 风格下指定自己主机的调用不记录选择，也不会被拒绝。
 - **本地目录移动会让工具调用回到本机**——Session 的调用在执行主机上运行期间，进入或创建 worktree 会改为被拒绝，而其他任何不指明执行主机的宿主移动（例如不带执行主机的 `ctx.workingDirectory.set()`）会记录不带 `host` 的 `workspace-root/change`，并选择本机；之后需要再次调用 `change_host`。
-- **卸载插件或在没有插件时恢复会让工具调用回到本机**——没有该插件时，没有风格绑定调用，即使 Session 最后一个 `workspace-root/change` 指向其他主机，调用也在本地运行；较旧的 dsh 或不含该插件的组合只读取其 `cwd`。选中主机的上下文随插件一起消失。
+- **卸载插件或在没有插件时恢复会让工具调用回到本机**——没有该插件时，没有风格绑定调用，即使 Session 最后一个 `workspace-root/change` 指向其他主机，调用也在本地运行；较旧的 ais 或不含该插件的组合只读取其 `cwd`。选中主机的上下文随插件一起消失。
 - **只有本地子 Agent 继承主机**——subagent 运行时在本进程中启动的子级，在委派开始时复制父级允许的主机和当前主机，父级之后的变化不会传到子级。外部 subagent 后端在本机上运行自己的进程；由定时任务或其他 Session 工具创建的 Session 一开始只有本机。
 - **其他主机上的 Session 的子级在父级所在的位置启动**——Host 插件传给 subagent 服务的 `SubagentActivationSpec` 中的 `cwd` 指的是本机上的目录，因此无法把子级放到该主机的另一个目录中。在父级的执行主机上启动的本地子级，其 `cwd` 指向的目录不同于父级的目录时，以 `EXEC_HOST_CWD_UNSUPPORTED` 启动失败，因此在这样的 Session 中根据[创建建议](../../extensions/creation-recommendations/README.zh.md)创建页面会失败。`subagent` 工具不接收目录。
 - **选择主机会通知目录观察方**——`workspace-root/change` 的读取方（例如变更请求面板）会把每次选择当作 `cwd` 不变的事件接收，并可能重新检查本地 checkout；每个 `working-directory/access` 监听器也会像对目录移动那样为一次选择运行。

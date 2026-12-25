@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-把 DeepSeek 官网（chat.deepseek.com）导出的会话带进 DSH 并继续对话。“设置 → 通用设置”的“数据管理”分组中有“导入 DeepSeek 会话”一行，它打开的对话框从已登录的 DeepSeek 账号取得会话，或上传 `deepseek_data-*.zip` 文件；Host 把最近的会话存为你所选工作区中的会话。导入的会话保留原始标题和时间，显示原有的提问及其附带文件、思考、联网搜索卡片、阅读链接和回答。
+把 DeepSeek 官网（chat.deepseek.com）导出的会话带进 AIS 并继续对话。“设置 → 通用设置”的“数据管理”分组中有“导入 DeepSeek 会话”一行，它打开的对话框从已登录的 DeepSeek 账号取得会话，或上传 `deepseek_data-*.zip` 文件；Host 把最近的会话存为你所选工作区中的会话。导入的会话保留原始标题和时间，显示原有的提问及其附带文件、思考、联网搜索卡片、阅读链接和回答。
 
 ## 目录
 

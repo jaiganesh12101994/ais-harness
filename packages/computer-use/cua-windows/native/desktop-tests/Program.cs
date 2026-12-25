@@ -64,7 +64,7 @@ internal sealed class FixtureForm : Form
         try
         {
             var key = SystemProperties.System.AppUserModel.ID;
-            using var value = new PropVariant("DSH.Fixture." + (long)Handle);
+            using var value = new PropVariant("AIS.Fixture." + (long)Handle);
             Marshal.ThrowExceptionForHR((int)store!.SetValue(ref key, value));
         }
         finally { Marshal.FinalReleaseComObject(store!); }
@@ -151,8 +151,8 @@ internal static class Program
     {
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
-        using var form = new FixtureForm("DSH CUA owned test window");
-        using var sibling = new FixtureForm("DSH CUA sibling test window");
+        using var form = new FixtureForm("AIS CUA owned test window");
+        using var sibling = new FixtureForm("AIS CUA sibling test window");
         using var externalInput = new System.Windows.Forms.Timer { Interval = 25 };
         var keyboardInput = false;
         externalInput.Tick += (_, _) => { if (keyboardInput) SendKeyboard(); else SendMouse(0x0004); };

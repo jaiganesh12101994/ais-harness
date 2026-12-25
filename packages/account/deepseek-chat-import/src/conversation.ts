@@ -142,7 +142,7 @@ export function messageTime(message: ExportMessage): number {
 }
 
 /**
- * Convert one conversation into the seed log of a DSH Session.
+ * Convert one conversation into the seed log of an AIS Session.
  * @param file - one validated conversation file.
  * @param options - id source and saved images.
  * @returns the title, creation time, and seed events.

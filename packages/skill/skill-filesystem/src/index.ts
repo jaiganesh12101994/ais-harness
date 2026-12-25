@@ -72,7 +72,7 @@ export interface Config {
   providerName?: string
   /** Whether project and user roots are included around custom roots. */
   includeDefaultRoots?: boolean
-  /** DeepSeek Harness config root. Defaults to `$DSH_HOME` or `~/.dsh`. */
+  /** AIS Harness config root. Defaults to `$DSH_HOME` or `~/.ais-harness`. */
   dshHome?: string
   /** Shared agent config root. Defaults to `$DSH_AGENTS_HOME` or `~/.agents`. */
   agentsHome?: string
@@ -346,7 +346,7 @@ export class FileSystemSkillProvider implements SkillProvider {
 
   private logSkippedExecHostFallbackRoots(cwd: string, host: string, message: string): void {
     const fallbackRoot = resolve(cwd)
-    logSkippedRoot(this.ctx, join(fallbackRoot, '.dsh/skills'), host, message)
+    logSkippedRoot(this.ctx, join(fallbackRoot, '.ais-harness/skills'), host, message)
     logSkippedRoot(this.ctx, join(fallbackRoot, '.agents/skills'), host, message)
   }
 
@@ -948,7 +948,7 @@ function directoryBase(locator: LocalLocator): SkillResourceBase {
 }
 
 /**
- * The user roots in an execution host's home: `.dsh/skills`, without its `.system` child, and `.agents/skills`.
+ * The user roots in an execution host's home: `.ais-harness/skills`, without its `.system` child, and `.agents/skills`.
  * @param capabilities - the daemon's home directory and platform.
  * @returns the two root specs, joined in the daemon platform's path flavor.
  */

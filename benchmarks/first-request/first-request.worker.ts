@@ -1,4 +1,4 @@
-/** Prompt-to-first-model-request latency of new conversations through the built dsh sdk profile. */
+/** Prompt-to-first-model-request latency of new conversations through the built ais sdk profile. */
 
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

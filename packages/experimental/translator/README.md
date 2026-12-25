@@ -38,7 +38,7 @@ Mount the package as a Cordis service. Call `resolve({ text, targetLanguage, sou
 | `llmTimeoutMs` | `60000` | Deadline for model selection, storage, and complete output |
 | `llmMaxOutputTokens` | `8192` | Requested output-token cap for independent model translation |
 
-Endpoints accept HTTP(S) URLs without credentials or fragments. Native `fetch` uses the Host's global dispatcher and the HTTP proxy policy installed by the `dsh` launcher. No new translation library is required.
+Endpoints accept HTTP(S) URLs without credentials or fragments. Native `fetch` uses the Host's global dispatcher and the HTTP proxy policy installed by the `ais` launcher. No new translation library is required.
 
 Supply an existing `sessionId` to save requests and successful translations in the Session. The translator can reuse a result after a restart if the source text, languages, provider, model and request settings match. A cache hit needs no live Session. On a miss, the caller must activate the Session so the translator can write new records. Bing and Google requests without a `sessionId` remain stateless.
 

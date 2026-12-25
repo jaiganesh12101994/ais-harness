@@ -98,4 +98,4 @@ pnpm --filter @deepseek-ai/dsh-review-workbench exec playwright install chromium
 pnpm --filter @deepseek-ai/dsh-review-workbench run test:browser
 ```
 
-The tests use temporary repositories and synthetic GitHub responses. The HTML includes the license for its Lucide icons. This private workspace is repository tooling and has its own version outside the DSH release series.
+The tests use temporary repositories and synthetic GitHub responses. The HTML includes the license for its Lucide icons. This private workspace is repository tooling and has its own version outside the AIS release series.

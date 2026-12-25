@@ -27,7 +27,7 @@ async function tempDir(): Promise<string> {
   return dir
 }
 
-function rejection(text: string, filename = '/home/.dsh/.credentials.yaml'): CredentialsDocumentError {
+function rejection(text: string, filename = '/home/.ais-harness/.credentials.yaml'): CredentialsDocumentError {
   try {
     parseCredentialsDocument(text, filename)
   } catch (error) {
@@ -63,7 +63,7 @@ describe('rejected document', () => {
     const error = rejection(text)
     expect(error.name).toBe('CredentialsDocumentError')
     expect(error.code).toBe('CREDENTIALS_DOCUMENT_INVALID')
-    expect(error.path).toBe('/home/.dsh/.credentials.yaml')
+    expect(error.path).toBe('/home/.ais-harness/.credentials.yaml')
     expect(error.issue).toEqual(issue)
   })
 

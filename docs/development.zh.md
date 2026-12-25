@@ -84,7 +84,7 @@ pnpm run typecheck
 
 `pnpm run verify-compiler-parity <compiler> <compiler>` 逐项比较三者中的任意两个：步骤结果、诊断、产物文件名和产物文件字节。其中一个是 `typescript6` 时要加 `--outputs names`，因为它写出的文本按设计就与另外两个不同。这条命令会删除构建产物，要单独运行。`typescript7` 与 `tsrs` 的版本要在同一个改动里一起升级，升级后运行 `verify-compiler-parity typescript7 tsrs`。
 
-`typescript6` 的每一次编译都带 8 GiB 的 Node 老生代堆上限；这是单个编译进程的上限，并发的构建步骤还需要更多内存。冷跑 `typecheck` 或 `build` 时，进程树的内存峰值用 `typescript6` 约为 8 到 12 GiB，用 `typescript7` 约为 13 GiB，用 `tsrs` 为 4.5 到 7 GiB。`DSH_GATE_CONCURRENCY=1` 让步骤逐个运行，可以把 `typescript7` 跑 `typecheck` 的峰值降到约 9 GiB；`pnpm run build:official --serial` 即使设置了 `DSH_GATE_CONCURRENCY` 也不让构建步骤重叠，DSH 发布工作流使用这个选项。
+`typescript6` 的每一次编译都带 8 GiB 的 Node 老生代堆上限；这是单个编译进程的上限，并发的构建步骤还需要更多内存。冷跑 `typecheck` 或 `build` 时，进程树的内存峰值用 `typescript6` 约为 8 到 12 GiB，用 `typescript7` 约为 13 GiB，用 `tsrs` 为 4.5 到 7 GiB。`DSH_GATE_CONCURRENCY=1` 让步骤逐个运行，可以把 `typescript7` 跑 `typecheck` 的峰值降到约 9 GiB；`pnpm run build:official --serial` 即使设置了 `DSH_GATE_CONCURRENCY` 也不让构建步骤重叠，AIS 发布工作流使用这个选项。
 
 Host 与 Client 保持两个 aggregate program，是因为两侧在相同键下以不同服务对 cordis `Context` 接口做声明合并；单一 program 同时看到两份合并会报冲突。这种冲突只存在于 `ts.Program` 内部——模块解析永远不会触发它——所以 solution 可以同时引用两个 aggregate，一个 paths 门面也可以横跨两侧。由此推出三条纪律：
 
@@ -128,7 +128,7 @@ PR 产物 builder 运行 `build:artifacts`；必需的 Linux 与 Windows 普通�
 
 Typert 通过 `tsconfig.host.json` 分析 Host 类型，在包编译之前生成 Host 反射和 Host-for-Client Remote 声明。仅源码的 [`generate-typert.ts`](../scripts/generate-typert.ts) 阶段拒绝依赖构建产物的工作区导入，包括经由依赖回到生成声明的元数据依赖。Host tsdown 转换源码装饰器，但不重复生成元数据；Client tsdown 同样使用已有元数据。`pnpm run typecheck` 生成元数据，按 reference 顺序编译 Host 与 Client 包，并在每个 aggregate 的包编译完成后以 `tsc -b` 检查它。该命令跳过 native addon、bundle、Web 和 client build record。`lint`、`lint:fix` 与 `doc-typecheck` 通过 `compile-referenced-projects.ts host-contracts` 准备元数据与 Host 包声明；生成失败时不启动依赖它的编译。这些仅生成声明的命令不更新运行时 bundle；启动或测试构建产物之前应运行 `build:artifacts`。 文档围栏用 `ts` 表示 Host API，用 `ts client` 表示 Client API；检查器使用各自的聚合选项与包引用分别编译两侧。
 
-`pnpm run build` 与 `build:artifacts` 会内联根包版本、七位源码 commit，并在 Git 报告本地变化时内联 dirty 标记；调用方提供的其他 `DSH_CLIENT_*` 值也会被继承。`pnpm run build:official` 是与 CI 和 release 产物构建等价的跨平台本地命令，并省略本地 dirty 标记。每次 `build` 或 `build:artifacts` 成功后都会写入一份被 gitignore 的记录，把精确公开值与 Vite 输出及动态 client bundle 绑定；release 打包和 built Web 测试会拒绝缺少记录或被后续局部构建改动的产物。`pnpm run dev:web` 会先执行 `build:artifacts`（`--skip-build` 则复用现有产物树），再读取一次当前版本和 Git 状态，并在本次会话的所有 watcher stage 之间共享该环境；它不会校验完整构建记录，因为 watcher stage 会重写记录覆盖的产物。
+`pnpm run build` 与 `pnpm run build:official` 是同一个带品牌的构建，与 CI 和 release 使用的构建一致；它们会内联根包版本和七位源码 commit。`build:artifacts` 会在 Git 报告本地变化时加入 dirty 标记，并继承调用方提供的其他 `DSH_CLIENT_*` 值。每次 `build` 或 `build:artifacts` 成功后都会写入一份被 gitignore 的记录，把精确公开值与 Vite 输出及动态 client bundle 绑定；release 打包和 built Web 测试会拒绝缺少记录或被后续局部构建改动的产物。`pnpm run dev:web` 会先执行 `build:artifacts`（`--skip-build` 则复用现有产物树），再读取一次当前版本和 Git 状态，并在本次会话的所有 watcher stage 之间共享该环境；它不会校验完整构建记录，因为 watcher stage 会重写记录覆盖的产物。
 
 `pnpm run build --profile local` 显式选择本地客户端品牌，保留仓库版本、commit 与 dirty 元数据，并丢弃继承的客户端标题及其他公开覆盖值。`build:official` 保留其精确的官方值。[Desktop 打包](../apps/desktop/packaging/README.zh.md#configuration-and-local-builds) 按签名模式选择 profile。
 
@@ -205,7 +205,7 @@ pnpm run build
 单次运行的 Headless coding agent 需要环境变量或仓库根目录 `.env` 中的 `DEEPSEEK_API_KEY`：
 
 ```sh
-pnpm dsh --profile headless "summarize this workspace"
+pnpm ais --profile headless "summarize this workspace"
 ```
 
 PTC mode 演示启用代码式工具展示，并运行同一个 headless profile：
@@ -219,13 +219,13 @@ pnpm run demo:ptc -- "summarize this workspace"
 Web 与 Desktop 共用同一对命令。`start:*` 启动上一次 `pnpm run build` 或 `build:artifacts` 的产物；`dev:*` 先执行 `build:artifacts` 再启动。Web 还会在源码修改时持续重建 client bundle，因为它的 Host 从源码运行，而浏览器加载的是构建产物：
 
 ```sh
-pnpm run start:web       # serve built Web artifacts through the source launcher (the same launch as pnpm dsh web)
+pnpm run start:web       # serve built Web artifacts through the source launcher (the same launch as pnpm ais web)
 pnpm run dev:web         # build, serve, and rebuild Web client bundles on source edits
 pnpm run start:desktop   # launch built Desktop artifacts
 pnpm run dev:desktop     # build, then launch Desktop
 ```
 
-Web 命令后面的参数会传给 `dsh web`，例如 `pnpm run dev:web --no-open --port 3081`；`dev:web` 还接受 `--skip-build` 复用现有产物树，以及 `--no-serve` 只运行重建 watcher、配合别处启动的服务器。`dev:web` 这条脚本自带 `--poll[=ms]`，它把 tsdown 与 vite 的 watcher 切换为轮询，编译器的 watcher 只有用 `typescript6` 时才轮询：在不投递文件事件的挂载上，原生编译器只会输出一次 `lib/types`，所以在那里请用默认的 `typescript6` 编译。如果 `typescript7` 在 watch 模式下把未跟踪的 `.js`、`.d.ts` 或 map 文件留在某个包的 `src` 目录里，直接删除即可。要测试 [Client 包隔离](../packages/client/modules/README.zh.md#script-isolated-packages)，每个 Loader 条目传一次 `--isolate <entry-id>[:mode]`。只写条目 id 时使用 `script`；`--isolate=ui-schedule:style` 仅限制样式作用域，`scriptandstyle` 同时启用脚本和样式隔离。临时 overlay 作为最后一个 `--patch` 传入；找不到条目时会记录 `patch: entry "<id>" not found`，不应用该补丁。Web 与 Desktop 命令都使用正常的 Harness home；[Desktop README](../apps/desktop/README.zh.md) 说明 Desktop 何时继续使用本地开发 home。根目录 `Makefile` 以 `make web`、`make dev-web`、`make desktop`、`make dev-desktop` 和 `make build` 命名同一套命令；`ARGS='--no-open'` 用于转发参数。
+Web 命令后面的参数会传给 `ais web`，例如 `pnpm run dev:web --no-open --port 3081`；`dev:web` 还接受 `--skip-build` 复用现有产物树，以及 `--no-serve` 只运行重建 watcher、配合别处启动的服务器。`dev:web` 这条脚本自带 `--poll[=ms]`，它把 tsdown 与 vite 的 watcher 切换为轮询，编译器的 watcher 只有用 `typescript6` 时才轮询：在不投递文件事件的挂载上，原生编译器只会输出一次 `lib/types`，所以在那里请用默认的 `typescript6` 编译。如果 `typescript7` 在 watch 模式下把未跟踪的 `.js`、`.d.ts` 或 map 文件留在某个包的 `src` 目录里，直接删除即可。要测试 [Client 包隔离](../packages/client/modules/README.zh.md#script-isolated-packages)，每个 Loader 条目传一次 `--isolate <entry-id>[:mode]`。只写条目 id 时使用 `script`；`--isolate=ui-schedule:style` 仅限制样式作用域，`scriptandstyle` 同时启用脚本和样式隔离。临时 overlay 作为最后一个 `--patch` 传入；找不到条目时会记录 `patch: entry "<id>" not found`，不应用该补丁。Web 与 Desktop 命令都使用正常的 Harness home；[Desktop README](../apps/desktop/README.zh.md) 说明 Desktop 何时继续使用本地开发 home。根目录 `Makefile` 以 `make web`、`make dev-web`、`make desktop`、`make dev-desktop` 和 `make build` 命名同一套命令；`ARGS='--no-open'` 用于转发参数。
 
 `pnpm dsh`、`start:web` 和 `dev:web` 以 `--heapsnapshot-near-heap-limit=1` 和 `--report-on-fatalerror` 启动源码启动器。进程耗尽 V8 堆时，会在堆接近上限时写入一个 `Heap.*.heapsnapshot`，并在中止时写入一份 `report.*.json` 诊断报告；两者都位于仓库根目录，并已被 Git 忽略。为数 GB 的堆写入快照会阻塞进程数十秒，需要堆之外的空闲内存，占用的磁盘空间与堆大小相当；可在 Chrome DevTools 的 Memory 面板中打开。两个文件都包含进程内存，其中有 `DEEPSEEK_API_KEY` 等凭据和会话内容，因此只应保存在可信机器上，不要附加到 Issue 或聊天中。
 

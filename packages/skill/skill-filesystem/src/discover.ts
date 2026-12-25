@@ -4,7 +4,7 @@
  * {@link scanSkillRoots} is self-contained so it runs directly on the local host (over
  * `ctx.fs` or a local `fileOperations` adapter) and inside an execution host daemon
  * through `ctx.execHosts.define()`, collapsing `.git` root discovery, scanning
- * `.dsh/skills` and `.agents/skills`, and bounded skill file reading into one RPC.
+ * `.ais-harness/skills` and `.agents/skills`, and bounded skill file reading into one RPC.
  *
  * @module @deepseek-ai/dsh-skill-filesystem/discover
  */
@@ -31,7 +31,7 @@ export interface SkillDiscoveryRootSpec {
 
 /** Request passed to {@link scanSkillRoots}. */
 export interface SkillDiscoveryRequest {
-  /** Working directory from which to locate `.git` and scan `.dsh/skills` and `.agents/skills`. */
+  /** Working directory from which to locate `.git` and scan `.ais-harness/skills` and `.agents/skills`. */
   readonly projectCwd?: string | undefined
   /** Explicit roots to scan (appended after project roots when `projectCwd` is also set). */
   readonly roots?: readonly SkillDiscoveryRootSpec[] | undefined
@@ -181,7 +181,7 @@ export async function scanSkillRoots(
     }
     host.signal?.throwIfAborted()
     specs.push(
-      { source: 'project-dsh', path: host.path.join(projectRoot, '.dsh', 'skills') },
+      { source: 'project-dsh', path: host.path.join(projectRoot, '.ais-harness', 'skills') },
       { source: 'project-agents', path: host.path.join(projectRoot, '.agents', 'skills') },
     )
   }

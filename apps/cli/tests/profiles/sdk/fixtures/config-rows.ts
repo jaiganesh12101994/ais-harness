@@ -1,4 +1,4 @@
-/** Plugin rows of the shipped profiles, read from `dsh --dump-config` without booting, for the configuration comparisons. */
+/** Plugin rows of the shipped profiles, read from `ais --dump-config` without booting, for the configuration comparisons. */
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

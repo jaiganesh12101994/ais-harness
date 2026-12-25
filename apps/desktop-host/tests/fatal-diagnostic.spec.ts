@@ -117,7 +117,7 @@ it('stops a real startup whose credentials entry rejected its document and names
     'export function apply() {',
     "  throw Object.assign(new Error('credentials-local: the document was rejected'), {",
     "    name: 'CredentialsDocumentError', code: 'CREDENTIALS_DOCUMENT_INVALID',",
-    "    path: '/home/.dsh/.credentials.yaml', issue: { kind: 'entry', section: 'refs', line: 3, column: 3 },",
+    "    path: '/home/.ais-harness/.credentials.yaml', issue: { kind: 'entry', section: 'refs', line: 3, column: 3 },",
     '  })',
     '}',
     '',
@@ -131,14 +131,14 @@ it('stops a real startup whose credentials entry rejected its document and names
   expect(failure).toBeInstanceOf(StartupError)
   expect((failure as Error).message).toContain('credentials (required)')
   expect(credentialsDocumentFailureOf(failure)).toEqual({
-    path: '/home/.dsh/.credentials.yaml', issue: { kind: 'entry', section: 'refs', line: 3, column: 3 },
+    path: '/home/.ais-harness/.credentials.yaml', issue: { kind: 'entry', section: 'refs', line: 3, column: 3 },
   })
 })
 
 it('finds the rejected credentials document among startup entries and keeps its stored value out of the diagnostic', () => {
   const rejection: unknown = (() => {
     try {
-      return parseCredentialsDocument('version: 1\nrefs:\n  1key: sk-fixture-value\n', '/home/.dsh/.credentials.yaml')
+      return parseCredentialsDocument('version: 1\nrefs:\n  1key: sk-fixture-value\n', '/home/.ais-harness/.credentials.yaml')
     } catch (error) {
       return error
     }
@@ -150,7 +150,7 @@ it('finds the rejected credentials document among startup entries and keeps its 
       outcome: { kind: 'pending', missing: ['credentials'] } },
   ])
   expect(credentialsDocumentFailureOf(error)).toEqual({
-    path: '/home/.dsh/.credentials.yaml', issue: { kind: 'entry', section: 'refs', line: 3, column: 3 },
+    path: '/home/.ais-harness/.credentials.yaml', issue: { kind: 'entry', section: 'refs', line: 3, column: 3 },
   })
   const diagnostic = formatFatalDiagnostic(error)
   expect(diagnostic).toContain('CREDENTIALS_DOCUMENT_INVALID')
@@ -161,8 +161,8 @@ it('keeps a failed credentials provider\'s own instruction inside the lines the 
   const directory = await mkdtemp(join(tmpdir(), 'desktop-credentials-permission-'))
   onTestFinished(async () => { await rm(directory, { recursive: true, force: true }) })
   // The text the provider raises for a document readable beyond its owner.
-  const instruction = 'credentials-local: /home/.dsh/.credentials.yaml is readable beyond its owner (mode 644);'
-    + ' run "chmod 600 /home/.dsh/.credentials.yaml" before starting again'
+  const instruction = 'credentials-local: /home/.ais-harness/.credentials.yaml is readable beyond its owner (mode 644);'
+    + ' run "chmod 600 /home/.ais-harness/.credentials.yaml" before starting again'
   await writeFile(join(directory, 'credentials.mjs'), `export function apply() { throw new Error(${JSON.stringify(instruction)}) }\n`)
   await writeFile(join(directory, 'waiting.mjs'), "export const inject = ['credentials']\nexport function apply() {}\n")
   // As in the shipped composition, more entries wait for the store than the dialog has lines.
@@ -187,25 +187,25 @@ it('keeps a failed credentials provider\'s own instruction inside the lines the 
     writeReport: async () => undefined,
   })
   await recovery.report(new DesktopHostFatalError(message, formatFatalDiagnostic(failure)), 'host')
-  expect(shown[0]!.detail).toContain('run "chmod 600 /home/.dsh/.credentials.yaml" before starting again')
+  expect(shown[0]!.detail).toContain('run "chmod 600 /home/.ais-harness/.credentials.yaml" before starting again')
 })
 
 it('lists failed entries without stacks, required last, and leaves other failures as they are', () => {
   const optional = new Error('optional entry failed')
   const required = new Error('required entry failed\nsecond line')
-  const startup = new StartupError('dsh: startup failed: 1 required plugin did not activate\n\nFailed plugins (2):\n  …', [
+  const startup = new StartupError('ais: startup failed: 1 required plugin did not activate\n\nFailed plugins (2):\n  …', [
     { id: 'webserver', module: '@deepseek-ai/dsh-host-webserver', required: true, fiberState: undefined, outcome: { kind: 'failed', error: required } },
     { id: 'telemetry', module: './telemetry.mjs', required: false, fiberState: undefined, outcome: { kind: 'failed', error: optional } },
     { id: 'rejected', module: './rejected.mjs', required: false, fiberState: undefined, outcome: { kind: 'failed', error: 'failed to import' } },
     { id: 'waiting', module: './waiting.mjs', required: true, fiberState: undefined, outcome: { kind: 'pending', missing: ['webServer'] } },
   ])
   expect(formatFatalMessage(startup)).toBe([
-    'dsh: startup failed: 1 required plugin did not activate',
+    'ais: startup failed: 1 required plugin did not activate',
     'telemetry: optional entry failed',
     'rejected: failed to import',
     'webserver (required): required entry failed\nsecond line',
   ].join('\n'))
-  const onlyWaiting = new StartupError('dsh: startup failed: 1 required plugin did not activate\n\nPlugins waiting for services (1):', [
+  const onlyWaiting = new StartupError('ais: startup failed: 1 required plugin did not activate\n\nPlugins waiting for services (1):', [
     { id: 'waiting', module: './waiting.mjs', required: true, fiberState: undefined, outcome: { kind: 'pending', missing: ['webServer'] } },
   ])
   expect(formatFatalMessage(onlyWaiting)).toBe(onlyWaiting.message)

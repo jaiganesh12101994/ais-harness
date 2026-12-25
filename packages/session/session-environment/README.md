@@ -126,7 +126,7 @@ The stable system prompt is unaffected. A registration that is added or removed 
 - **Deleted environments and compositions without a workspace registry** — the log stores the environment's id, not its directories. A Session whose workspace was deleted, and a Session opened by a profile that mounts no registry, have no other directory.
 - **Remote execution hosts** — an environment's directories are local paths and apply to calls that run on this machine.
 - **One environment per Session** — nothing makes a Session follow another environment once its log names one.
-- **Out-of-process children** — a child Agent that runs in another DSH process through the SDK receives only its working directory, not the parent's environment record.
+- **Out-of-process children** — a child Agent that runs in another AIS process through the SDK receives only its working directory, not the parent's environment record.
 - **Subagents whose creator is not live** — a subagent whose first turn starts while its creator has no live Agent records nothing then and has no other directory.
 - **Sessions without an Agent** — only Sessions of live Agents receive registrations.
 

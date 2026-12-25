@@ -1,5 +1,5 @@
-# TypeScript SDK snapshot-record patch over `dsh --profile sdk-preset`.
-# The agent preset declarations stay as shipped: the scenario's private DSH
+# TypeScript SDK snapshot-record patch over `ais --profile sdk-preset`.
+# The agent preset declarations stay as shipped: the scenario's private AIS
 # and agents homes hold no skill, so default skill discovery finds none.
 
 - id: llm-deepseek

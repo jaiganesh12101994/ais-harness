@@ -83,7 +83,7 @@ Messages 和 Files 直接使用提供方给出的请求头，不自行选择鉴�
 <a id="endpoint-and-wire-format"></a>
 ### 端点与协议格式
 
-官方根地址为 `https://api.deepseek.com/anthropic`。显式 `baseURL` 或 `$DEEPSEEK_BASE_URL` 提供兼容 Messages 的根地址；`dsh` 启动器从启动环境或 `$DSH_HOME/.env` 接受该变量，绝不从项目 `.env` 接受（[app-boot](../../boot/app-boot/README.zh.md)）。模型与 Files 请求分别追加 `/v1/messages` 和 `/v1/files`，但末尾严格匹配的 `/v1` 路径段会直接复用。末尾斜线不改变这些结果。基址必须使用 HTTP(S)，且不含凭据、查询或片段。
+官方根地址为 `https://api.deepseek.com/anthropic`。显式 `baseURL` 或 `$DEEPSEEK_BASE_URL` 提供兼容 Messages 的根地址；`ais` 启动器从启动环境或 `$DSH_HOME/.env` 接受该变量，绝不从项目 `.env` 接受（[app-boot](../../boot/app-boot/README.zh.md)）。模型与 Files 请求分别追加 `/v1/messages` 和 `/v1/files`，但末尾严格匹配的 `/v1` 路径段会直接复用。末尾斜线不改变这些结果。基址必须使用 HTTP(S)，且不含凭据、查询或片段。
 
 Messages 以内容块发送文本、思考、工具调用和工具结果，以 `output_config.effort` 发送推理强度，并以 Files 引用或内联 base64 发送图片。声明 `systemPromptUpdate: in-history` 的模型保留初始顶层 system，在对应 user/tool-result 轮次之后发送新的 system 增量；未声明能力时，将所有存活系统消息拼接为顶层 system。回放元数据保留模型与思考签名。无效的回放元数据产生警告并省略签名，不丢弃文本或工具历史。 模型条目可声明 `toolUpdate: addition-only` 或 `in-history`；默认 `deepseek-flash` 条目声明 `addition-only`。投影后的 developer 工具更新转换为 system 角色的 `tool_addition` 和 `tool_removal` 块，引用已声明名称，延迟声明携带 `defer_loading`。包含这些块的请求发送 `mid-conversation-tool-changes-2026-07-01` beta 请求头。 Messages 会省略 assistant 的空文本块，并跳过转换后没有内容的 assistant 消息，包括其他协议保存的历史。已存储的 Session 内容保持原样。 系统文本块分别去除首尾空白并忽略空块；适配器将它们以空行分隔，生成提供方的 system 字符串。
 
@@ -92,7 +92,7 @@ Messages 以内容块发送文本、思考、工具调用和工具结果，以 `
 
 `deepseek-official` 仅解析配置的 API Key 引用。`deepseek-account` 仅解析[账号服务](../../account/deepseek-account/README.zh.md)保存的授权，其允许的 `inferenceOrigin` 默认为 `https://api.deepseek.com`。两条路由均不回退到另一凭证。退出登录删除账号授权，保留 API Key。
 
-Messages 和 Files 通过 `x-dsh-auth-token` 发送 DSH 账号 token，不加 Bearer 前缀；API 密钥通过 `x-api-key` 发送。这两条路由仅在请求携带 DSH 账号 token 时发送 `x-client-platform` 和 `x-client-version`。文件复用和模型列表缓存按端点与 `credentialHeaders ?? headers` 的哈希区分，不计入客户端元数据。两种鉴权方式均拒绝重定向。账号路由负责 HTTP 401 分类，账号服务负责使凭据失效；传输层将失败交给凭据的回调。
+Messages 和 Files 通过 `x-dsh-auth-token` 发送 AIS 账号 token，不加 Bearer 前缀；API 密钥通过 `x-api-key` 发送。这两条路由仅在请求携带 AIS 账号 token 时发送 `x-client-platform` 和 `x-client-version`。文件复用和模型列表缓存按端点与 `credentialHeaders ?? headers` 的哈希区分，不计入客户端元数据。两种鉴权方式均拒绝重定向。账号路由负责 HTTP 401 分类，账号服务负责使凭据失效；传输层将失败交给凭据的回调。
 
 提供方插件通过两个适配器钩子提供授权。`resolveAuth(connection, endpoint)` 返回可直接发送的 `headers`、用于计算指纹的可选 `credentialHeaders`、可选的失败回调和可选的 `revoked` 信号；未配置凭据时返回 `undefined`。凭据被撤回时，该信号结束模型请求及其文件操作，失败回调负责对此失败分类。`missingCredential(connection, provider)` 指定未配置凭据时的错误，默认为 `MISSING_CREDENTIAL`。插件通过 [`ctx.deepseekAuth`](../../account/deepseek-auth/README.zh.md) 获取两种授权；传输层不直接读取凭据。
 
@@ -225,4 +225,4 @@ loop 保留的响应块会追加到下一个请求，并保留其更早的可复
 
 无。
 
-`deepseek-official` 仅使用配置的 API Key 引用；`deepseek-account` 仅在账号提供方允许的推理来源使用已保存的 DSH 授权。两条路由共享 Messages 传输，模型与文件设置独立配置。账号凭证缺失或不适用于目标时拒绝请求并提示登录；两条路由均不回退到另一凭证。Chat 和 Files 请求拒绝重定向。账号路由插件根据运行中 Agent 已记录的请求上下文负责退登取消，包括工具执行阶段；传输层接收现有请求的中止信号，并结束凭据已被撤回的请求。
+`deepseek-official` 仅使用配置的 API Key 引用；`deepseek-account` 仅在账号提供方允许的推理来源使用已保存的 AIS 授权。两条路由共享 Messages 传输，模型与文件设置独立配置。账号凭证缺失或不适用于目标时拒绝请求并提示登录；两条路由均不回退到另一凭证。Chat 和 Files 请求拒绝重定向。账号路由插件根据运行中 Agent 已记录的请求上下文负责退登取消，包括工具执行阶段；传输层接收现有请求的中止信号，并结束凭据已被撤回的请求。

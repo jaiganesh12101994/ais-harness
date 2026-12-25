@@ -2,13 +2,13 @@
 
 English | [中文](computer-use-mcp.zh.md)
 
-Apps such as Claude Code, Cursor, or VS Code can use DeepSeek Harness's built-in Computer Use MCP server (`@deepseek-ai/dsh-cua-mcp`). The client communicates with DSH over `stdio`, and when the model calls a tool, DSH runs the desktop action on your computer and returns the results.
+Apps such as Claude Code, Cursor, or VS Code can use AIS Harness's built-in Computer Use MCP server (`@deepseek-ai/dsh-cua-mcp`). The client communicates with AIS over `stdio`, and when the model calls a tool, AIS runs the desktop action on your computer and returns the results.
 
-If you already use computer use directly inside DSH, see [Computer use](./computer-use.md) instead. The third-party client examples below are provided for interoperability only and do not imply endorsement or support by DeepSeek.
+If you already use computer use directly inside AIS, see [Computer use](./computer-use.md) instead. The third-party client examples below are provided for interoperability only and do not imply endorsement or support by DeepSeek.
 
 ## Table of Contents
 
-- [Install the `dsh` command](#install-the-dsh-command)
+- [Install the `ais` command](#install-the-dsh-command)
 - [Grant system permissions](#grant-system-permissions)
 - [Connect your MCP client](#connect-your-mcp-client)
 - [Available tools](#available-tools)
@@ -16,28 +16,28 @@ If you already use computer use directly inside DSH, see [Computer use](./comput
 - [Further Exploration](#further-exploration)
 
 <a id="install-the-dsh-command"></a>
-## Install the `dsh` command
+## Install the `ais` command
 
-1. Install the DSH Desktop app (or install the `dsh` npm CLI).
-2. If you use Desktop, open the app and select **Manage dsh Command…** from the **DeepSeek Harness** menu on macOS or the **Application** menu on Windows. Click **Install** and authenticate as an administrator if prompted.
+1. Install the AIS Desktop app (or install the `ais` CLI).
+2. If you use Desktop, open the app and select **Manage dsh Command…** from the **AIS Harness** menu on macOS or the **Application** menu on Windows. Click **Install** and authenticate as an administrator if prompted.
 
-   ![Manage dsh Command in the macOS DeepSeek Harness menu and the Windows Application menu](computer-use-install-dsh.png)
+   ![Manage dsh Command in the macOS AIS Harness menu and the Windows Application menu](computer-use-install-dsh.png)
 
 3. Open a new terminal and verify the installation:
    - **macOS** — Run `which dsh` and note the absolute path (usually `/usr/local/bin/dsh`).
-   - **Windows** — Run `dsh --version` and check that it prints a version number.
+   - **Windows** — Run `ais --version` and check that it prints a version number.
 
 <a id="grant-system-permissions"></a>
 ## Grant system permissions
 
-On macOS, follow [Enable computer use](./computer-use.md#enable-computer-use) to grant Accessibility and Screen Recording permissions. If you have already done so in DSH, you can skip this step.
+On macOS, follow [Enable computer use](./computer-use.md#enable-computer-use) to grant Accessibility and Screen Recording permissions. If you have already done so in AIS, you can skip this step.
 
-If you installed only the `dsh` npm CLI, run `dsh web` in a terminal first, follow the same steps on the page it opens, and close it afterwards. `dsh web` and the MCP server use the same helper, so you grant the permissions once.
+If you installed only the `ais` npm CLI, run `ais web` in a terminal first, follow the same steps on the page it opens, and close it afterwards. `ais web` and the MCP server use the same helper, so you grant the permissions once.
 
 <a id="connect-your-mcp-client"></a>
 ## Connect your MCP client
 
-By default, `DSH_CUA_CONSENT` is `elicit`. The MCP client asks for permission to access an app and asks separately the first time the agent requests control of the system mouse or keyboard. For unattended runs such as `claude -p`, use `allow` only if you want DSH to **automatically approve both kinds of requests** for this connection.
+By default, `DSH_CUA_CONSENT` is `elicit`. The MCP client asks for permission to access an app and asks separately the first time the agent requests control of the system mouse or keyboard. For unattended runs such as `claude -p`, use `allow` only if you want AIS to **automatically approve both kinds of requests** for this connection.
 
 ### Claude Code
 
@@ -115,7 +115,7 @@ Set these optional variables in the `env` object of your MCP client's server con
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `DSH_HOME` | `~/.dsh` on macOS, `%USERPROFILE%\.dsh` on Windows | Stores profiles, session logs, and screenshots. |
+| `DSH_HOME` | `~/.ais-harness` on macOS, `%USERPROFILE%\.ais-harness` on Windows | Stores profiles, session logs, and screenshots. |
 | `DSH_CUA_CONSENT` | `elicit` | `elicit` asks the client to confirm app access and system mouse or keyboard control. `allow` approves both automatically for the connection. |
 | `DSH_CUA_WORKSPACE` | `$DSH_HOME/cua-mcp/workspace` | Working directory for programs. Specify an absolute path. |
 | `DSH_PERMISSION_MODE` | `workspace-write` | Controls program file access: `workspace-write` limits writes to the workspace, `read-only` prevents writes, and `danger-full-access` removes file access restrictions. |
@@ -123,6 +123,6 @@ Set these optional variables in the `env` object of your MCP client's server con
 <a id="further-exploration"></a>
 ## Further Exploration
 
-- [Computer use](./computer-use.md) — enable and use computer use directly inside DSH, including macOS permissions and source-build setup.
+- [Computer use](./computer-use.md) — enable and use computer use directly inside AIS, including macOS permissions and source-build setup.
 - [Computer use subsystem](../../subsystems/computer-use.md) — provider registration, events, and shared capabilities.
 - [Computer Use MCP server](../../../packages/computer-use/cua-mcp/README.md) — Codex setup, Python runtime usage, and MCP server details.

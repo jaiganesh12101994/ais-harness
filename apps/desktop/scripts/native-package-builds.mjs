@@ -9,7 +9,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
 /** Separates `vcvarsall.bat` output from the environment it leaves. */
-const ENVIRONMENT_MARKER = '--- dsh native build environment ---'
+const ENVIRONMENT_MARKER = '--- ais native build environment ---'
 
 /**
  * Whether a native binary's object header matches the packaged operating system and CPU.

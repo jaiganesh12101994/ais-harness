@@ -25,7 +25,7 @@ Add experimental IM automation to an existing profile such as `web`. The install
 <a id="use-this-package"></a>
 ## Use this package
 
-Install the bundle by its package name: run `dsh plugin --profile web add @deepseek-ai/dsh-im-bundle`, or enter `@deepseek-ai/dsh-im-bundle` in the plugin manager's Add plugin dialog. Once installed, it appears among the installed plugins, where it can be switched off or removed. The IM rows run while that profile's process runs and stop with it.
+Install the bundle by its package name: run `ais plugin --profile web add @deepseek-ai/dsh-im-bundle`, or enter `@deepseek-ai/dsh-im-bundle` in the plugin manager's Add plugin dialog. Once installed, it appears among the installed plugins, where it can be switched off or removed. The IM rows run while that profile's process runs and stop with it.
 
 ### Create bots
 

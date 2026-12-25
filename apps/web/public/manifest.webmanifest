@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "AIS Harness",
+  "short_name": "AIS",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

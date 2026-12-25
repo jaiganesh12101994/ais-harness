@@ -1,4 +1,5 @@
 - insert:
     - id: remote-config
       name: '@deepseek-ai/dsh-remote-config'
-      disabled: false
+      # The default endpoint belongs to DeepSeek; enable this row only with your own `config.endpoint`.
+      disabled: true

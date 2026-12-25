@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/acp/acp/README.md
 /:
-  en: c2dc875f178f219b
-  zh: e1ebac19bf1c696d
+  en: d9d5647f35ee4eaf
+  zh: ba326986e02fdcd6
 /deepseek-ai-dsh-acp:
   en: 5e36bdb5bef5842c
   zh: 486621193ef243a8
 /deepseek-ai-dsh-acp/summary:
-  en: 59aff9dea7a075b1
-  zh: c0f5734c5fd09126
+  en: d46b697e01a0e952
+  zh: 375d11e5c5080b95
 /deepseek-ai-dsh-acp/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -18,14 +18,14 @@
   en: 014a5573a8c05663
   zh: e45302786655eea5
 /deepseek-ai-dsh-acp/use-this-package/when-to-choose-it:
-  en: c3f5f144daf83157
-  zh: a65a64842fd35bef
+  en: f60a6df8f91d935e
+  zh: 140c5f0ced13ee41
 /deepseek-ai-dsh-acp/use-this-package/minimal-configuration:
   en: 320139cc5ebcf34a
   zh: 89beb58d9a0511ba
 /deepseek-ai-dsh-acp/use-this-package/start-a-server:
-  en: 4ed8e37834267edb
-  zh: a32d5dedb4e8e919
+  en: 1d60a67914b6ce4a
+  zh: 745d50993a4422d8
 /deepseek-ai-dsh-acp/use-this-package/protocol-contract:
   en: a313a4237599e7a7
   zh: 2e07db0e4f6ca8bc
@@ -33,8 +33,8 @@
   en: ea8afe89dbdd1934
   zh: 6567979f92f34afd
 /deepseek-ai-dsh-acp/understand-the-implementation/design-philosophy:
-  en: 457598e7409ae07b
-  zh: fe407daf7cfd01db
+  en: 8acb0295685dadf9
+  zh: 3b3dd25ead8de7b9
 /deepseek-ai-dsh-acp/understand-the-implementation/source-map:
   en: 9f85ae4ecdb5d022
   zh: dc2b911360768b9e
@@ -75,8 +75,8 @@
   en: 83120763a07c4b72
   zh: 6a1a181dc4da869d
 /deepseek-ai-dsh-acp/known-limitations-and-deferred-work:
-  en: da83c6d3b9604f74
-  zh: d93d6f6d418bebdc
+  en: c632afcec178bcd1
+  zh: 015c1848fcbd3fe8
 /deepseek-ai-dsh-acp/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

@@ -1,6 +1,6 @@
 /**
  * Static comparison of the plugin rows of the shipped SDK profile with the Desktop standard composition, read from
- * `dsh --dump-config` without booting. It covers rows whose model effect a default turn does not show, such as the
+ * `ais --dump-config` without booting. It covers rows whose model effect a default turn does not show, such as the
  * plan mode section. An SDK row compares with the standard agent preset row of the same id, or else with the Desktop
  * host row of that id; an enabled SDK row with neither is SDK-only. Desktop host rows the SDK lacks are not compared.
  * Record differences in parity-exceptions.ts.

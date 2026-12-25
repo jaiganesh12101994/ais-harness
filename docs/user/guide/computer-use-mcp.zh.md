@@ -2,13 +2,13 @@
 
 [English](computer-use-mcp.md) | 中文
 
-Claude Code、Cursor、VS Code 等应用可以借助 DeepSeek Harness（DSH）内置的自动电脑操作 MCP 服务器（`@deepseek-ai/dsh-cua-mcp`）获得桌面操作能力。客户端通过 `stdio` 与服务器通信，模型发起工具调用后，由 DSH 在本机执行操作并返回结果。
+Claude Code、Cursor、VS Code 等应用可以借助 AIS Harness（AIS）内置的自动电脑操作 MCP 服务器（`@deepseek-ai/dsh-cua-mcp`）获得桌面操作能力。客户端通过 `stdio` 与服务器通信，模型发起工具调用后，由 AIS 在本机执行操作并返回结果。
 
-如果你直接在 DSH 中使用自动电脑操作，请参阅[自动电脑操作](./computer-use.zh.md)。下方第三方客户端配置仅作为互操作示例，不代表 DeepSeek 的背书或支持。
+如果你直接在 AIS 中使用自动电脑操作，请参阅[自动电脑操作](./computer-use.zh.md)。下方第三方客户端配置仅作为互操作示例，不代表 DeepSeek 的背书或支持。
 
 ## 目录
 
-- [安装 `dsh` 命令](#install-the-dsh-command)
+- [安装 `ais` 命令](#install-the-dsh-command)
 - [授予系统权限](#grant-system-permissions)
 - [接入 MCP 客户端](#connect-your-mcp-client)
 - [可用工具](#available-tools)
@@ -16,28 +16,28 @@ Claude Code、Cursor、VS Code 等应用可以借助 DeepSeek Harness（DSH）�
 - [进一步了解](#further-exploration)
 
 <a id="install-the-dsh-command"></a>
-## 安装 `dsh` 命令
+## 安装 `ais` 命令
 
-1. 安装 DSH 桌面端（或通过 npm 安装 `dsh` 命令行工具）。
-2. 如果使用桌面端，打开应用并在 macOS 的 **DeepSeek Harness** 菜单或 Windows 的**应用**菜单中选择**管理 dsh 命令…**。点击**安装**，如需管理员认证，请按提示完成。
+1. 安装 AIS 桌面端（或通过 npm 安装 `ais` 命令行工具）。
+2. 如果使用桌面端，打开应用并在 macOS 的 **AIS Harness** 菜单或 Windows 的**应用**菜单中选择**管理 ais 命令…**。点击**安装**，如需管理员认证，请按提示完成。
 
-   ![macOS 的“DeepSeek Harness”菜单和 Windows 的“应用”菜单中的“管理 dsh 命令”](computer-use-install-dsh.zh.png)
+   ![macOS 的“AIS Harness”菜单和 Windows 的“应用”菜单中的“管理 ais 命令”](computer-use-install-dsh.zh.png)
 
 3. 打开新的终端窗口，检查安装结果：
    - **macOS**：运行 `which dsh`，记下输出的绝对路径（通常为 `/usr/local/bin/dsh`）。
-   - **Windows**：运行 `dsh --version`，确认能看到版本号。
+   - **Windows**：运行 `ais --version`，确认能看到版本号。
 
 <a id="grant-system-permissions"></a>
 ## 授予系统权限
 
-在 macOS 上，请参考[开启自动电脑操作](./computer-use.zh.md#enable-computer-use)中的说明完成辅助功能和屏幕录制授权；若此前已在 DSH 中授权，无需重复操作。
+在 macOS 上，请参考[开启自动电脑操作](./computer-use.zh.md#enable-computer-use)中的说明完成辅助功能和屏幕录制授权；若此前已在 AIS 中授权，无需重复操作。
 
-如果只通过 npm 安装了 `dsh` 命令行工具，请先在终端运行 `dsh web`，在打开的页面中按上述说明完成授权，之后可以关闭它。`dsh web` 与 MCP 服务器使用同一个辅助程序，授权一次即可。
+如果只通过 npm 安装了 `ais` 命令行工具，请先在终端运行 `ais web`，在打开的页面中按上述说明完成授权，之后可以关闭它。`ais web` 与 MCP 服务器使用同一个辅助程序，授权一次即可。
 
 <a id="connect-your-mcp-client"></a>
 ## 接入 MCP 客户端
 
-`DSH_CUA_CONSENT` 默认为 `elicit`。MCP 客户端会询问你是否允许访问应用。智能体首次请求控制系统鼠标或键盘时，客户端会单独询问你。无人值守运行（如 `claude -p`）时，仅在愿意让 DSH **自动批准本次连接中的这两类请求**时使用 `allow`。
+`DSH_CUA_CONSENT` 默认为 `elicit`。MCP 客户端会询问你是否允许访问应用。智能体首次请求控制系统鼠标或键盘时，客户端会单独询问你。无人值守运行（如 `claude -p`）时，仅在愿意让 AIS **自动批准本次连接中的这两类请求**时使用 `allow`。
 
 ### Claude Code
 
@@ -115,7 +115,7 @@ claude mcp add-json dsh_cua "{\"type\":\"stdio\",\"command\":\"cmd\",\"args\":[\
 
 | 环境变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `DSH_HOME` | macOS 为 `~/.dsh`，Windows 为 `%USERPROFILE%\.dsh` | DSH 的数据目录，存放配置、会话日志和截图。 |
+| `DSH_HOME` | macOS 为 `~/.ais-harness`，Windows 为 `%USERPROFILE%\.ais-harness` | AIS 的数据目录，存放配置、会话日志和截图。 |
 | `DSH_CUA_CONSENT` | `elicit` | `elicit` 将应用访问和系统鼠标、键盘控制请求转交客户端确认。`allow` 自动批准本次连接中的这两类请求。 |
 | `DSH_CUA_WORKSPACE` | `$DSH_HOME/cua-mcp/workspace` | 程序的工作目录，必须指定绝对路径。 |
 | `DSH_PERMISSION_MODE` | `workspace-write` | 控制程序的文件访问范围：`workspace-write` 只允许写入工作目录，`read-only` 禁止写入文件，`danger-full-access` 不限制文件访问。 |
@@ -123,6 +123,6 @@ claude mcp add-json dsh_cua "{\"type\":\"stdio\",\"command\":\"cmd\",\"args\":[\
 <a id="further-exploration"></a>
 ## 进一步了解
 
-- [自动电脑操作](./computer-use.zh.md)：在 DSH 中开启与使用自动电脑操作，以及 macOS 权限和源码构建说明。
+- [自动电脑操作](./computer-use.zh.md)：在 AIS 中开启与使用自动电脑操作，以及 macOS 权限和源码构建说明。
 - [自动电脑操作子系统](../../subsystems/computer-use.zh.md)：后端注册、事件与共享能力说明。
 - [自动电脑操作 MCP 服务器](../../../packages/computer-use/cua-mcp/README.zh.md)：Codex 配置、Python 运行时用法与服务器细节。

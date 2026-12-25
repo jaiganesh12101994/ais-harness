@@ -1,5 +1,5 @@
 /**
- * Isolated real `dsh web` instance for the three-mode acceptance driver.
+ * Isolated real `ais web` instance for the three-mode acceptance driver.
  *
  * The harness boots the shipped web profile in a private temp home and workspace and exposes the
  * shipped HTTP carrier. The model route is the deterministic keyless fixture beside this module;
@@ -307,7 +307,7 @@ export interface WebOwnerOptions {
   /**
    * An instance directory this boot takes over instead of creating one.
    *
-   * A restart has to serve the same DSH home, workspace, and session logs as the process it replaces,
+   * A restart has to serve the same AIS home, workspace, and session logs as the process it replaces,
    * so a resumed-session case boots the same tree twice rather than a second isolated one.
    */
   readonly existingCwd?: string
@@ -324,7 +324,7 @@ export interface WebOwnerOptions {
 export interface WebOwner {
   /** Private temp directory the instance owns. */
   readonly cwd: string
-  /** Private DSH home the instance owns. */
+  /** Private AIS home the instance owns. */
   readonly home: string
   /** Origin the app serves its own page and `/api` on. */
   readonly origin: string
@@ -380,7 +380,7 @@ export interface WebOwner {
  */
 export async function bootWebOwner(options: WebOwnerOptions = {}): Promise<WebOwner> {
   const cwd = options.existingCwd ?? await mkdtemp(join(tmpdir(), 'liveshare-web-'))
-  const home = join(cwd, '.dsh')
+  const home = join(cwd, '.ais-harness')
   const sessionsRoot = join(home, 'sessions')
   const profileDir = join(home, 'profiles', 'web')
   // A restart reuses the tree its predecessor wrote, including the profile it composed.
@@ -757,7 +757,7 @@ function registerTeardown(
 }
 
 /**
- * Install one workspace bundle into a profile the way `dsh plugin install` would.
+ * Install one workspace bundle into a profile the way `ais plugin install` would.
  *
  * The profile's own `node_modules` is the second anchor bundle resolution reads, so a bundle this
  * checkout provides has to appear there; the profile manifest declares the dependency it links.

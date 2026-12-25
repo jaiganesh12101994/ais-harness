@@ -371,7 +371,7 @@ class DshFamily extends ReleaseFamily {
     const versions = new Set(members.map(member => member.version))
     if (versions.size !== 1) {
       const detail = members.map(member => `${member.directory}: ${member.version}`).join('\n')
-      throw new Error(`dsh release members must share one version:\n${detail}`)
+      throw new Error(`ais release members must share one version:\n${detail}`)
     }
   }
 
@@ -417,7 +417,7 @@ class DshFamily extends ReleaseFamily {
     return member.name === '@deepseek-ai/dsh' ? ON_DEMAND_BUNDLES : []
   }
 
-  /** Require the packed DSH runtime graph to stay on the shared exact release version. */
+  /** Require the packed AIS runtime graph to stay on the shared exact release version. */
   override validatePackedManifest(member: ReleaseMember, manifest: Readonly<Record<string, unknown>>): void {
     super.validatePackedManifest(member, manifest)
     for (const section of ['dependencies', 'optionalDependencies', 'peerDependencies']) {

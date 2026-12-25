@@ -1122,7 +1122,7 @@ with open(os.environ["SEEN"], "w") as seen:
 def _install_fake_bundled_dsh(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Install a fake runtime package that records dsh argv and serves lifecycle calls."""
+    """Install a fake runtime package that records ais argv and serves lifecycle calls."""
     runtime = tmp_path / "dsh.py"
     runtime.write_text(
         """
@@ -1230,7 +1230,7 @@ def test_runtime_stderr_lines_reach_the_runtime_logger(tmp_path: Path, caplog: p
         """
 import sys
 
-print("dsh: fatal load failure: TypeError: boom", file=sys.stderr, flush=True)
+print("ais: fatal load failure: TypeError: boom", file=sys.stderr, flush=True)
 print("    at node:internal/deps/undici/undici:6933:28", file=sys.stderr, flush=True)
 sys.exit(1)
 """.strip()
@@ -1247,6 +1247,6 @@ sys.exit(1)
 
     records = [record for record in caplog.records if record.name == "deepseek_harness.runtime"]
     assert [(record.levelno, record.getMessage()) for record in records] == [
-        (logging.INFO, f"dsh runtime[{pid}] stderr: dsh: fatal load failure: TypeError: boom"),
-        (logging.INFO, f"dsh runtime[{pid}] stderr:     at node:internal/deps/undici/undici:6933:28"),
+        (logging.INFO, f"ais runtime[{pid}] stderr: dsh: fatal load failure: TypeError: boom"),
+        (logging.INFO, f"ais runtime[{pid}] stderr:     at node:internal/deps/undici/undici:6933:28"),
     ]

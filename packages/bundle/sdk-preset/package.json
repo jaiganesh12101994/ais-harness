@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-sdk-preset",
-  "description": "The dsh SDK preset profile bundle: the Web agent presets over the SDK application",
+  "description": "The ais SDK preset profile bundle: the Web agent presets over the SDK application",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"

@@ -262,7 +262,7 @@ describe('web e2e: official feature previews', () => {
             }
             expect(consoleWatch.warnings).toEqual([])
             expect(consoleWatch.pageErrors).toEqual([])
-            const manifest = readProfileManifest('dsh', join(scaffold.harnessHome, 'profiles', 'scaffold'))
+            const manifest = readProfileManifest('ais', join(scaffold.harnessHome, 'profiles', 'scaffold'))
             expect(manifest.dsh?.profile?.bundles).toEqual(expect.any(Array))
             for (const pkg of packages) expect(manifest.dsh?.profile?.bundles, pkg.name).not.toContain(pkg.name)
           } finally {

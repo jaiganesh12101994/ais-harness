@@ -1,5 +1,5 @@
 Controlled Host catalog/install/enable responses; no package process or profile mutation.
-Catalog metadata: DSH target source and version omitted
+Catalog metadata: AIS target source and version omitted
 - term: 代码来源
 - definition: 未安装
 - term: 包名
@@ -16,7 +16,7 @@ Catalog metadata: DSH target source and version omitted
   - button "立即启用"
 Before click: enable requests = 0
 After click: enable request = selected package, true; dialog closed
-Catalog metadata: DSH target source and version omitted
+Catalog metadata: AIS target source and version omitted
 - term: 代码来源
 - definition: 未安装
 - term: 包名

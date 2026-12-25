@@ -5,7 +5,7 @@ export interface DesktopElectronBuilderConfig {
   readonly appId: string
   readonly copyright: string
   readonly artifactName: string
-  readonly protocols: readonly [{ readonly name: 'DeepSeek Harness'; readonly schemes: readonly ['dsh'] }]
+  readonly protocols: readonly [{ readonly name: 'AIS Harness'; readonly schemes: readonly ['ais-harness'] }]
   readonly directories: {
     readonly output: string
   }
@@ -60,7 +60,7 @@ export interface DesktopElectronBuilderConfig {
  * @param env - Packaging environment.
  * @param hostPlatform - Build-host platform used when no explicit target is present.
  * @param hostArch - Build-host architecture used when no explicit target is present.
- * @param preparedRuntime - Optional isolated dsh runtime directory; omitted uses target-owned resources.
+ * @param preparedRuntime - Optional isolated ais runtime directory; omitted uses target-owned resources.
  * @returns electron-builder configuration.
  */
 export function createElectronBuilderConfig(

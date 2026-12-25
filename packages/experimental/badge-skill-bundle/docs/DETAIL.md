@@ -1,1 +1,1 @@
-![DSH badge skill feature preview](preview.svg)
+![AIS badge skill feature preview](preview.svg)

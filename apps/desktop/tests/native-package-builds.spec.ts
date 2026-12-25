@@ -43,7 +43,7 @@ describe('build environment', () => {
   })
   it('reads the environment set prints after the marker, ignoring the vcvarsall.bat banner', () => {
     const output = [
-      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- dsh native build environment --- ',
+      '** Visual Studio 2022 Developer Command Prompt', 'BANNER=not environment', '--- ais native build environment --- ',
       'Path=C:\\VS\\bin;C:\\Windows', 'VSCMD_ARG_TGT_ARCH=arm64', 'EMPTY=', 'not a variable', '',
     ].join('\r\n')
     expect(parseDeveloperEnvironment(output)).toEqual({ Path: 'C:\\VS\\bin;C:\\Windows', VSCMD_ARG_TGT_ARCH: 'arm64', EMPTY: '' })

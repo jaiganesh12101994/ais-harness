@@ -24,11 +24,11 @@
   en: 6831ed97c9973e2e
   zh: a8044f87791fd568
 /deepseek-ai-dsh-llm-deepseek/use-this-package/endpoint-and-wire-format:
-  en: 2cbb7da28f41aa98
-  zh: 3ecb9d17c7e77a03
+  en: 701ea970309904e1
+  zh: f22d71e0b422a9cd
 /deepseek-ai-dsh-llm-deepseek/use-this-package/account-credentials:
-  en: e5f0437561aec485
-  zh: 48780fd6d66a71fb
+  en: 6543d02423d69a0e
+  zh: 797fee81cea2c2b6
 /deepseek-ai-dsh-llm-deepseek/use-this-package/streaming-with-thinking-and-images:
   en: baab62ea4b39b382
   zh: d00aca9dde9383bb
@@ -87,5 +87,5 @@
   en: 4d63f44a3434ce1a
   zh: 2bc7df19bd6aa48c
 /deepseek-ai-dsh-llm-deepseek/known-limitations-and-deferred-work/dev-note:
-  en: ddc6cf85ac5d9520
-  zh: d61436104184ce7c
+  en: aa199ad770eb6e89
+  zh: 55f7dd42b3c82cc8

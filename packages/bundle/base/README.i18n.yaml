@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/base/README.md
 /:
-  en: 21c1b63e74134d34
-  zh: 78c69828d5930a86
+  en: a585780ed45be027
+  zh: 9c5e3075a4417529
 /deepseek-ai-dsh-base:
   en: 501b1b61d4739d2a
   zh: 5faba14f2480be3b
 /deepseek-ai-dsh-base/summary:
-  en: 5c15f68a65aadc7d
-  zh: 7ac9ace622e161ae
+  en: acc164183231ee81
+  zh: 3e95e3a86733f83f
 /deepseek-ai-dsh-base/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-base/use-this-package:
-  en: 4c0d7045f95ff79c
-  zh: 456bb24bd1d35db1
+  en: 10bfdbb23568f98a
+  zh: 99e334468bcf861d
 /deepseek-ai-dsh-base/use-this-package/a-minimal-custom-profile:
-  en: 0f971f7ac7c09139
-  zh: ceb866da681c709c
+  en: e1b267c20c73a104
+  zh: 6ddcfd9d3fda3f8c
 /deepseek-ai-dsh-base/use-this-package/what-you-get:
   en: 2be4427d168b5bf1
   zh: cdb6481a466c32f6
@@ -42,8 +42,8 @@
   en: a8efda71d444155e
   zh: c8221593709fbb99
 /deepseek-ai-dsh-base/further-exploration:
-  en: 86807f7d86c8be46
-  zh: 5eecee1893dea022
+  en: 20b4e7042d16c3ea
+  zh: b1057b1ce31a2b6a
 /deepseek-ai-dsh-base/model-experience:
   en: f6c4d2609b5f4bb6
   zh: 869a9565a133fb01

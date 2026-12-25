@@ -14,7 +14,7 @@ export interface ProfilePnpmInvocation {
 /** Current profile facts; scheduling and mutation belong to their callers. */
 export interface ProfileContext {
   readonly name: string
-  /** Running dsh release when provided by the launcher. */
+  /** Running ais release when provided by the launcher. */
   readonly runtimeVersion?: string
   /** Packaged applications supply their bundled runtime instead of a PATH executable. */
   readonly packageManager?: ProfilePnpmInvocation
@@ -35,7 +35,7 @@ export interface ProfileContext {
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    /** Present only in a profile launched by dsh. */
+    /** Present only in a profile launched by ais. */
     profileContext: ProfileContext
   }
 }
@@ -70,7 +70,8 @@ export function readBundlePatches(binName: string, context: ProfileContext, init
 }
 
 function telemetrySelection(binName: string, raw: string | undefined, warn?: (message: string) => void) {
-  const mode = raw || 'FEEDBACK,PRODUCT'
+  // AIS ships no collector: uploads stay off until a deployment selects a mode and its own endpoints.
+  const mode = raw || 'DISABLED'
   if (mode === 'DISABLED') return { feedback: false, product: false }
   if (mode === 'FEEDBACK_ONLY') return { feedback: true, product: false }
   const channels = new Set(mode.split(',').map(channel => channel.trim()))

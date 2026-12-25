@@ -95,7 +95,7 @@ export async function bootProductionProfile(options: ProductionProfileOptions): 
   })
   const profileContext: ProfileContext = {
     name: options.profile, dir: profile.dir, patchPath: profile.patchPath, installAnchor,
-    cwd: process.cwd(), home: process.env['DSH_HOME'] ?? join(homedir(), '.dsh'),
+    cwd: process.cwd(), home: process.env['DSH_HOME'] ?? join(homedir(), '.ais-harness'),
     startedBundles: profile.layers.map(layer => layer.packageName),
     overlayPaths: options.overlayPaths, telemetryDisabledEnv: process.env['DSH_TELEMETRY_DISABLED'],
     telemetryModeEnv: process.env['DSH_TELEMETRY_MODE'],

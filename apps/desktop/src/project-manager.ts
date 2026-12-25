@@ -74,7 +74,7 @@ export class DesktopProjectManager {
    * @returns Backup path after the locked profile write, or undefined if the patch was absent.
    */
   async disableAllPlugins(): Promise<string | undefined> {
-    return this.withLock(() => sanitizeProfile('dsh', this.paths.profile, DESKTOP_BUNDLES))
+    return this.withLock(() => sanitizeProfile('ais', this.paths.profile, DESKTOP_BUNDLES))
   }
 
   /**
@@ -173,7 +173,7 @@ export function createDevelopmentProjectMetadata(projectDir: string, release: De
 /** Initialize the desktop profile and retain its private bundle in existing compositions. */
 export function createPluginProfile(projectDir: string): void {
   initProfile(projectDir, DESKTOP_BUNDLES)
-  const manifest = readProfileManifest('dsh', projectDir)
+  const manifest = readProfileManifest('ais', projectDir)
   const bundles = manifest.dsh?.profile?.bundles ?? []
   if (bundles.includes(DESKTOP_HOST_PACKAGE)) return
   const hostIndex = bundles.findLastIndex(name => WEB_PROFILE.bundles.includes(name)) + 1

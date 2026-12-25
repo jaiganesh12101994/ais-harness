@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-在选定的执行主机上运行工具的文件和进程操作，同时将状态和结果格式化保留在发起端 dsh 中。函数可使用文件系统和进程 API，以及调用发起端的类型化回调。一次运行可以携带沙箱策略。受信任的宿主插件也可向执行主机上传或从执行主机下载单个文件，无需运行函数。SSH、SSH 配置发现和本地提供方可分别使用。此能力为实验性功能，需要显式组合；现有工具继续使用各自当前的执行提供方。
+在选定的执行主机上运行工具的文件和进程操作，同时将状态和结果格式化保留在发起端 ais 中。函数可使用文件系统和进程 API，以及调用发起端的类型化回调。一次运行可以携带沙箱策略。受信任的宿主插件也可向执行主机上传或从执行主机下载单个文件，无需运行函数。SSH、SSH 配置发现和本地提供方可分别使用。此能力为实验性功能，需要显式组合；现有工具继续使用各自当前的执行提供方。
 
 ## 目录
 
@@ -101,7 +101,7 @@ export function apply(ctx: Context): void {
 
 一次运行可以通过 `sandbox` 选项携带来自 `@deepseek-ai/dsh-sandbox` 的 `SandboxExecutionPolicy`，其中的路径是目标机器上的绝对路径；缺省表示 `danger-full-access`，而 `sessionId` 留在本机。`ctx.execHosts.capabilities(handle, { signal })` 打开或复用该执行主机的连接，并报告其守护进程提供什么：守护进程的 `platform`、其 `cwd`（未指名目录的调用应使用的 workspace 根目录）、其规范 `home` 目录，以及 `ExecHostSandboxCapability`——其 `runners` 按偏好顺序列出可用的 `bwrap` 或 `landlock` runner，并且仅当其中之一可用时其 `enforcement` 才是 `full`。报告 `none` 的守护进程仍会执行受限模式的运行：该次运行的写入受其文件围栏约束，而该次运行启动的每个命令都会以 `SANDBOX_UNAVAILABLE` 失败并指名模式和平台，而不是不加约束地运行。
 
-注册表和处理函数在发起端 dsh 进程中运行。只有函数源码和处理函数名称（由 `define` 读取一次并计算哈希）以及每次调用的参数会传到执行进程。`ExecHostContext` 提供该进程的 `fs`、与 `FileSystem` 对齐的 `files`（`ExecHostContextFiles`，基于受围栏保护的 `host.fs` 与 `host.sandbox` 运行 `@deepseek-ai/dsh-util-file-operations`）、`path`、`cwd`、`platform`、`sandbox`、不经 shell 的 `exec`、`signal`、`limits` 和 `origin`，以及 `ripgrep`：守护进程启动时指定的 ripgrep 可执行文件的绝对路径，提供方未提供时不存在该字段。`host.sandbox` 以只读方式报告本次运行的策略——其 `mode`、`enforcement`、`workspaceRoot`、`additionalWritableRoots` 和 `canWrite(path)`——而 `host.fs` 以该策略围栏每一个写入类操作：围栏先解析目标的真实路径，因此即使路径通过 `..`、符号链接或硬链接逃逸，可写根目录之外的目标仍会以 `SANDBOX_DENIED` 被拒绝。读取不受限制，`danger-full-access` 跳过该检查。函数只能引用自身参数、`ExecHostContext` 和其 `node:vm` 上下文中的全局变量。每次运行都在 worker 线程中获得全新的上下文，其中没有 `require`、`import` 或 `process`；除 JavaScript 内置对象外，上下文还提供 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`queueMicrotask`、`Buffer`、`TextEncoder`、`TextDecoder`、`URL`、`URLSearchParams`、`structuredClone`、`AbortController`、`AbortSignal`、`atob`、`btoa` 和 `performance`。这些实用 API、函数的参数和 `host` 返回的值都来自 worker 的 realm，因此用该上下文自身的内置对象（如 `Uint8Array`）对这些对象执行 `instanceof` 检查时，结果可能为 false。一个 worker 每次只执行一个运行，同一 worker 上的所有运行共享相同的 worker realm 对象，例如 `Buffer`、`URL`、`host.fs` 和 `host.path`；函数若修改这些对象（例如为其属性赋值），该修改会影响该 worker 之后的运行。运行通过 `setTimeout`、`setInterval` 或 `AbortSignal.timeout` 启动、且在运行结束时仍未触发的定时器不会再触发。上下文还为 esbuild 的 `keepNames` 提供空操作 `__name`；其他生成的辅助函数必须自包含。
+注册表和处理函数在发起端 ais 进程中运行。只有函数源码和处理函数名称（由 `define` 读取一次并计算哈希）以及每次调用的参数会传到执行进程。`ExecHostContext` 提供该进程的 `fs`、与 `FileSystem` 对齐的 `files`（`ExecHostContextFiles`，基于受围栏保护的 `host.fs` 与 `host.sandbox` 运行 `@deepseek-ai/dsh-util-file-operations`）、`path`、`cwd`、`platform`、`sandbox`、不经 shell 的 `exec`、`signal`、`limits` 和 `origin`，以及 `ripgrep`：守护进程启动时指定的 ripgrep 可执行文件的绝对路径，提供方未提供时不存在该字段。`host.sandbox` 以只读方式报告本次运行的策略——其 `mode`、`enforcement`、`workspaceRoot`、`additionalWritableRoots` 和 `canWrite(path)`——而 `host.fs` 以该策略围栏每一个写入类操作：围栏先解析目标的真实路径，因此即使路径通过 `..`、符号链接或硬链接逃逸，可写根目录之外的目标仍会以 `SANDBOX_DENIED` 被拒绝。读取不受限制，`danger-full-access` 跳过该检查。函数只能引用自身参数、`ExecHostContext` 和其 `node:vm` 上下文中的全局变量。每次运行都在 worker 线程中获得全新的上下文，其中没有 `require`、`import` 或 `process`；除 JavaScript 内置对象外，上下文还提供 `setTimeout`、`clearTimeout`、`setInterval`、`clearInterval`、`queueMicrotask`、`Buffer`、`TextEncoder`、`TextDecoder`、`URL`、`URLSearchParams`、`structuredClone`、`AbortController`、`AbortSignal`、`atob`、`btoa` 和 `performance`。这些实用 API、函数的参数和 `host` 返回的值都来自 worker 的 realm，因此用该上下文自身的内置对象（如 `Uint8Array`）对这些对象执行 `instanceof` 检查时，结果可能为 false。一个 worker 每次只执行一个运行，同一 worker 上的所有运行共享相同的 worker realm 对象，例如 `Buffer`、`URL`、`host.fs` 和 `host.path`；函数若修改这些对象（例如为其属性赋值），该修改会影响该 worker 之后的运行。运行通过 `setTimeout`、`setInterval` 或 `AbortSignal.timeout` 启动、且在运行结束时仍未触发的定时器不会再触发。上下文还为 esbuild 的 `keepNames` 提供空操作 `__name`；其他生成的辅助函数必须自包含。
 
 函数第一个参数的类型决定每次调用接受的参数；接口与类型字面量同样适用，未标注类型的参数接受任意 `ExecHostValue`。`host.origin` 的自有方法来自所属定义的 `handlers`，这些处理函数供每次调用使用，并且只接收函数发送的参数。因此，属于单次调用的发起端状态（例如某次工具调用的后台任务）需要专为该次调用创建的定义；为每次调用分别定义时，定义操作只读取处理函数名称，并对函数源码连同这些名称计算哈希，源码和处理函数名称都相同且名称顺序一致的定义共用连接中的定义缓存。这些方法的参数类型和 `await` 后的结果类型会自动推导；方法可脱离对象调用，无需接收者。请为内联处理函数的每个参数标注类型，使用 `signal` 时也须标注 `signal: AbortSignal`，以便 TypeScript 在检查函数前推导处理函数类型。TypeScript 允许标注返回 `void` 的函数返回被丢弃的值，因此其调用结果类型为 `ExecHostValue`。接收不可信输入的处理函数应接受 `unknown` 并自行校验。
 
@@ -124,7 +124,7 @@ export function apply(ctx: Context): void {
 <a id="copy-one-file"></a>
 ### 复制单个文件
 
-在 dsh 宿主进程中运行的受信任插件可以调用 `ctx.execHosts.copy(handle, { direction, localPath, remotePath }, { signal, confirm?, maxBytesPerSecond?, compression?, onProgress? })`。`direction: 'upload'` 从宿主向执行主机复制文件，`direction: 'download'` 则反向复制。两侧均须使用各自机器的原生绝对路径。请在你拥有的目录中选择目标路径。确认源文件是普通文件且目标路径不存在；提供方可能不检查这些前提。文件复制不使用 `define`，不应用运行的沙箱策略，也不改变现有文件系统工具的行为。
+在 ais 宿主进程中运行的受信任插件可以调用 `ctx.execHosts.copy(handle, { direction, localPath, remotePath }, { signal, confirm?, maxBytesPerSecond?, compression?, onProgress? })`。`direction: 'upload'` 从宿主向执行主机复制文件，`direction: 'download'` 则反向复制。两侧均须使用各自机器的原生绝对路径。请在你拥有的目录中选择目标路径。确认源文件是普通文件且目标路径不存在；提供方可能不检查这些前提。文件复制不使用 `define`，不应用运行的沙箱策略，也不改变现有文件系统工具的行为。
 
 复制失败或取消后，目标文件可能不存在、只写入了一部分或已完整写入。仅在复制成功后使用目标文件；此时 `copy()` 返回 `{ remotePath }`，即文件在执行主机上的绝对路径。注册表不会自动重试失败的复制。重试时请选择新的目标路径，或先移除失败复制留下的文件。注册表通过 `maxPending` 限制所有注册项并发复制的总数，与 RPC 请求限额分别计算。
 

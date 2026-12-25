@@ -26,7 +26,7 @@ vi.mock('@deepseek-ai/dsh-host-environment', async importOriginal => ({
 }))
 
 // The backend resolves the harness home's anonymous user id at construction;
-// pin DSH_HOME to a temp dir so the suite never touches the ambient ~/.dsh.
+// pin DSH_HOME to a temp dir so the suite never touches the ambient ~/.ais-harness.
 let tempHome: string
 let previousDshHome: string | undefined
 beforeAll(() => {

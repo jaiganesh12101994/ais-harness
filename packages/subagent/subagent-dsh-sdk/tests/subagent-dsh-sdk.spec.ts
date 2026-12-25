@@ -112,7 +112,7 @@ function text(blocks: readonly { type: string; text?: string }[]): string {
 }
 
 function expectedFailure(fields: string): string {
-  return `Subagent failure (provider: DSH SDK; ${fields})`
+  return `Subagent failure (provider: AIS SDK; ${fields})`
 }
 
 /**
@@ -185,12 +185,12 @@ describe('dsh-subagent-dsh-sdk provider', () => {
   })
 
   it('resolves relative launch files at load and forwards absolute paths', async () => {
-    const ctx = await setup({ FAKE_TEXT: 'explicit dsh child' }, {
+    const ctx = await setup({ FAKE_TEXT: 'explicit ais child' }, {
       dshBin: relative(process.cwd(), fakeRuntime),
       patches: [relative(process.cwd(), existingPatch)],
     })
     const run = await startExternalActivation(ctx, 'dsh-sdk', request())
-    expect(text((await run.result).output)).toBe('explicit dsh child')
+    expect(text((await run.result).output)).toBe('explicit ais child')
     expect(createdHarnessOptions[0]).toMatchObject({
       dshBin: fakeRuntime,
       patches: [existingPatch],
@@ -878,7 +878,7 @@ describe('dsh-subagent-dsh-sdk provider', () => {
     await ctx.fiber.dispose()
   })
 
-  it('requires an explicit absolute Harness home for nested dsh runtimes', async () => {
+  it('requires an explicit absolute Harness home for nested ais runtimes', async () => {
     const ctx = new Context()
     await mountWorkingDirectoryFixture(ctx)
     await ctx.plugin(PersistedSessionDataService)

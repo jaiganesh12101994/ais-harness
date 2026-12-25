@@ -295,7 +295,7 @@ export class DesktopHostProcess {
       }
       if (receivers.some(receive => receive(message))) return
       if (!isDesktopHostEvent(message)) {
-        this.fail(new Error('dsh desktop host sent an invalid IPC event'))
+        this.fail(new Error('ais desktop host sent an invalid IPC event'))
         child.kill('SIGTERM')
         return
       }
@@ -320,7 +320,7 @@ export class DesktopHostProcess {
       else if (message.type === 'platform-session') this.options.onPlatformSession?.(message.session)
       else if (message.type === 'shutdown-complete') {
         if (this.stopping) this.shutdownCompleted = true
-        else this.fail(new Error('dsh desktop host acknowledged an unrequested shutdown'))
+        else this.fail(new Error('ais desktop host acknowledged an unrequested shutdown'))
       }
       else if (message.type === 'fatal') {
         const error = new DesktopHostFatalError(message.message, message.diagnostic)
@@ -341,8 +341,8 @@ export class DesktopHostProcess {
     this.exitPromise = new Promise<void>((resolve) => {
       child.once('close', (code) => {
         const suffix = this.stderr.trim() === '' ? '' : `: ${this.stderr.trim()}`
-        if (code !== 0 && code !== null) this.fail(new Error(`dsh desktop host exited with ${String(code)}${suffix}`))
-        else this.fail(new Error(`dsh desktop host stopped${suffix}`))
+        if (code !== 0 && code !== null) this.fail(new Error(`ais desktop host exited with ${String(code)}${suffix}`))
+        else this.fail(new Error(`ais desktop host stopped${suffix}`))
         resolve()
       })
     })
@@ -435,7 +435,7 @@ export class DesktopHostProcess {
     if (!await exitsWithin(exited, 5_000)) {
       child.kill('SIGKILL')
       if (!await exitsWithin(exited, 5_000)) {
-        throw new Error('dsh desktop host did not exit after SIGKILL')
+        throw new Error('ais desktop host did not exit after SIGKILL')
       }
     }
     this.child = undefined

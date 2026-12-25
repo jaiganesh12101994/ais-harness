@@ -107,8 +107,8 @@ export class ConfigEditor extends Service {
 
   private load() {
     const context = this.ownerContext.profileContext
-    const profile = loadProfileDirectory('dsh', context.dir, context.installAnchor)
-    const home = loadOptionalPatches('dsh', this.homePatchPath) ?? []
+    const profile = loadProfileDirectory('ais', context.dir, context.installAnchor)
+    const home = loadOptionalPatches('ais', this.homePatchPath) ?? []
     const prefix = [...profile.layers.flatMap(layer => layer.patches), ...profile.patches]
     const { index } = applyEntryPatches([], structuredClone([...prefix, ...home]))
     return { profile, home, index, prefix }
@@ -167,7 +167,7 @@ export class ConfigEditor extends Service {
    */
   async insert(row: { id: string; name: string; config: Record<string, unknown> }): Promise<void> {
     await this.exclusive(async () => {
-      const beforePatches = readProfilePatches('dsh', this.ownerContext.profileContext)
+      const beforePatches = readProfilePatches('ais', this.ownerContext.profileContext)
       await this.reconcile(beforePatches)
       if (flatten(composeEntries([beforePatches])).some(existing => existing.id === row.id)) {
         throw new Error(`Configuration entry "${row.id}" already exists`)
@@ -268,7 +268,7 @@ export class ConfigEditor extends Service {
    */
   private async synchronize(entry: Entry): Promise<PatchOptions[]> {
     if (!this.entries().includes(entry)) throw new Error('Configuration entry is no longer available')
-    const patches = readProfilePatches('dsh', this.ownerContext.profileContext)
+    const patches = readProfilePatches('ais', this.ownerContext.profileContext)
     await this.reconcile(patches)
     if (!this.entries().includes(entry)) throw new Error('Configuration entry changed during reload')
     return patches
@@ -276,7 +276,7 @@ export class ConfigEditor extends Service {
 
   /** Apply a complete patch list to the running Loader tree; a row in `requiredIds` that is switched on must be active afterwards. */
   private async reconcile(patches: PatchOptions[], requiredIds: readonly string[] = []): Promise<void> {
-    await reconcileProfilePatches(this.ownerContext[Context.root], patches, 'dsh', requiredIds)
+    await reconcileProfilePatches(this.ownerContext[Context.root], patches, 'ais', requiredIds)
   }
 
   /** Validate and write a patch, then reconcile the Loader. A rejected reconciliation restores the file and reloads
@@ -299,7 +299,7 @@ export class ConfigEditor extends Service {
     catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }
-    // Preserve a home patch symlink managed outside DSH.
+    // Preserve a home patch symlink managed outside AIS.
     const path = home === undefined ? target : realpathSync(target)
     const before = existing ?? '[]\n'
     const document = parseDocument(before, {
@@ -324,12 +324,12 @@ export class ConfigEditor extends Service {
     const profile = this.ownerContext.profileContext
     let patches: PatchOptions[]
     if (home === undefined) {
-      const loaded = loadProfileDirectory('dsh', profile.dir, profile.installAnchor)
-      patches = readProfilePatches('dsh', profile, { ...loaded, patches: edited })
+      const loaded = loadProfileDirectory('ais', profile.dir, profile.installAnchor)
+      patches = readProfilePatches('ais', profile, { ...loaded, patches: edited })
     } else {
       // Home config edits leave insert nodes intact. Reuse their anchored names from the Loader's parsed layer.
       const prefix = [...home.prefix, ...home.patches]
-      const current = [readProfilePatches('dsh', profile), readFileSync(target, 'utf8'), beforePatches.slice(0, prefix.length)]
+      const current = [readProfilePatches('ais', profile), readFileSync(target, 'utf8'), beforePatches.slice(0, prefix.length)]
       if (!isDeepStrictEqual(current, [beforePatches, before, prefix])) {
         throw new Error('Configuration changed during the edit; reload and try again')
       }

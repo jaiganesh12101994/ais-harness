@@ -84,15 +84,15 @@ async function checkouts(): Promise<{ local: string; remote: string; hostHome: s
 
 /** The user-global instruction files in a home directory of the execution host, as headings show them. */
 function homeFilesOf(hostHome: string): { dsh: string; agents: string } {
-  return { dsh: join(hostHome, '.dsh', 'AGENTS.md'), agents: join(hostHome, '.agents', 'AGENTS.md') }
+  return { dsh: join(hostHome, '.ais-harness', 'AGENTS.md'), agents: join(hostHome, '.agents', 'AGENTS.md') }
 }
 
 /**
  * Give this machine the default user-global roots of the execution host's home directory, as when both machines give
- * the user one home path; this machine's files then show as `~/.dsh/AGENTS.md` and `~/.agents/AGENTS.md`.
+ * the user one home path; this machine's files then show as `~/.ais-harness/AGENTS.md` and `~/.agents/AGENTS.md`.
  */
 function shareHomePath(hostHome: string): void {
-  vi.stubEnv('DSH_HOME', join(hostHome, '.dsh'))
+  vi.stubEnv('DSH_HOME', join(hostHome, '.ais-harness'))
   vi.stubEnv('DSH_AGENTS_HOME', join(hostHome, '.agents'))
 }
 
@@ -395,7 +395,7 @@ describe('workspace instructions of the selected checkout', () => {
       )
       const source = joined[0]?.source
       expect(source?.kind === 'agent-instructions' ? source.changes : []).toContainEqual({
-        action: 'set', scope: `${join(hostHome, '.dsh')}\u0000AGENTS.md`, path: home.dsh, digest: instructionContentSha1('host home rule'),
+        action: 'set', scope: `${join(hostHome, '.ais-harness')}\u0000AGENTS.md`, path: home.dsh, digest: instructionContentSha1('host home rule'),
       })
 
       hostSwitch.canSwitch = true
@@ -434,7 +434,7 @@ describe('workspace instructions of the selected checkout', () => {
       const back = await step(ctx, agent)
       const source = back[0]?.source
       expect(source?.kind === 'agent-instructions' ? source.changes : []).toContainEqual({
-        action: 'remove', scope: `${join(hostHome, '.dsh')}\u0000AGENTS.md`, path: home.dsh,
+        action: 'remove', scope: `${join(hostHome, '.ais-harness')}\u0000AGENTS.md`, path: home.dsh,
       })
       expect(text(back)).toContain(`Instructions removed: ${home.dsh}\n`)
       expect(text(back)).toContain('Updated instructions from: AGENTS.md\n')
@@ -497,26 +497,26 @@ describe('workspace instructions of the selected checkout', () => {
     const home = homeFilesOf(hostHome)
     const thisMachine = join(hostHome, '..', 'this-machine')
     shareHomePath(hostHome)
-    await write(join(thisMachine, '.dsh', 'AGENTS.md'), 'this machine home rule')
+    await write(join(thisMachine, '.ais-harness', 'AGENTS.md'), 'this machine home rule')
     await write(home.dsh, 'host home rule')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     separateMachines(ctx, hostHome, thisMachine)
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
       expect(text(await step(ctx, agent))).toContain([
-        'Instructions from: ~/.dsh/AGENTS.md', '', 'this machine home rule', '',
+        'Instructions from: ~/.ais-harness/AGENTS.md', '', 'this machine home rule', '',
         `Instructions from: ${home.dsh}`, '', 'host home rule', '',
         'Instructions from: AGENTS.md', '', 'remote checkout rule',
       ].join('\n'))
       expect(await step(ctx, agent)).toEqual([])
 
       // One request updates both files.
-      await write(join(thisMachine, '.dsh', 'AGENTS.md'), 'edited this machine home rule')
+      await write(join(thisMachine, '.ais-harness', 'AGENTS.md'), 'edited this machine home rule')
       await write(home.dsh, 'edited host home rule')
       const replaced = 'This file changed after it was loaded. Use the following content instead of the previously loaded instructions from this file.'
       expect(text(await step(ctx, agent))).toBe([
         '<system-reminder>',
-        'Updated instructions from: ~/.dsh/AGENTS.md', '', replaced, '', 'edited this machine home rule', '',
+        'Updated instructions from: ~/.ais-harness/AGENTS.md', '', replaced, '', 'edited this machine home rule', '',
         `Updated instructions from: ${home.dsh}`, '', replaced, '', 'edited host home rule',
         '</system-reminder>',
       ].join('\n'))
@@ -524,7 +524,7 @@ describe('workspace instructions of the selected checkout', () => {
       await write(home.dsh, 'host home rule edited again')
       const again = text(await step(ctx, agent))
       expect(again).toContain(`Updated instructions from: ${home.dsh}\n\n`)
-      expect(again).not.toContain('~/.dsh/AGENTS.md')
+      expect(again).not.toContain('~/.ais-harness/AGENTS.md')
       expect(await step(ctx, agent)).toEqual([])
     } finally {
       await ctx.fiber.dispose()
@@ -540,14 +540,14 @@ describe('workspace instructions of the selected checkout', () => {
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
       const first = text(await step(ctx, agent))
-      expect(first).toContain('Instructions from: ~/.dsh/AGENTS.md\n\nshared home rule')
+      expect(first).toContain('Instructions from: ~/.ais-harness/AGENTS.md\n\nshared home rule')
       expect(first.split('shared home rule')).toHaveLength(2)
       expect(await step(ctx, agent)).toEqual([])
 
       await write(home.dsh, 'edited shared home rule')
       expect(text(await step(ctx, agent))).toBe([
         '<system-reminder>',
-        'Updated instructions from: ~/.dsh/AGENTS.md',
+        'Updated instructions from: ~/.ais-harness/AGENTS.md',
         '',
         'This file changed after it was loaded. Use the following content instead of the previously loaded instructions from this file.',
         '',
@@ -565,14 +565,14 @@ describe('workspace instructions of the selected checkout', () => {
     const home = homeFilesOf(hostHome)
     const thisMachine = join(hostHome, '..', 'this-machine')
     shareHomePath(hostHome)
-    await write(join(thisMachine, '.dsh', 'AGENTS.md'), 'synced home rule')
+    await write(join(thisMachine, '.ais-harness', 'AGENTS.md'), 'synced home rule')
     await write(home.dsh, '\nsynced home rule\n')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     separateMachines(ctx, hostHome, thisMachine)
     try {
       agent.session.append('workspace-root/change', { cwd: local, host: { id: 'build', cwd: remote } })
       const first = text(await step(ctx, agent))
-      expect(first).toContain('Instructions from: ~/.dsh/AGENTS.md\n\nsynced home rule')
+      expect(first).toContain('Instructions from: ~/.ais-harness/AGENTS.md\n\nsynced home rule')
       expect(first).not.toContain(home.dsh)
       expect(await step(ctx, agent)).toEqual([])
 
@@ -607,8 +607,8 @@ describe('workspace instructions of the selected checkout', () => {
 
   it('removes a home file with its execution host, although this machine\'s checkout holds a file at that path', async () => {
     const { remote, hostHome } = await checkouts()
-    // This machine works in the directory that is the `.dsh` home root of the execution host.
-    const local = join(hostHome, '.dsh')
+    // This machine works in the directory that is the `.ais-harness` home root of the execution host.
+    const local = join(hostHome, '.ais-harness')
     await write(join(local, 'AGENTS.md'), 'host home rule')
     const { ctx, agent } = await setup(local, inProcess, { hostSwitch: single() })
     try {
@@ -630,13 +630,13 @@ describe('workspace instructions of the selected checkout', () => {
 
   it('names hosts in the budget marker of a baseline', () => {
     const files = [
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'user rule' },
+      { absolutePath: '/home/u/.ais-harness/AGENTS.md', displayPath: '~/.ais-harness/AGENTS.md', content: 'user rule' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'r'.repeat(400) },
       { absolutePath: '/repo/sub/AGENTS.md', displayPath: 'sub/AGENTS.md', content: 's'.repeat(900) },
     ]
     const { rendered } = renderAgentInstructionSet(files, { maxBytes: 700, hosts: { userGlobal: 'local', project: 'build' } })
     expect(rendered.text).toContain('budget 700 bytes: omitted AGENTS.md on host "build"; truncated sub/AGENTS.md on host "build" from 900 to ')
-    expect(rendered.text).toContain('Instructions from: ~/.dsh/AGENTS.md on host "local"\n\nuser rule')
+    expect(rendered.text).toContain('Instructions from: ~/.ais-harness/AGENTS.md on host "local"\n\nuser rule')
   })
 
   it('names hosts in the budget marker of a change batch', () => {
@@ -1591,8 +1591,8 @@ describe('snapshotFileSystem', () => {
 
 describe('execution-host home scopes', () => {
   it('lists the home files of an execution host in the path form of its platform', () => {
-    expect(executionHostHomeFiles('/home/u', 'linux')).toEqual(['/home/u/.dsh/AGENTS.md', '/home/u/.agents/AGENTS.md'])
-    expect(executionHostHomeFiles('C:\\Users\\u', 'win32')).toEqual(['C:\\Users\\u\\.dsh\\AGENTS.md', 'C:\\Users\\u\\.agents\\AGENTS.md'])
+    expect(executionHostHomeFiles('/home/u', 'linux')).toEqual(['/home/u/.ais-harness/AGENTS.md', '/home/u/.agents/AGENTS.md'])
+    expect(executionHostHomeFiles('C:\\Users\\u', 'win32')).toEqual(['C:\\Users\\u\\.ais-harness\\AGENTS.md', 'C:\\Users\\u\\.agents\\AGENTS.md'])
   })
 
   it.each([
@@ -1614,8 +1614,8 @@ describe('execution-host home scopes', () => {
 
   it('renders files that share an absolute path on two machines as separate sections when the chains are budgeted apart', () => {
     const files = [
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'this machine rule' },
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '/home/u/.dsh/AGENTS.md', content: 'host home rule' },
+      { absolutePath: '/home/u/.ais-harness/AGENTS.md', displayPath: '~/.ais-harness/AGENTS.md', content: 'this machine rule' },
+      { absolutePath: '/home/u/.ais-harness/AGENTS.md', displayPath: '/home/u/.ais-harness/AGENTS.md', content: 'host home rule' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'project rule' },
     ]
     // The user-global chain fits alone and the whole set does not, so each chain renders under its own budget.
@@ -1623,8 +1623,8 @@ describe('execution-host home scopes', () => {
     const { rendered, included } = renderAgentInstructionSet(files, { maxBytes })
     expect(Buffer.byteLength(renderAgentInstructionSet(files, { maxBytes: 65536 }).rendered.text)).toBeGreaterThan(maxBytes)
     expect(rendered.text).toContain([
-      'Instructions from: ~/.dsh/AGENTS.md', '', 'this machine rule', '',
-      'Instructions from: /home/u/.dsh/AGENTS.md', '', 'host home rule', '',
+      'Instructions from: ~/.ais-harness/AGENTS.md', '', 'this machine rule', '',
+      'Instructions from: /home/u/.ais-harness/AGENTS.md', '', 'host home rule', '',
       'Instructions from: AGENTS.md', '', 'project rule',
     ].join('\n'))
     expect(included.map(file => file.displayPath)).toEqual(files.map(file => file.displayPath))
@@ -1632,15 +1632,15 @@ describe('execution-host home scopes', () => {
 
   it('budgets a home file of the execution host with the user-global chain', () => {
     const files = [
-      { absolutePath: '/this/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'l'.repeat(100) },
-      { absolutePath: '/home/u/.dsh/AGENTS.md', displayPath: '/home/u/.dsh/AGENTS.md', content: 'h'.repeat(500) },
+      { absolutePath: '/this/.ais-harness/AGENTS.md', displayPath: '~/.ais-harness/AGENTS.md', content: 'l'.repeat(100) },
+      { absolutePath: '/home/u/.ais-harness/AGENTS.md', displayPath: '/home/u/.ais-harness/AGENTS.md', content: 'h'.repeat(500) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'p'.repeat(300) },
     ]
     // One byte short of the two user-global files: their chain drops its broadest file, and the project chain fits.
     const maxBytes = Buffer.byteLength(renderAgentInstructionSet(files.slice(0, 2), { maxBytes: 65536 }).rendered.text) - 1
     const { rendered } = renderAgentInstructionSet(files, { maxBytes })
-    expect(rendered.omitted.map(file => file.displayPath)).toEqual(['~/.dsh/AGENTS.md'])
-    expect(rendered.text).toContain(`Instructions from: /home/u/.dsh/AGENTS.md\n\n${'h'.repeat(500)}`)
+    expect(rendered.omitted.map(file => file.displayPath)).toEqual(['~/.ais-harness/AGENTS.md'])
+    expect(rendered.text).toContain(`Instructions from: /home/u/.ais-harness/AGENTS.md\n\n${'h'.repeat(500)}`)
     expect(rendered.text).toContain(`Instructions from: AGENTS.md\n\n${'p'.repeat(300)}`)
   })
 

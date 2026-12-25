@@ -13,7 +13,7 @@ import type { ShareableEndpointOffer, ShareablePluginCatalog } from './viewer-ca
 /**
  * Namespaces whose methods never enter the share catalog.
  *
- * These are DSH core services, Session/Workspace plumbing, the plugin manager, and LiveShare's own
+ * These are AIS core services, Session/Workspace plumbing, the plugin manager, and LiveShare's own
  * management Remote. A method that is not listed stays governed by the existing share roles.
  */
 export const EXCLUDED_SHARE_NAMESPACES: ReadonlySet<string> = new Set([

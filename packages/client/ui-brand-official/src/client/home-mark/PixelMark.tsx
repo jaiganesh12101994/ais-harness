@@ -4,16 +4,16 @@ import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/clien
 import type { HeroFrameOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 // Type-only: the `useTheme` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
-import atlasUrl from '../assets/breach-atlas.webp'
-import { WHALE_ARTWORK } from './artwork.ts'
-import { attachPixelWhale, type PixelWhaleHandle } from './renderer.ts'
-import css from './PixelWhale.module.css'
+import atlasUrl from '../assets/mark-atlas.webp'
+import { MARK_ARTWORK } from './artwork.ts'
+import { attachPixelMark, type PixelMarkHandle } from './renderer.ts'
+import css from './PixelMark.module.css'
 
 /** Interactive descendants whose clicks belong to the control, not to blank home space. */
 const CONTROLS = 'button, a, input, textarea, select, label, [contenteditable], [role="button"], [role="dialog"], [role="menu"], [role="listbox"], [data-composer-card]'
 
 /** Frame owner state, the theme standard prop, and the wrapped content. */
-export type PixelWhaleProps = HeroFrameOwnerProps & Pick<GlobalStandardProps, 'useTheme'> & { children: ReactNode }
+export type PixelMarkProps = HeroFrameOwnerProps & Pick<GlobalStandardProps, 'useTheme'> & { children: ReactNode }
 
 /**
  * Classify a click that bubbled to the frame. React bubbles portaled overlays through their React parent, so a
@@ -34,26 +34,26 @@ function isBlankClick(event: MouseEvent<HTMLDivElement>): boolean {
 }
 
 /**
- * Wrap the Conversation scroll body; while the home is shown, paint the whale canvas below the Conversation content.
+ * Wrap the Conversation scroll body; while the home is shown, paint the mark canvas below the Conversation content.
  * The canvas takes its ink from its computed color, so a theme switch or token override change repaints it.
  * @param props - the home state, the theme hook, and the wrapped scroll body.
  * @returns a layout-neutral frame around the children.
  */
-export function PixelWhale({ hero, useTheme, children }: PixelWhaleProps) {
-  const whale = useRef<PixelWhaleHandle | undefined>(undefined)
+export function PixelMark({ hero, useTheme, children }: PixelMarkProps) {
+  const mark = useRef<PixelMarkHandle | undefined>(undefined)
   // A new `active` object marks a theme switch or a token override layer change.
   const palette = useTheme(theme => theme.active)
   const canvasRef = useCallback((canvas: HTMLCanvasElement | null) => {
-    whale.current?.dispose()
-    whale.current = canvas === null ? undefined : attachPixelWhale(canvas, WHALE_ARTWORK, atlasUrl)
+    mark.current?.dispose()
+    mark.current = canvas === null ? undefined : attachPixelMark(canvas, MARK_ARTWORK, atlasUrl)
   }, [])
-  useEffect(() => { whale.current?.redraw() }, [palette])
+  useEffect(() => { mark.current?.redraw() }, [palette])
   const onClick = (event: MouseEvent<HTMLDivElement>): void => {
-    if (whale.current !== undefined && isBlankClick(event)) whale.current.play()
+    if (mark.current !== undefined && isBlankClick(event)) mark.current.play()
   }
   return (
     <div className={css.layer} onClick={onClick}>
-      {hero && <canvas ref={canvasRef} className={css.canvas} data-home-whale="" aria-hidden="true" />}
+      {hero && <canvas ref={canvasRef} className={css.canvas} data-home-mark="" aria-hidden="true" />}
       {children}
     </div>
   )

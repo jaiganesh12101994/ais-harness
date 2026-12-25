@@ -13,8 +13,8 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 afterEach(() => { vi.unstubAllEnvs() })
 
 it.each([
-  ['desktop', undefined, true, 'runtime-version', undefined], ['web', undefined, true, 'runtime-version', undefined],
-  ['desktop', '', true, 'runtime-version', ''], ['web', '', true, 'runtime-version', ''],
+  ['desktop', undefined, false, 'runtime-version', undefined], ['web', undefined, false, 'runtime-version', undefined],
+  ['desktop', '', false, 'runtime-version', ''], ['web', '', false, 'runtime-version', ''],
   ['desktop', undefined, true, 'runtime-version', 'PRODUCT'], ['web', undefined, true, 'runtime-version', 'PRODUCT'],
   ['desktop', undefined, true, 'runtime-version', 'FEEDBACK,PRODUCT'], ['web', undefined, true, 'runtime-version', 'PRODUCT,FEEDBACK'],
   ['desktop', undefined, false, 'runtime-version', 'FEEDBACK'], ['web', undefined, false, 'runtime-version', 'FEEDBACK'],
@@ -113,7 +113,7 @@ it.each([
   if (profile === 'web') {
     await entry.fiber!.dispose()
     const payload = await received.promise
-    expect(payload).toContain('deepseek-harness-web')
+    expect(payload).toContain('ais-harness-web')
     expect(payload).toContain('sidebar_menu_click')
     const fields = JSON.parse(payload) as { resourceLogs: { scopeLogs: { logRecords: { attributes: object[] }[] }[] }[] }
     expect(fields.resourceLogs[0]!.scopeLogs[0]!.logRecords[0]!.attributes).toEqual(expect.arrayContaining([

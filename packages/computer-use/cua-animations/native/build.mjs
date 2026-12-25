@@ -36,12 +36,12 @@ function run(command, commandArgs, probe = false) {
 }
 
 if (values['check-toolchain']) {
-  // `dotnet --version` fails without an SDK. `xcode-select` reports a missing developer directory without the
+  // `dotnet --version` fails without an SDK. The project's C# 14 polyfills need SDK 10. `xcode-select` reports a missing developer directory without the
   // installation dialog that `xcrun` opens on such a machine.
   const installed = process.platform === 'win32'
-    ? run('dotnet', ['--version'], true)
+    ? Number.parseInt(spawnSync('dotnet', ['--version'], { cwd: root, encoding: 'utf8' }).stdout ?? '', 10) >= 10
     : run('/usr/bin/xcode-select', ['--print-path'], true) && run('/usr/bin/xcrun', ['--find', 'swift'], true)
-  if (!installed) console.error('cua-animations: ' + (process.platform === 'win32' ? 'the .NET SDK' : 'the Swift toolchain') + ' is not installed')
+  if (!installed) console.error('cua-animations: ' + (process.platform === 'win32' ? 'the .NET 10 SDK' : 'the Swift toolchain') + ' is not installed')
   process.exit(installed ? 0 : 2)
 }
 

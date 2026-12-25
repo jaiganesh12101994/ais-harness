@@ -1,6 +1,6 @@
 ---
 name: inspector-trace
-description: 'Discover, save, and analyze local DSH Inspector CPU captures. Use for recent Host stalls, Inspector traces, .cpuprofile files, flame charts, or trace-backed performance investigations; not for Session-log replay.'
+description: 'Discover, save, and analyze local AIS Inspector CPU captures. Use for recent Host stalls, Inspector traces, .cpuprofile files, flame charts, or trace-backed performance investigations; not for Session-log replay.'
 ---
 
 # Inspector CPU traces
@@ -15,7 +15,7 @@ Find retained Host CPU captures, save the useful recordings, and relate hot stac
 
 ## Discover the endpoint and captures
 
-`ENDPOINT` must be the Inspector Worker's loopback HTTP origin, not the Web app origin. The default is `http://127.0.0.1:9230`, but occupied ports can move the listener. Confirm it from the Host's `dsh inspector:` startup line, whose `ws=` parameter names the Worker address. If unavailable, ask for the endpoint instead of scanning ports. Do not print Client bootstrap credentials or the Web login token.
+`ENDPOINT` must be the Inspector Worker's loopback HTTP origin, not the Web app origin. The default is `http://127.0.0.1:9230`, but occupied ports can move the listener. Confirm it from the Host's `ais inspector:` startup line, whose `ws=` parameter names the Worker address. If unavailable, ask for the endpoint instead of scanning ports. Do not print Client bootstrap credentials or the Web login token.
 
 Set `SKILL_DIR` to the resource directory supplied with this skill, then use an ordinary terminal tool:
 

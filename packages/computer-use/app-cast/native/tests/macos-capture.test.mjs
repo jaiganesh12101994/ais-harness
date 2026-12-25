@@ -145,7 +145,7 @@ test('a visible cast arrives at the preview size, pauses while the preview resiz
     await until(() => messages.some(message => message.id === 'start'), 'capture start answered')
     const started = messages.find(message => message.id === 'start')
     if (started.error?.code === 'permission-denied') { t.skip('screen recording is not permitted for this process'); return }
-    assert.deepEqual(started, { id: 'start', ok: true, result: { title: 'DSH capture test', width: 320, height: 240 } })
+    assert.deepEqual(started, { id: 'start', ok: true, result: { title: 'AIS capture test', width: 320, height: 240 } })
     // The window is 320x240 points; a 160x160 viewport bounds the frame to 160x120 whatever the display scale.
     await until(() => frames.some(frame => frame.version === 1), 'first frame arrived')
     assert.deepEqual(frames.find(frame => frame.version === 1), { version: 1, width: 160, height: 120 })

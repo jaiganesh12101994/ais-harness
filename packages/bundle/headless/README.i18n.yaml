@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/headless/README.md
 /:
-  en: 68ff17b596cbc6aa
-  zh: 8c6f3d309403ba81
+  en: 7ab1eb9f95e98204
+  zh: da0689393d8cbea4
 /deepseek-ai-dsh-headless:
   en: 605b67ee9f21d085
   zh: df2687a69f362493
 /deepseek-ai-dsh-headless/summary:
-  en: 2c31f2cf129ed020
-  zh: 2b34e3640b011475
+  en: 9b7e8293c3e0e9e2
+  zh: 0846495de2a7e450
 /deepseek-ai-dsh-headless/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -18,8 +18,8 @@
   en: 4447012f4c84100d
   zh: faf579ae9f04c096
 /deepseek-ai-dsh-headless/use-this-package/running-a-one-shot-task:
-  en: b3d0ddfb56a1ac7f
-  zh: c1762158e49a4851
+  en: e7362744566bbd82
+  zh: d1fe814ad4897d61
 /deepseek-ai-dsh-headless/use-this-package/credentials:
   en: bf02dd1c6888da25
   zh: 83dca9600cd7e8ff
@@ -36,11 +36,11 @@
   en: c8a90b16023eb04a
   zh: 58eec3550ea70f34
 /deepseek-ai-dsh-headless/use-this-package/when-to-use-it:
-  en: 5262b93dcef0d489
-  zh: 1638965b2aabcd38
+  en: 1ba25f06a130428b
+  zh: 878e528747a6776b
 /deepseek-ai-dsh-headless/use-this-package/help-and-task-errors:
-  en: ecd381558cf7b0e7
-  zh: a351efbf4a1a2ac5
+  en: 14bc26c26b78beb3
+  zh: 1d32248afff918d6
 /deepseek-ai-dsh-headless/understand-the-implementation:
   en: be1b73a6d0ee3902
   zh: bdba099685d68b27
@@ -51,8 +51,8 @@
   en: 481ed8a3f6351d85
   zh: bf91e61c6a076715
 /deepseek-ai-dsh-headless/understand-the-implementation/exit-mapping:
-  en: c2466d3d8a26177a
-  zh: b75743bfa2e7723a
+  en: 9c156496568073bb
+  zh: 389c6a37cbd5e242
 /deepseek-ai-dsh-headless/understand-the-implementation/source-map:
   en: fbda2df5fd109682
   zh: 3a92aec4d9dfd9c8
@@ -66,8 +66,8 @@
   en: 0b0f74b412c7c6d8
   zh: 6e8f918d0c4bf342
 /deepseek-ai-dsh-headless/known-limitations-and-deferred-work:
-  en: 153b94fc8fa99524
-  zh: b652da55af3e2fbc
+  en: b7476139a4a68e44
+  zh: b3879beef7b7f11c
 /deepseek-ai-dsh-headless/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

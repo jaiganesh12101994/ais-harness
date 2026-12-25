@@ -196,7 +196,7 @@ it('mounts a row that a bundle lists in its preset from the package that bundle 
   }))
   copy(join(profileDir, 'node_modules', 'schedule'), 'pinned', { '@deepseek-ai/dsh': '<0.0.0' })
   const installAnchor = join(install, 'package.json')
-  const profile = loadProfileDirectory('dsh', profileDir, installAnchor)
+  const profile = loadProfileDirectory('ais', profileDir, installAnchor)
   const computed = await createRuntimeResolution({ installAnchor, profile, home })
   const { profilesDir, profileDir: dir, localPackageNames, entries, linkedRoots } = computed
 

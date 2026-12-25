@@ -1,4 +1,4 @@
-/** Budget for the extra latency of the first new conversation after DSH starts, through the shipped sdk profile. */
+/** Budget for the extra latency of the first new conversation after AIS starts, through the shipped sdk profile. */
 
 import { mkdtemp, rm } from 'node:fs/promises'
 import { availableParallelism, cpus, tmpdir } from 'node:os'
@@ -10,9 +10,9 @@ import { recordTimings, type BenchmarkCase } from '../support/scaling-report.ts'
 import { CONVERSATIONS, WORKER_DEADLINE_MS } from './first-request.constants.ts'
 import type { FirstRequestReport } from './first-request.worker.ts'
 
-/** Fresh DSH processes; the median of their samples decides the verdict. */
+/** Fresh AIS processes; the median of their samples decides the verdict. */
 const ATTEMPTS = 5
-/** The worker closes DSH at its own deadline; this later limit kills a worker whose close does not finish. */
+/** The worker closes AIS at its own deadline; this later limit kills a worker whose close does not finish. */
 const WORKER_TIMEOUT_MS = WORKER_DEADLINE_MS + 30_000
 /**
  * Chosen first-conversation excess threshold on the arm64 reference machine, not a measured expectation: about three
@@ -21,13 +21,13 @@ const WORKER_TIMEOUT_MS = WORKER_DEADLINE_MS + 30_000
  */
 const EXPECTED_FIRST_EXCESS_MS = 100
 const FIRST_EXCESS_BUDGET_MS = ciTimeBudget(EXPECTED_FIRST_EXCESS_MS)
-/** Estimated storage wait: the DSH child appends Session records and reads profile files; its CPU time is not measured. */
+/** Estimated storage wait: the AIS child appends Session records and reads profile files; its CPU time is not measured. */
 const IO_SHARE = 0.15
 const WORKERS = join(import.meta.dirname, '..', '.dsh-build', 'first-request')
 const CASE: BenchmarkCase = {
   id: 'first-request/first-conversation',
   measures: `Prompt to first model request of the first new conversation after start, minus the median of the next ${String(CONVERSATIONS - 1)}, through the shipped sdk profile with an empty home.`,
-  affects: 'The first new conversation after starting DSH, which also composes the skill catalog for the first time.',
+  affects: 'The first new conversation after starting AIS, which also composes the skill catalog for the first time.',
 }
 
 /** One process sample: the first conversation's latency, the later ones' median, and the first one's excess over it. */
