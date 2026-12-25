@@ -10,7 +10,7 @@ import {
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from './slot-contract.ts'
 import type { BundleDocumentImage } from './BundleDetailSection.tsx'
-import type { Translate } from './presentation.ts'
+import { displayPackageName, type Translate } from './presentation.ts'
 import css from './PluginManagerPage.module.css'
 import unified from './UnifiedPluginDetail.module.css'
 
@@ -167,12 +167,13 @@ export function PluginDetailShell(props: FactoryComponentPropsOf<'plugins.detail
             <dl className={unified.shellFactsList}>
               {facts.items.map((item) => {
                 const nameAttr = item.packageName ? '' : undefined
+                const value = item.packageName && typeof item.value === 'string' ? displayPackageName(item.value) : item.value
                 return (
                   <div key={item.label}>
                     <dt>{item.label}</dt>
                     <dd>
                       {item.mono ? (
-                        <code data-plugin-name={nameAttr}>{item.value}</code>
+                        <code data-plugin-name={nameAttr}>{value}</code>
                       ) : item.value}
                     </dd>
                   </div>

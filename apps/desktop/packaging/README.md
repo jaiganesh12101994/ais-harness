@@ -194,6 +194,8 @@ The installer copies its startup script into `runner/dsh-service`, sets the serv
 
 ## Unsigned Windows test installer
 
+Without signing credentials or an update service, run `pnpm run package:desktop:win:x64:local` (`--local`). It reads no `.env.windows`, needs no PowerShell 7, keeps AIS branding, and writes an installer and a `-portable.zip` to `.desktop-build/targets/win-x64/unsigned-artifacts/`. The packaged application never checks for updates. The portable application stores user data and `DSH_HOME` in the `data` directory beside the executable and registers nothing with Windows.
+
 For local installation testing, select the unsigned command for the target architecture.
 
 ```sh

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Reconhecimento na nuvem da DeepSeek",
-    "description": "Transcreve gravações com o serviço na nuvem da DeepSeek através de uma sessão iniciada numa conta DeepSeek ou de uma chave de API DeepSeek."
+    "title": "Reconhecimento na nuvem",
+    "description": "Converte gravações em texto com um serviço na nuvem. Requer uma chave de API."
   }
 }

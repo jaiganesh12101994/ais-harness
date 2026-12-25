@@ -35,6 +35,7 @@ interface BundleLayer {
  * @param bundles - bundle package names in application order.
  * @param anchor - file whose package resolution locates the bundles; default this package.
  * @param disabledContext - optional Loader evaluation scope for trusted `disabled` expressions.
+ * @param overlay - patches applied after the bundles, as a profile's own patch file would be.
  * @returns the roster in composition order, one row per package.
  * @throws {Error} when a bundle, its patch file, or an enabled row's package does not resolve, when the patch list
  * is not a list or does not apply as written, or when a browser row has an unevaluated `disabled` expression.
@@ -43,9 +44,10 @@ export function bundleRoster(
   bundles: readonly string[],
   anchor: string = fileURLToPath(import.meta.url),
   disabledContext?: object,
+  overlay: readonly PatchOptions[] = [],
 ): ClientRoster {
   const layers = bundles.map(name => readLayer(name, anchor))
-  const entries = applyEntryPatches([], layers.flatMap(layer => layer.patches), (message: string, ...args: unknown[]) => {
+  const entries = applyEntryPatches([], [...layers.flatMap(layer => layer.patches), ...overlay], (message: string, ...args: unknown[]) => {
     throw new Error(`client-test-runtime: bundle patch ${describe(message, args)}`)
   }).data
   const anchors = layers.map(layer => layer.manifestPath)
@@ -151,7 +153,13 @@ function describe(message: string, args: readonly unknown[]): string {
 
 const webProfileServices: Readonly<Record<string, object | undefined>> = { profileContext: { name: 'web', runtimeVersion: 'test' } }
 
+const webProfileContext = { get: (name: string) => webProfileServices[name] }
+
 /** The `web` profile's browser roster, composed with its launch metadata and no business Host services. */
-export const webApp: ClientRoster = bundleRoster(WEB_PROFILE_BUNDLES, undefined, {
-  get: (name: string) => webProfileServices[name],
-})
+export const webApp: ClientRoster = bundleRoster(WEB_PROFILE_BUNDLES, undefined, webProfileContext)
+
+/** {@link webApp} with the DeepSeek account UI, which the shipped profile disables, turned back on. */
+export const webAppWithAccount: ClientRoster = bundleRoster(WEB_PROFILE_BUNDLES, undefined, webProfileContext, [
+  { id: 'ui-settings-account', disabled: false },
+  { id: 'ui-account-notifications', disabled: false },
+])

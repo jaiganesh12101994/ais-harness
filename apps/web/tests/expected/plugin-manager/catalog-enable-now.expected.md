@@ -4,7 +4,7 @@ Catalog metadata: AIS target source and version omitted
 - definition: 未安装
 - term: 包名
 - definition:
-  - code: "@deepseek-ai/dsh-subagent-codex"
+  - code: "@ais/subagent-codex"
 @deepseek-ai/dsh-subagent-codex
 - dialog "已安装":
   - button "关闭"
@@ -21,7 +21,7 @@ Catalog metadata: AIS target source and version omitted
 - definition: 未安装
 - term: 包名
 - definition:
-  - code: "@deepseek-ai/dsh-subagent-claude-code"
+  - code: "@ais/subagent-claude-code"
 @deepseek-ai/dsh-subagent-claude-code
 - dialog "已安装":
   - button "关闭"

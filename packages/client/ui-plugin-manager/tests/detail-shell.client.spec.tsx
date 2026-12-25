@@ -64,7 +64,7 @@ it('renders the hero, status tag, install action, 16:9 preview, notice, and fact
   expect(preview.closest('[data-preview-loading]')).toBeNull()
 
   const region = screen.getByRole('region', { name: 'Version information' })
-  expect(within(region).getByText('@deepseek-ai/dsh-linear').hasAttribute('data-plugin-name')).toBe(true)
+  expect(within(region).getByText('@ais/linear').hasAttribute('data-plugin-name')).toBe(true)
   expect(within(region).getByText('Official').closest('code')).toBeNull()
   expect(within(region).getByText('npm').hasAttribute('data-plugin-name')).toBe(false)
 })

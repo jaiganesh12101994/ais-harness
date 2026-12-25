@@ -153,14 +153,18 @@
     - id: schedule
       name: '@deepseek-ai/dsh-schedule'
 
-    # Configuration-surface reads and writes over Typert Remote. Each method
-    # reports an actionable error when its settings-domain provider is absent.
+    # AIS Harness has no account system: models come from the providers configured on
+    # the Models page. The DeepSeek account sign-in UI stays available to overlays.
     - id: ui-settings-account
       name: '@deepseek-ai/dsh-client-ui-settings-account'
+      disabled: true
 
     - id: ui-account-notifications
       name: '@deepseek-ai/dsh-client-ui-account-notifications'
+      disabled: true
 
+    # Configuration-surface reads and writes over Typert Remote. Each method
+    # reports an actionable error when its settings-domain provider is absent.
     - id: settings-controller
       name: '@deepseek-ai/dsh-api-settings-controller'
 

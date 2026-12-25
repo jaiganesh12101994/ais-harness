@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek クラウド合成",
-    "description": "DeepSeek アカウントへのサインインまたは DeepSeek API Key で、DeepSeek クラウドサービスにより音声を合成します。"
+    "title": "クラウド音声",
+    "description": "クラウドサービスで文字を音声に変換します。API キーが必要です。"
   }
 }

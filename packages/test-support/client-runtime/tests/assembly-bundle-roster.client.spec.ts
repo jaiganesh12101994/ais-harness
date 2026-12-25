@@ -19,7 +19,8 @@ describe('webApp (the real web profile)', () => {
     expect(new Set(names).size).toBe(names.length)
     const known = new Set([...names, ...PLATFORM_MODULES])
     const dangling = webApp.rows.flatMap(row => row.inject.filter(target => !known.has(target)).map(target => `${row.name} -> ${target}`))
-    expect(dangling).toEqual([])
+    // Chat import uses the account UI when an overlay enables it; the shipped profile does not.
+    expect(dangling).toEqual(['@deepseek-ai/dsh-deepseek-chat-import -> @deepseek-ai/dsh-client-ui-settings-account'])
     expect(bundleRoster(WEB_PROFILE_BUNDLES, undefined, profileScope('web')).rows).toEqual(webApp.rows)
     expect(names).not.toContain('@deepseek-ai/dsh-client-ui-sidebar-browser')
     expect(bundleRoster(WEB_PROFILE_BUNDLES, undefined, profileScope('desktop')).rows.map(row => row.name))

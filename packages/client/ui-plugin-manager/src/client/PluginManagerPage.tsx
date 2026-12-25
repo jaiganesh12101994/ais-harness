@@ -40,7 +40,7 @@ import {
   type InstallInputError, type InstallState, type InstallSubject, type PackageRow, type PackageView,
   type PluginManagerFace, type PluginManagerState, type RegistryChoice, type VersionCheck,
 } from './manager-store.ts'
-import { managementText, noticeText, packageText, registryText, restartText, rowText, type Translate } from './presentation.ts'
+import { displayPackageName, managementText, noticeText, packageText, registryText, restartText, rowText, type Translate } from './presentation.ts'
 import type { PluginPackageRef, PluginRowRef, PluginsSubject } from './slot-contract.ts'
 import type { ConfigPageForm } from './slot-contract.ts'
 import { UpdateDialog, VersionSection } from './versions.tsx'
@@ -311,7 +311,7 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
   const onFilterChange = useCallback((event: ChangeEvent<HTMLInputElement>) => { setFilter(event.target.value) }, [])
   // Rows display one language; matching covers every language a value carries.
   const rowIndex = useMemo(() => new TextSearchIndex(rows, row => ({
-    fuzzy: [row.rowId, row.moduleName, ...localizedValues(row.meta?.title)],
+    fuzzy: [row.rowId, row.moduleName, displayPackageName(row.moduleName), ...localizedValues(row.meta?.title)],
     substring: localizedValues(row.meta?.description),
   })), [rows])
   const shown = rowIndex.search(filter).map(row => ({ row, ...rowText(row, resolveText) }))
@@ -359,7 +359,9 @@ function RowsSection({ rows, t, resolveText, toggle, configure }: {
                       : <span className={css.rowId}>{title}</span>}
                     {description === undefined ? null : <span className={css.rowModule}>{description}</span>}
                     {title === row.rowId ? null : <code className={css.rowModule}>{row.rowId}</code>}
-                    {title === row.moduleName ? null : <code className={css.rowModule}>{row.moduleName}</code>}
+                    {title === displayPackageName(row.moduleName)
+                      ? null
+                      : <code className={css.rowModule}>{displayPackageName(row.moduleName)}</code>}
                   </div>
                   <span className={css.rowState}>
                     <StateDot state={rowDotState(row)} />
@@ -412,7 +414,7 @@ function PackageFacts({ pkg, t }: { readonly pkg: PackageView; readonly t: Trans
       </div>
       <div>
         <dt>{t('sourcePackageName')}</dt>
-        <dd><code data-plugin-name>{pkg.name}</code></dd>
+        <dd><code data-plugin-name>{displayPackageName(pkg.name)}</code></dd>
       </div>
       {pkg.installTarget === undefined || pkg.name === '@deepseek-ai/dsh-subagent-codex'
         || pkg.name === '@deepseek-ai/dsh-subagent-claude-code' ? null : (
@@ -621,7 +623,7 @@ function RowDetail({ pkg, row, t, resolveText, onBack, renderSlot, renderFactory
           {renderSlot('plugins.detail.badge', { subject })}
         </div>
         {rowTitle === row.rowId ? null : <p className={css.detailName}><code>{row.rowId}</code></p>}
-        <p className={css.detailName}><code>{row.moduleName}</code></p>
+        <p className={css.detailName}><code>{displayPackageName(row.moduleName)}</code></p>
         <p className={css.detailDesc}>{description ?? renderSlot('plugins.row.config', { view: 'summary' }, { entryKey: key })}</p>
       </div>
       <MetadataError error={row.meta?.error} t={t} />

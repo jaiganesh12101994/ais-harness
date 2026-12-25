@@ -59,7 +59,8 @@ function shipped(): WebSearchCardState {
     fetchBilling: undefined,
     messagesBaseURL: field(''),
     maxUses: field('5'),
-    legacyKey: undefined,
+    searxngBaseURL: field(''),
+    apiKey: undefined,
   }
 }
 
@@ -72,13 +73,13 @@ function apis(): WebSearchCardState {
 }
 
 /** Legacy Messages search selected, with its key control. */
-function legacy(key: Partial<NonNullable<WebSearchCardState['legacyKey']>> = {}): WebSearchCardState {
+function legacy(key: Partial<NonNullable<WebSearchCardState['apiKey']>> = {}): WebSearchCardState {
   const base = shipped()
   return {
     ...base,
     search: { ...base.search, selected: 'deepseek-official', kind: 'legacy' },
     searchBilling: undefined,
-    legacyKey: { ...field(''), ref: 'DEEPSEEK_API_KEY', configured: false, writable: true, ...key },
+    apiKey: { ...field(''), ref: 'DEEPSEEK_API_KEY', configured: false, writable: true, ...key },
   }
 }
 
@@ -215,7 +216,7 @@ describe('WebSearchCard', () => {
     fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'https://messages.test/v1' } })
     fireEvent.change(screen.getByLabelText(en.maxUses), { target: { value: '8' } })
     expect(actions.edit.mock.calls).toEqual([
-      ['legacyApiKey', 'new-key'], ['messagesBaseURL', 'https://messages.test/v1'], ['maxUses', '8'],
+      ['apiKey', 'new-key'], ['messagesBaseURL', 'https://messages.test/v1'], ['maxUses', '8'],
     ])
   })
 
@@ -460,7 +461,7 @@ describe('WebSearchCard', () => {
     expect(screen.getByLabelText(en.baseUrl)).toHaveProperty('disabled', true)
     expect(searchMenu()).toHaveProperty('disabled', true)
     fireEvent.change(key, { target: { value: 'ds-secret' } })
-    expect(actions.edit).toHaveBeenCalledWith('legacyApiKey', 'ds-secret')
+    expect(actions.edit).toHaveBeenCalledWith('apiKey', 'ds-secret')
   })
 
   it('disables the legacy key control when the reference itself is not writable', () => {
@@ -502,5 +503,33 @@ describe('WebSearchCard', () => {
     expect(screen.getByText(en.invalidCount)).toBeTruthy()
     expect(screen.getByLabelText(en.count).getAttribute('aria-invalid')).toBe('true')
     expect(screen.getByRole('button', { name: en.save })).toHaveProperty('disabled', true)
+  })
+})
+
+describe('WebSearchCard Brave Search, Tavily, and SearXNG', () => {
+  it.each([
+    ['brave', 'https://api-dashboard.search.brave.com/'], ['tavily', 'https://app.tavily.com/'],
+  ] as const)('shows the %s key field with a link to get a key', (kind, href) => {
+    const base = legacy({ ref: 'SOME_KEY' })
+    const { actions } = renderPage({ ...base, search: { ...base.search, selected: kind, kind } })
+    const section = region(en.searchSection)
+    expect(section.getByRole<HTMLAnchorElement>('link', { name: en.getKey }).href).toBe(href)
+    fireEvent.change(section.getByLabelText(en.credential), { target: { value: 'k' } })
+    expect(actions.edit).toHaveBeenCalledWith('apiKey', 'k')
+    expect(section.getByText(en.apiKeyUnsetApi)).toBeTruthy()
+    expect(section.queryByLabelText(en.maxUses)).toBeNull()
+  })
+
+  it('shows the SearXNG address field and its reset', () => {
+    const base = shipped()
+    const { actions } = renderPage({
+      ...base, search: { ...base.search, selected: 'searxng', kind: 'searxng' }, searchBilling: undefined, searxngBaseURL: field('http://a', { overridden: true }),
+    })
+    const section = region(en.searchSection)
+    fireEvent.change(section.getByLabelText(en.searxngUrl), { target: { value: 'http://b' } })
+    expect(actions.edit).toHaveBeenCalledWith('searxngBaseURL', 'http://b')
+    fireEvent.click(section.getByRole('button', { name: en.reset }))
+    expect(actions.resetField).toHaveBeenCalledWith('searxngBaseURL')
+    expect(section.queryByLabelText(en.credential)).toBeNull()
   })
 })

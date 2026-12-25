@@ -3,7 +3,8 @@
  * with a provider menu and its explanation. The selected provider's settings
  * below the menu sit in one gray panel: the result count and billing for the
  * DeepSeek Search API, billing for the DeepSeek Fetch API, and the key,
- * endpoint, and search limit for legacy Messages search. A provider with no
+ * endpoint, and search limit for legacy Messages search, the key for Brave
+ * Search and Tavily, and the server address for SearXNG. A provider with no
  * settings here shows no panel.
  */
 
@@ -27,6 +28,9 @@ export type WebSearchCardProps =
   & InjectFace<WebSearchCardFace>
 
 type T = WebSearchCardProps['t']
+
+/** Pages where a user creates each service's key. */
+const KEY_PAGES = { brave: 'https://api-dashboard.search.brave.com/', tavily: 'https://app.tavily.com/' } as const
 
 /** Dictionary names of the official providers; any other provider shows its registered title or id. */
 const PROVIDER_LABELS: Record<string, WebSearchSettingsLocaleKey> = {
@@ -58,10 +62,12 @@ export function WebSearchCard(props: WebSearchCardProps) {
   const state = props.useWebSearchCard(snapshot => snapshot)
   const editCount = useCallback((text: string) => { edit('count', text) }, [edit])
   const resetCount = useCallback(() => { resetField('count') }, [resetField])
-  const editLegacyKey = useCallback((text: string) => { edit('legacyApiKey', text) }, [edit])
+  const editKey = useCallback((text: string) => { edit('apiKey', text) }, [edit])
   const editMessagesBaseUrl = useCallback((text: string) => { edit('messagesBaseURL', text) }, [edit])
   const resetMessagesBaseUrl = useCallback(() => { resetField('messagesBaseURL') }, [resetField])
   const editMaxUses = useCallback((text: string) => { edit('maxUses', text) }, [edit])
+  const editSearxng = useCallback((text: string) => { edit('searxngBaseURL', text) }, [edit])
+  const resetSearxng = useCallback(() => { resetField('searxngBaseURL') }, [resetField])
   const resetMaxUses = useCallback(() => { resetField('maxUses') }, [resetField])
   if (props.view === 'summary') return t('description')
   const disabled = !state.writable || state.saving
@@ -97,20 +103,20 @@ export function WebSearchCard(props: WebSearchCardProps) {
             )}
           </div>
         )}
-        {search.kind === 'legacy' && state.legacyKey !== undefined && (
+        {search.kind === 'legacy' && state.apiKey !== undefined && (
           <div className={styles.panel}>
             <SettingsSecretField id="plugin-config-web-search-key" label={t('credential')}
-              hint={t('legacyKeyHint', { ref: state.legacyKey.ref })}
+              hint={t('legacyKeyHint', { ref: state.apiKey.ref })}
               // The credentials domain accepts a key even when the settings document
               // itself is read-only; they are separate stores with separate refusals,
               // so the settings document's writability does not disable this control.
               // The key's own writability does (a key sourced from the process
               // environment cannot be written from here), and so does a save in
               // flight, which would discard an edit made before it settles.
-              disabled={!state.legacyKey.writable || state.saving} text={state.legacyKey.text}
-              configured={state.legacyKey.configured}
-              stateLabel={state.legacyKey.configured ? t('apiKeySet') : t('apiKeyUnsetApi')}
-              onEdit={editLegacyKey} />
+              disabled={!state.apiKey.writable || state.saving} text={state.apiKey.text}
+              configured={state.apiKey.configured}
+              stateLabel={state.apiKey.configured ? t('apiKeySet') : t('apiKeyUnsetApi')}
+              onEdit={editKey} />
             <SettingsValueField id="plugin-config-web-search-endpoint" label={t('baseUrl')} hint={t('baseUrlHint', { path: '/messages' })}
               overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidNumber')} disabled={disabled}
               {...state.messagesBaseURL}
@@ -119,6 +125,27 @@ export function WebSearchCard(props: WebSearchCardProps) {
               overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidMaxUses')} disabled={disabled}
               {...state.maxUses}
               onEdit={editMaxUses} onReset={resetMaxUses} />
+          </div>
+        )}
+        {(search.kind === 'brave' || search.kind === 'tavily') && state.apiKey !== undefined && (
+          <div className={styles.panel}>
+            <SettingsSecretField id="plugin-config-web-search-key" label={t('credential')} hint={t('providerKeyHint')}
+              // As above, only the key's own writability and a save in flight lock this control.
+              disabled={!state.apiKey.writable || state.saving} text={state.apiKey.text}
+              configured={state.apiKey.configured}
+              stateLabel={state.apiKey.configured ? t('apiKeySet') : t('apiKeyUnsetApi')}
+              onEdit={editKey} />
+            <p className={styles.hint}>
+              <a className={styles.link} href={KEY_PAGES[search.kind]} target="_blank" rel="noopener noreferrer">{t('getKey')}</a>
+            </p>
+          </div>
+        )}
+        {search.kind === 'searxng' && (
+          <div className={styles.panel}>
+            <SettingsValueField id="plugin-config-web-search-searxng" label={t('searxngUrl')} hint={t('searxngUrlHint')}
+              overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidUrl')} disabled={disabled}
+              {...state.searxngBaseURL}
+              onEdit={editSearxng} onReset={resetSearxng} />
           </div>
         )}
       </section>

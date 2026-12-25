@@ -133,6 +133,11 @@ export interface WebSearchProvider {
    * id with a required English entry; consumers show nothing when it is omitted.
    */
   readonly description?: LocalizedText
+  /**
+   * True for a provider that runs only while it is the configured one: automatic selection skips it.
+   * Omitted = automatic selection may choose it.
+   */
+  readonly explicitOnly?: boolean
   /** Cheap local usability check; must not make network calls. */
   available(): boolean
   /**

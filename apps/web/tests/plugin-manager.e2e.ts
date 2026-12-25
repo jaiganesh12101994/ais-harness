@@ -1883,13 +1883,13 @@ describe('web e2e: plugin manager', () => {
     await panel.getByRole('button', { name: '语音输入', exact: true }).click()
     const detail = panel.locator('[data-plugin-detail="@deepseek-ai/dsh-experimental-voice-input-bundle"]')
     const packageName = panel.locator('[data-plugin-name]')
-    expect(await packageName.textContent()).toBe('@deepseek-ai/dsh-experimental-voice-input-bundle')
-    expect(await panel.getByText('登录 DeepSeek 账号或配置 API Key 后使用云端识别转写录音，也可以下载本地 SenseVoice 模型。').count()).toBe(1)
+    expect(await packageName.textContent()).toBe('@ais/experimental-voice-input-bundle')
+    expect(await panel.getByText('使用云端识别或本地语音模型听写消息。').count()).toBe(1)
     try {
       await setLanguage('en')
       await panel.getByRole('heading', { name: 'Voice input', exact: true }).waitFor()
-      expect(await packageName.textContent()).toBe('@deepseek-ai/dsh-experimental-voice-input-bundle')
-      expect(await panel.getByText('Dictate with DeepSeek cloud recognition through a DeepSeek account or API key, or download the local SenseVoice model').count()).toBe(1)
+      expect(await packageName.textContent()).toBe('@ais/experimental-voice-input-bundle')
+      expect(await panel.getByText('Dictate your messages with cloud recognition or a local speech model').count()).toBe(1)
       await panel.getByRole('button', { name: 'Voice input', exact: true }).waitFor()
       expect(await detail.getByRole('switch', { name: 'Enable Voice input', exact: true }).count()).toBe(1)
       // Schedule ships in the delivered composition, so no bundle card carries it in either language.

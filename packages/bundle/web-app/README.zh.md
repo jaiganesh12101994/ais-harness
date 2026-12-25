@@ -244,4 +244,4 @@ preset 提供一条目录项。没有其他 skill 的会话还会收到目录的
 
 </details>
 
-Web 组合包含账号 Remote 控制器和账号设置页面。
+Web 组合包含账号 Remote 控制器。它禁用 DeepSeek 账号界面（`ui-settings-account`、`ui-account-notifications`）：模型来自模型页中的提供方。overlay 可以将这些行设为 `disabled: false`。

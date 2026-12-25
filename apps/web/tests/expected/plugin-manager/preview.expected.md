@@ -13,7 +13,7 @@
     - listitem:
       - text: AIS 提供官方 powered-by-AIS 徽章技能。
       - code: skill-badge
-      - code: "@deepseek-ai/dsh-skill-badge"
+      - code: "@ais/skill-badge"
       - text: 已关闭
 - complementary:
   - heading "版本信息" [level=4]
@@ -23,4 +23,4 @@
   - definition: 内置
   - term: 包名
   - definition:
-    - code: "@deepseek-ai/dsh-experimental-badge-skill-bundle"
+    - code: "@ais/experimental-badge-skill-bundle"

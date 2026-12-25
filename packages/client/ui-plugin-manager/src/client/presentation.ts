@@ -6,6 +6,31 @@ import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { PluginManagerLocaleKey } from './locales.ts'
 import type { FailedAction, ManagerNotice, PackageRow, PackageView, PluginManagerFace } from './manager-store.ts'
 
+/** Packages under the upstream scope without the `dsh-` prefix that `displayPackageName` drops. */
+const UNPREFIXED_PACKAGE = /^(?:cordis|cosmokit|schemastery|satori|libreoffice-kit|node-addon)/u
+
+/**
+ * The name the page shows for a package or module of this product. The package keeps its upstream identifier, which
+ * published plugins, profiles, and the npm registry address; other packages read as they are.
+ * @param name - package name or module specifier.
+ * @returns the name under the `@ais` scope, or the name unchanged.
+ */
+export function displayPackageName(name: string): string {
+  return name.replace(/^@deepseek-ai\/(?:dsh-)?(?=.)/u, '@ais/')
+}
+
+/**
+ * The package a typed install spec names. A name copied from the page is under the `@ais` scope, which belongs to
+ * nobody here on the npm registry, so it must never be requested there as written.
+ * @param spec - typed install spec.
+ * @returns the spec with a displayed name replaced by the package's identifier.
+ */
+export function resolveDisplayedSpec(spec: string): string {
+  const name = /^@ais\/(.+)$/u.exec(spec)?.[1]
+  if (name === undefined) return spec
+  return `@deepseek-ai/${UNPREFIXED_PACKAGE.test(name) ? '' : 'dsh-'}${name}`
+}
+
 /** The translate seat of the manager's dictionary. */
 export type Translate = PropsLocale<'pluginManager'>['t']
 
@@ -145,7 +170,7 @@ export function packageText(
   pkg: Pick<PackageView, 'name' | 'meta'>, resolveText: PluginManagerFace['resolveText'],
 ): { title: string; description: string | undefined; beta: boolean } {
   return {
-    title: pkg.meta?.title === undefined ? pkg.name : resolveText(pkg.meta.title),
+    title: pkg.meta?.title === undefined ? displayPackageName(pkg.name) : resolveText(pkg.meta.title),
     description: pkg.meta?.description === undefined ? undefined : resolveText(pkg.meta.description) || undefined,
     beta: EXPERIMENTAL_BUNDLES.has(pkg.name),
   }
@@ -161,7 +186,7 @@ export function rowText(
   row: Pick<PackageRow, 'moduleName' | 'meta'>, resolveText: PluginManagerFace['resolveText'],
 ): { title: string; description: string | undefined } {
   return {
-    title: row.meta?.title === undefined ? row.moduleName : resolveText(row.meta.title),
+    title: row.meta?.title === undefined ? displayPackageName(row.moduleName) : resolveText(row.meta.title),
     description: row.meta?.description === undefined ? undefined : resolveText(row.meta.description) || undefined,
   }
 }

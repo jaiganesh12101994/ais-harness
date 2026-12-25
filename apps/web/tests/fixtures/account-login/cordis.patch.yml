@@ -8,6 +8,9 @@
     allowLoopbackHttp: true
 # The scenario signs in from the account menu after initial setup.
 - id: ui-settings-account
+  disabled: false
   config:
     step: done
     completion: completed
+- id: ui-account-notifications
+  disabled: false

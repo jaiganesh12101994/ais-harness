@@ -244,4 +244,4 @@ None.
 
 </details>
 
-The Web composition includes the account Remote controller and Account settings section.
+The Web composition includes the account Remote controller. It disables the DeepSeek account UI (`ui-settings-account`, `ui-account-notifications`): models come from the providers on the Models page. An overlay can set `disabled: false` on those rows.

@@ -97,6 +97,7 @@ export interface WebRuntimeConfig {
  *   the search serves is usable → that provider: `deepseek-official` (Messages search) on the
  *   `deepseek-official` and `deepseek-account` routes, `deepseek-search-api` on every other
  *   route and outside a model request.
+ * - No id configured → providers marked `explicitOnly` are never chosen.
  * - No id configured, exactly one registered usable provider → that provider.
  * - No id configured, multiple usable providers → `WEB_PROVIDER_AMBIGUOUS`.
  * - No id configured, no usable provider → `WEB_PROVIDER_UNAVAILABLE`.
@@ -283,6 +284,7 @@ function providerInfo(provider: WebSearchProvider | WebFetchProvider): WebProvid
 
 interface ResolvableProvider {
   readonly id: string
+  readonly explicitOnly?: boolean
   available(): boolean
   ready?(llmProvider: string | undefined): Promise<boolean>
 }
@@ -314,7 +316,7 @@ function resolveProvider<P extends ResolvableProvider>(selection: Selection<P>):
     }
     return provider
   }
-  const usable = [...providers.values()].filter(provider => provider.available())
+  const usable = [...providers.values()].filter(provider => provider.explicitOnly !== true && provider.available())
   const preferred = usable.find(provider => provider.id === selection.preferredId)
   if (preferred !== undefined) return preferred
   const [single] = usable

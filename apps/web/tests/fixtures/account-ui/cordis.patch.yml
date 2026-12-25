@@ -1,0 +1,5 @@
+# AIS Harness ships without the DeepSeek account UI. Scenarios about that UI turn it back on.
+- id: ui-settings-account
+  disabled: false
+- id: ui-account-notifications
+  disabled: false

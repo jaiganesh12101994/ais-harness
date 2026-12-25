@@ -12,7 +12,7 @@ import {
 import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 import { MINE_SIDEBAR_MAX, MINE_SIDEBAR_MIN } from './navigation-store.ts'
 import type { PluginSectionToggle } from './slot-contract.ts'
-import type { Translate } from './presentation.ts'
+import { displayPackageName, type Translate } from './presentation.ts'
 import css from './MyPluginsWorkspace.module.css'
 import pageCss from './PluginManagerPage.module.css'
 
@@ -347,7 +347,8 @@ export function MyPluginsWorkspace({
   const groupIndexes = useMemo(() => groups.map(group => ({
     group,
     index: new TextSearchIndex(group.entries, entry => ({
-      fuzzy: [entry.label, entry.packageName, ...(entry.searchTitles ?? [])],
+      fuzzy: [entry.label, entry.packageName,
+        ...(entry.packageName === undefined ? [] : [displayPackageName(entry.packageName)]), ...(entry.searchTitles ?? [])],
     })),
   })), [groups])
   const trimmedQuery = query.trim()

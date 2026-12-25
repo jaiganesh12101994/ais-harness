@@ -16,9 +16,15 @@ export type WebSearchSettingsLocaleKey =
   | 'save' | 'saving' | 'saveFailed' | 'invalidNumber' | 'invalidCount'
   | 'billing' | 'billingAuto' | 'billingAutoHint' | 'billingAccount' | 'billingAccountHint' | 'billingApiKey' | 'billingApiKeyHint'
   | 'billingAdvancedOverride'
+  | 'providerKeyHint' | 'getKey' | 'searxngUrl' | 'searxngUrlHint' | 'invalidUrl'
 
 /** English copy. */
 export const en: Record<WebSearchSettingsLocaleKey, string> = {
+  providerKeyHint: 'Stored on this computer and used only for this search service.',
+  getKey: 'Get an API key',
+  searxngUrl: 'Server address',
+  searxngUrlHint: 'For example http://localhost:8080. The server must allow JSON results.',
+  invalidUrl: 'Enter an address that starts with http:// or https://.',
   title: 'Web search and fetch',
   description: 'Choose the providers web search and web fetch use.',
   searchSection: 'Web search provider',
@@ -68,6 +74,11 @@ export const en: Record<WebSearchSettingsLocaleKey, string> = {
 
 /** Simplified Chinese copy. */
 export const zh: Record<WebSearchSettingsLocaleKey, string> = {
+  providerKeyHint: '保存在本机，仅用于此搜索服务。',
+  getKey: '获取 API Key',
+  searxngUrl: '服务器地址',
+  searxngUrlHint: '例如 http://localhost:8080。服务器需允许 JSON 结果。',
+  invalidUrl: '请输入以 http:// 或 https:// 开头的地址。',
   title: '网页搜索与获取',
   description: '选择网页搜索与网页获取使用的提供方。',
   searchSection: '网页搜索提供方',
@@ -126,6 +137,11 @@ export function formLabels(t: (key: WebSearchSettingsLocaleKey) => string): Sett
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  'providerKeyHint': 'このコンピューターに保存され、この検索サービスにのみ使用されます。',
+  'getKey': 'API キーを取得',
+  'searxngUrl': 'サーバーアドレス',
+  'searxngUrlHint': '例: http://localhost:8080。サーバーで JSON 形式の結果を許可する必要があります。',
+  'invalidUrl': 'http:// または https:// で始まるアドレスを入力してください。',
   'title': 'Web 検索と取得',
   'description': 'Web 検索と Web 取得に使用するプロバイダーを選択します。',
   'searchSection': 'Web 検索プロバイダー',
@@ -175,6 +191,11 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  providerKeyHint: 'Se guarda en este equipo y solo se usa para este servicio de búsqueda.',
+  getKey: 'Obtener una clave de API',
+  searxngUrl: 'Dirección del servidor',
+  searxngUrlHint: 'Por ejemplo, http://localhost:8080. El servidor debe permitir resultados JSON.',
+  invalidUrl: 'Introduzca una dirección que empiece por http:// o https://.',
   title: 'Búsqueda y obtención web',
   description: 'Elija los proveedores que usan la búsqueda web y la obtención web.',
   searchSection: 'Proveedor de búsqueda web',
@@ -224,6 +245,11 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  providerKeyHint: 'Enregistrée sur cet ordinateur et utilisée uniquement pour ce service de recherche.',
+  getKey: 'Obtenir une clé API',
+  searxngUrl: 'Adresse du serveur',
+  searxngUrlHint: 'Par exemple http://localhost:8080. Le serveur doit autoriser les résultats JSON.',
+  invalidUrl: 'Saisissez une adresse commençant par http:// ou https://.',
   title: 'Recherche et récupération web',
   description: 'Choisissez les fournisseurs utilisés par la recherche web et la récupération web.',
   searchSection: 'Fournisseur de recherche web',
@@ -273,6 +299,11 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  providerKeyHint: 'Wird auf diesem Computer gespeichert und nur für diesen Suchdienst verwendet.',
+  getKey: 'API-Schlüssel erhalten',
+  searxngUrl: 'Serveradresse',
+  searxngUrlHint: 'Zum Beispiel http://localhost:8080. Der Server muss JSON-Ergebnisse erlauben.',
+  invalidUrl: 'Geben Sie eine Adresse ein, die mit http:// oder https:// beginnt.',
   title: 'Websuche und Webabruf',
   description: 'Wählen Sie die Anbieter für Websuche und Webabruf.',
   searchSection: 'Anbieter für Websuche',
@@ -322,6 +353,11 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  providerKeyHint: 'Хранится на этом компьютере и используется только для этой поисковой службы.',
+  getKey: 'Получить ключ API',
+  searxngUrl: 'Адрес сервера',
+  searxngUrlHint: 'Например, http://localhost:8080. Сервер должен разрешать результаты в формате JSON.',
+  invalidUrl: 'Введите адрес, который начинается с http:// или https://.',
   title: 'Веб-поиск и загрузка страниц',
   description: 'Выберите провайдеров для веб-поиска и загрузки веб-страниц.',
   searchSection: 'Провайдер веб-поиска',
@@ -371,6 +407,11 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  providerKeyHint: 'Fica guardada neste computador e é usada apenas para este serviço de pesquisa.',
+  getKey: 'Obter uma chave de API',
+  searxngUrl: 'Endereço do servidor',
+  searxngUrlHint: 'Por exemplo, http://localhost:8080. O servidor deve permitir resultados JSON.',
+  invalidUrl: 'Insira um endereço que comece com http:// ou https://.',
   title: 'Pesquisa e obtenção na web',
   description: 'Escolha os provedores usados pela pesquisa na web e pela obtenção na web.',
   searchSection: 'Provedor de pesquisa na web',

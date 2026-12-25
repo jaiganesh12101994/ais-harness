@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek-Cloud-Synthese",
-    "description": "Erzeugt Sprache mit dem DeepSeek-Cloud-Dienst über eine DeepSeek-Kontoanmeldung oder einen DeepSeek API Key."
+    "title": "Cloud-Sprachausgabe",
+    "description": "Wandelt Text mit einem Clouddienst in Sprache um. Erfordert einen API-Schlüssel."
   }
 }

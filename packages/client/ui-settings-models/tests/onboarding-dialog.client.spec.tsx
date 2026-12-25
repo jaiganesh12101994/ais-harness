@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-/** First-run DeepSeek prompt behavior over the shared Models join. */
+/** First-run provider prompt behavior over the shared Models join. */
 import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,6 @@ import { DeepSeekOnboardingDialog } from '../src/client/DeepSeekOnboardingDialog
 import type { DeepSeekOnboardingDialogProps } from '../src/client/DeepSeekOnboardingDialog.tsx'
 import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
 import { ModelsSettingsStore } from '../src/client/store.ts'
-import { createModelsOperations } from '../src/client/operations.ts'
 import { en } from '../src/client/locales.ts'
 import { settingsSchema } from './settings-schema.client.ts'
 
@@ -76,7 +75,6 @@ function harness(options: {
   describeFailure?: string
   settingsWritable?: boolean
   providersFailure?: string
-  setFailure?: string
   automatic?: boolean
 } = {}) {
   if (document.getElementById('root') === null) {
@@ -87,12 +85,6 @@ function harness(options: {
   let fileConfigured = false
   const configured = options.configured ?? (() => fileConfigured)
   const apiKeyEnv = options.apiKeyEnv === undefined ? 'DEEPSEEK_API_KEY' : options.apiKeyEnv
-  const mutate = vi.fn(() => Promise.resolve(remoteOk(deepSeekNamespace(apiKeyEnv))))
-  const set = vi.fn((_ref: string, _value: string) => {
-    if (options.setFailure !== undefined) return Promise.resolve(remoteFail(options.setFailure))
-    fileConfigured = true
-    return Promise.resolve(remoteOk(undefined))
-  })
   const face = {
     llm: {
       listProviders: () => {
@@ -121,7 +113,6 @@ function harness(options: {
         hasDocument: false,
         namespaces: options.settingsNamespace === false ? [] : [deepSeekNamespace(apiKeyEnv)],
       })),
-      mutate,
     },
     credentials: {
       describe: () => options.describeFailure === undefined
@@ -135,12 +126,10 @@ function harness(options: {
           },
         }))
         : Promise.resolve(remoteFail(options.describeFailure)),
-      set,
     },
   }
   // The page plugin's context, scripted down to the namespaces it reaches.
   const ctx = { remote: { ...face, models: { initializeDefaultModel: async () => ({ ok: true, value: undefined }) } } } as never
-  const operations = createModelsOperations(ctx)
   const controller = new ModelsSettingsStore(ctx, settingsSchema, new SettingsDescribeMirror(ctx))
   const openSection = vi.fn()
   const complete = vi.fn()
@@ -161,12 +150,10 @@ function harness(options: {
     controller,
     useModels: bindSnapshotSelector(controller.store),
     useAutomatic: bindSnapshotSelector(automatic),
-    operations,
-    schema: settingsSchema,
     t: key => en[key],
   }
   return {
-    automatic, controller, complete, openSection, props, mutate, set,
+    automatic, controller, complete, openSection, props,
     configure: () => { fileConfigured = true },
   }
 }
@@ -179,15 +166,14 @@ describe('DeepSeekOnboardingDialog', () => {
     expect(await screen.findByRole('dialog', { name: en.onboardingTitle })).toBeTruthy()
   })
 
-  it('loads a credential-only modal, inerts the product, and focuses the key', async () => {
+  it('asks for a provider, inerts the product, and focuses the title', async () => {
     const h = harness()
     render(<DeepSeekOnboardingDialog {...h.props} />)
     expect(await screen.findByRole('dialog', { name: en.onboardingTitle })).toBeTruthy()
     expect(document.getElementById('root')?.inert).toBe(true)
     expect(screen.getByText(en.onboardingDescription)).toBeTruthy()
-    const key = screen.getByLabelText<HTMLInputElement>(en.keyInput)
-    await waitFor(() => { expect(document.activeElement).toBe(key) })
-    expect(screen.queryByText(en.customized)).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: en.onboardingTitle }))
+    expect(screen.queryByLabelText(en.keyInput)).toBeNull()
   })
 
   it('cannot be dismissed implicitly and restores the previous inert state', async () => {
@@ -206,34 +192,13 @@ describe('DeepSeekOnboardingDialog', () => {
     expect(appRoot.inert).toBe(true)
   })
 
-  it('requires a non-blank key before Save and continue is available', async () => {
+  it('opens the Models page on the provider choice', async () => {
     const h = harness()
     render(<DeepSeekOnboardingDialog {...h.props} />)
     await screen.findByRole('dialog')
-    const save = screen.getByRole<HTMLButtonElement>('button', { name: en.onboardingSave })
-    expect(save.disabled).toBe(true)
-    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: '   ' } })
-    expect(save.disabled).toBe(true)
-    expect(screen.getByText(en.keyRequired)).toBeTruthy()
-    expect(h.set).not.toHaveBeenCalled()
-  })
-
-  it('keeps the modal open and reports a refused credential write', async () => {
-    for (const [options, message] of [
-      [{ setFailure: 'credential was rejected' }, 'credential was rejected'],
-    ] as const) {
-      const h = harness(options)
-      const view = render(<DeepSeekOnboardingDialog {...h.props} />)
-      await screen.findByRole('dialog')
-      fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'sk-live' } })
-      fireEvent.click(screen.getByRole('button', { name: en.onboardingSave }))
-      expect(await screen.findByText(message)).toBeTruthy()
-      expect(screen.getByRole('dialog')).toBeTruthy()
-      expect(screen.getByRole<HTMLButtonElement>('button', { name: en.onboardingSave }).disabled).toBe(false)
-      expect(h.complete).not.toHaveBeenCalled()
-      expect(h.mutate).not.toHaveBeenCalled()
-      view.unmount()
-    }
+    fireEvent.click(screen.getByRole('button', { name: en.onboardingChoose }))
+    expect(h.complete).toHaveBeenCalledOnce()
+    expect(h.openSection).toHaveBeenCalledExactlyOnceWith('models')
   })
 
   it('allows configure-later dismissal without opening settings', async () => {
@@ -243,8 +208,6 @@ describe('DeepSeekOnboardingDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: en.onboardingLater }))
     expect(h.complete).toHaveBeenCalledOnce()
     expect(h.openSection).not.toHaveBeenCalled()
-    expect(h.set).not.toHaveBeenCalled()
-    expect(h.mutate).not.toHaveBeenCalled()
   })
 
   it('does not block the product when DeepSeek setup is unavailable', async () => {
@@ -291,7 +254,7 @@ describe('DeepSeekOnboardingDialog', () => {
   })
 })
 
-it('offers account choice before reusing the existing API key editor', async () => {
+it('offers a contributed sign-in choice before the provider choice', async () => {
   const h = harness()
   h.props.renderSlot = (_name, owner: unknown) => <button onClick={(owner as { useApiKey: () => void }).useApiKey}>Choose API key</button>
   render(<DeepSeekOnboardingDialog {...h.props} />)
@@ -300,7 +263,7 @@ it('offers account choice before reusing the existing API key editor', async () 
   expect(screen.getByRole('dialog')).toBeTruthy()
   expect(h.complete).not.toHaveBeenCalled()
 })
-it('explicit account-menu setup reuses the editor without another login choice', async () => {
+it('shows the provider choice on an explicit request without a sign-in choice', async () => {
   const h = harness({ configured: () => true })
   h.props.explicit = true
   const choice = vi.fn()
@@ -329,7 +292,7 @@ it('completes without loading when automatic onboarding is off at mount', () => 
   expect(load).not.toHaveBeenCalled()
 })
 
-it('keeps explicit API key setup available when automatic onboarding is disabled', async () => {
+it('keeps explicit provider setup available when automatic onboarding is disabled', async () => {
   const h = harness({ automatic: false })
   h.props.explicit = true
   render(<DeepSeekOnboardingDialog {...h.props} />)

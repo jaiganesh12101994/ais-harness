@@ -67,7 +67,8 @@ export function createElectronBuilderConfig(
   if (skipNotarization && (unsigned || resolvedPlatform !== 'darwin')) throw new Error('Skipping notarization requires a signed macOS build')
   const packagesMacOS = resolvedPlatform === 'darwin'
   const packagesWindows = resolvedPlatform === 'win32'
-  const policy = !packagesWindows && unsigned ? undefined : resolveDesktopPolicyEnvironment(env)
+  // Local builds have no update service, so the packaged application never contacts one.
+  const policy = unsigned && (!packagesWindows || env.DSH_DESKTOP_LOCAL_BUILD === '1') ? undefined : resolveDesktopPolicyEnvironment(env)
   if (resolvedPlatform === 'win32') installWindowsDirectoryInstaller()
   const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
   if (packagesMacOS && !unsigned && !skipNotarization) resolveMacOSNotarizationEnvironment(env)
@@ -117,6 +118,10 @@ export function createElectronBuilderConfig(
     appId,
     protocols: [{ name: 'AIS Harness', schemes: ['ais-harness'] }],
     extraMetadata: {
+      // Electron derives the user-data directory from this name, and Windows shows the author as the company.
+      name: 'ais-harness',
+      author: { name: 'AIS' },
+      description: 'AIS Harness',
       dshDesktopAppId: appId,
       dshDesktopUpdateChannel: update?.channel ?? resolveDesktopUpdateChannel(env),
       ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),

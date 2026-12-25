@@ -11,7 +11,7 @@ const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-icon-skin', im
 const ICON = 'svg[data-icon="dsw-icon-search-outline-regular"]'
 
 it.each(['light', 'dark'] as const)('renders a 16px permission trigger and 14px menu icons with fixed 1px strokes in %s mode', async (colorScheme) => {
-  const scaffold = await launchWebScaffold()
+  const scaffold = await launchWebScaffold({ extraOverlayPath: fileURLToPath(new URL('./fixtures/account-ui/cordis.patch.yml', import.meta.url)) })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
   onTestFinished(() => browser.close())

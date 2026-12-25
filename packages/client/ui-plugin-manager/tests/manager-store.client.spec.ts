@@ -2053,6 +2053,16 @@ it.each(['registry', 'source'] as const)('installs a typed Official catalog name
   })
 })
 
+it('asks the Host for the real package when the name shown on the page is typed', async () => {
+  const { controller, plugins, face } = bench({ listBundles: vi.fn().mockResolvedValue(ok([])) })
+  await controller.load()
+  face.openInstall()
+  face.editInstallSpec('@ais/subagent-codex@2.0.0')
+  face.runInstall()
+  await vi.waitFor(() => { expect(plugins.inspect).toHaveBeenCalledOnce() })
+  expect((plugins.inspect.mock.calls as unknown[][])[0]?.[0]).toBe('@deepseek-ai/dsh-subagent-codex@2.0.0')
+})
+
 it('installs an absent Official entry directly at the host target and enables it through the normal installer', async () => {
   const { controller, plugins, face, state } = bench({ listBundles: vi.fn().mockResolvedValue(ok([CATALOG])) })
   await controller.load()

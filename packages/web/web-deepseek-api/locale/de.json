@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek Websuche und Crawling API",
-    "description": "Verwenden Sie DeepSeekSuchenAPI, um die Webseite zu durchsuchen, und Abrufen API, um den Webseitentext zu crawlen."
+    "title": "API für Websuche und Webabruf",
+    "description": "Durchsucht das Web und liest den Text von Webseiten."
   }
 }

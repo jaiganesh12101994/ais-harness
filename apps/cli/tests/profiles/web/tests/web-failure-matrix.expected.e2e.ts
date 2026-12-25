@@ -135,8 +135,8 @@ function start(f: ReturnType<typeof fixture>, extra: string[] = [], nodeArgs: st
     } catch (cause) { throw new Error(`Web condition failed\n${stdout}\n${stderr}\n${readFileSync(f.diagnostics, 'utf8')}\n${readFileSync(f.events, 'utf8')}`, { cause }) }
   }
   async function serves(currentServer = false) {
-    await wait(() => /dsh web: http:\/\//u.test(stdout))
-    const publishedUrl = /dsh web: (http:\/\/[^\s]+)/u.exec(stdout)?.[1]
+    await wait(() => /ais web: http:\/\//u.test(stdout))
+    const publishedUrl = /ais web: (http:\/\/[^\s]+)/u.exec(stdout)?.[1]
     if (!publishedUrl) throw new Error('Missing Web URL')
     const url = new URL(currentServer ? readFileSync(f.serverUrl, 'utf8') : publishedUrl)
     // The real token plugin publishes once per process; HMR can replace the listener.

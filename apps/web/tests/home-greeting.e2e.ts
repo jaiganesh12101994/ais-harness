@@ -41,7 +41,7 @@ describe('account greeting on the blank home of the default web profile', () => 
   let browser: Browser
 
   beforeAll(async () => {
-    scaffold = await launchWebScaffold({ firstUse: true })
+    scaffold = await launchWebScaffold({ firstUse: true, extraOverlayPath: fileURLToPath(new URL('./fixtures/account-ui/cordis.patch.yml', import.meta.url)) })
     const account = scaffold.ctx.deepseekAccount
     const state: AccountView = {
       status: 'credential-stored', attempt: null,
@@ -65,7 +65,7 @@ describe('account greeting on the blank home of the default web profile', () => 
     }
   })
 
-  it('records the title of each part of the day and daytime line with its preview badge, and the default one in a second that does not greet', async () => {
+  it('records the title of each part of the day and daytime line, and the default one in a second that does not greet', async () => {
     const observations: string[] = []
     for (const [locale, localTime, greets] of HOMES) {
       const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, locale, timezoneId: 'Asia/Shanghai' })

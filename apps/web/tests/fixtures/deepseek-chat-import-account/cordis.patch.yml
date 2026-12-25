@@ -8,11 +8,13 @@
     allowLoopbackHttp: true
 # The scenario opens Settings after initial setup.
 - id: ui-settings-account
+  disabled: false
   config:
     step: done
     completion: completed
 # A long query interval keeps later notification reads out of the scenario.
 - id: ui-account-notifications
+  disabled: false
   config:
     notificationPollIntervalMs: 7200000
 # The double finishes the export on its second task read; a short interval keeps the wait brief.

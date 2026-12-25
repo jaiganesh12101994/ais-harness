@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek API poste",
-    "description": "Autorisez d'autres plugins à ajouter des champs d'extension à DeepSeek requêtes de modèle."
+    "title": "Extensions de l’API du modèle",
+    "description": "Permet à d’autres plugins d’ajouter des champs aux requêtes du modèle."
   }
 }

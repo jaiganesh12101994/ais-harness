@@ -3,7 +3,7 @@ import type { SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 import { RemoteError, stubConfigForm, type StubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
 import {
   WebSearchCardController,
-  type WebApiSettings, type WebLegacySettings, type WebProviderSelection,
+  type WebApiSettings, type WebLegacySettings, type WebProviderSelection, type WebProvidersSettings,
 } from '../src/client/web-search-card-controller.ts'
 
 /** Make the stub behave like a Host that accepts every write. */
@@ -72,16 +72,20 @@ function bench(options: { accept?: boolean; configured?: boolean | Record<string
   const web = stubConfigForm<WebProviderSelection>()
   const api = stubConfigForm<WebApiSettings>()
   const legacy = stubConfigForm<WebLegacySettings>()
+  const providers = stubConfigForm<WebProvidersSettings>()
   if (options.accept === true) {
     acceptWrites(web)
     acceptWrites(api)
     acceptWrites(legacy)
+    acceptWrites(providers)
   }
   const remote = remoteApi(options.configured ?? true)
-  const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, options.ctx ?? remote.ctx)
+  const controller = new WebSearchCardController({
+    web: web.scope, api: api.scope, legacy: legacy.scope, providers: providers.scope,
+  }, options.ctx ?? remote.ctx)
   const face = controller.inject()
   return {
-    web, api, legacy, credentials: remote, controller, face, state: () => face.hooks.webSearchCard.getSnapshot(),
+    web, api, legacy, providers, credentials: remote, controller, face, state: () => face.hooks.webSearchCard.getSnapshot(),
   }
 }
 
@@ -141,10 +145,10 @@ describe('WebSearchCardController legacy key', () => {
   it('reads once when a settings publication wave renames the reference', async () => {
     const b = await keyBench()
     try {
-      await vi.waitFor(() => { expect(b.state().legacyKey?.configured).toBe(true) })
+      await vi.waitFor(() => { expect(b.state().apiKey?.configured).toBe(true) })
       const count = b.credentials.describe.mock.calls.length
       b.legacy.publish({ value: { apiKeyEnv: 'RENAMED_KEY' } })
-      expect(b.state().legacyKey?.configured).toBe(false)
+      expect(b.state().apiKey?.configured).toBe(false)
       await Promise.resolve()
       expect(b.credentials.describe).toHaveBeenCalledTimes(count + 1)
       expect(b.credentials.describe).toHaveBeenLastCalledWith(['RENAMED_KEY'])
@@ -169,10 +173,10 @@ describe('WebSearchCardController legacy key', () => {
         await Promise.resolve()
       }
       updated.resolve({ ok: true, value: { [LEGACY_KEY]: { configured: true, writable: true } } })
-      await vi.waitFor(() => { expect(b.state().legacyKey?.configured).toBe(true) })
+      await vi.waitFor(() => { expect(b.state().apiKey?.configured).toBe(true) })
       pending.resolve({ ok: true, value: { [LEGACY_KEY]: { configured: false, writable: true } } })
       await Promise.resolve()
-      expect(b.state().legacyKey?.configured).toBe(true)
+      expect(b.state().apiKey?.configured).toBe(true)
     } finally {
       b.controller.dispose()
       pending.resolve({ ok: true, value: {} })
@@ -206,7 +210,7 @@ describe('WebSearchCardController legacy key', () => {
       await Promise.resolve()
       expect(b.credentials.describe).toHaveBeenCalledTimes(count)
       expect(publish).not.toHaveBeenCalled()
-      expect(b.state().legacyKey?.configured).toBe(false)
+      expect(b.state().apiKey?.configured).toBe(false)
       b.controller.refreshCredential(LEGACY_KEY)
       b.controller.refreshProviders()
       serve(b)
@@ -227,33 +231,33 @@ describe('WebSearchCardController legacy key', () => {
     try {
       serve(b, { value: API_SELECTION })
       await vi.waitFor(() => { expect(b.credentials.describe).toHaveBeenCalledTimes(2) })
-      expect(b.state().legacyKey).toBeUndefined()
+      expect(b.state().apiKey).toBeUndefined()
       b.face.selectProvider('searchProvider', 'deepseek-official')
-      await vi.waitFor(() => { expect(b.state().legacyKey).toMatchObject({ text: '', overridden: false, ref: LEGACY_KEY, configured: true }) })
+      await vi.waitFor(() => { expect(b.state().apiKey).toMatchObject({ text: '', overridden: false, ref: LEGACY_KEY, configured: true }) })
     } finally { b.controller.dispose() }
   })
 
   it('keeps an unknown credential reference writable and unconfigured', async () => {
     const b = await keyBench()
     try {
-      await vi.waitFor(() => { expect(b.state().legacyKey?.configured).toBe(true) })
+      await vi.waitFor(() => { expect(b.state().apiKey?.configured).toBe(true) })
       b.credentials.describe.mockResolvedValue({ ok: true, value: {} })
       b.controller.refreshCredential(LEGACY_KEY)
-      await vi.waitFor(() => { expect(b.state().legacyKey).toMatchObject({ configured: false, writable: true }) })
+      await vi.waitFor(() => { expect(b.state().apiKey).toMatchObject({ configured: false, writable: true }) })
     } finally { b.controller.dispose() }
   })
 
   it('writes the staged key through the credentials domain, never a settings section', async () => {
     const b = bench()
     serve(b, { value: LEGACY_SELECTION })
-    await vi.waitFor(() => { expect(b.state().legacyKey).toBeDefined() })
-    b.face.edit('legacyApiKey', ' ds-secret ')
+    await vi.waitFor(() => { expect(b.state().apiKey).toBeDefined() })
+    b.face.edit('apiKey', ' ds-secret ')
     expect(b.state().dirty).toBe(true)
     expect(b.credentials.set).not.toHaveBeenCalled()
     b.face.save()
     await vi.waitFor(() => { expect(b.credentials.set).toHaveBeenCalledWith(LEGACY_KEY, 'ds-secret') })
     for (const host of [b.web, b.api, b.legacy]) expect(host.mutate).not.toHaveBeenCalled()
-    await vi.waitFor(() => { expect(b.state()).toMatchObject({ dirty: false, legacyKey: { configured: true } }) })
+    await vi.waitFor(() => { expect(b.state()).toMatchObject({ dirty: false, apiKey: { configured: true } }) })
     b.controller.dispose()
   })
 
@@ -263,10 +267,10 @@ describe('WebSearchCardController legacy key', () => {
     const newer = Promise.withResolvers<Awaited<ReturnType<typeof b.credentials.describe>>>()
     try {
       serve(b, { value: LEGACY_SELECTION })
-      await vi.waitFor(() => { expect(b.state().legacyKey).toBeDefined() })
+      await vi.waitFor(() => { expect(b.state().apiKey).toBeDefined() })
       const count = b.credentials.describe.mock.calls.length
       b.credentials.describe.mockImplementationOnce(() => readback.promise)
-      b.face.edit('legacyApiKey', 'ds-secret')
+      b.face.edit('apiKey', 'ds-secret')
       b.face.save()
       await vi.waitFor(() => { expect(b.credentials.describe).toHaveBeenCalledTimes(count + 1) })
       b.credentials.describe.mockImplementationOnce(() => newer.promise)
@@ -275,7 +279,7 @@ describe('WebSearchCardController legacy key', () => {
       readback.resolve({ ok: true, value: { [LEGACY_KEY]: { configured: true, writable: true } } })
       await vi.waitFor(() => { expect(b.state()).toMatchObject({ dirty: false, saving: false, failed: false }) })
       newer.resolve({ ok: true, value: { [LEGACY_KEY]: { configured: true, writable: true } } })
-      await vi.waitFor(() => { expect(b.state().legacyKey?.configured).toBe(true) })
+      await vi.waitFor(() => { expect(b.state().apiKey?.configured).toBe(true) })
     } finally {
       b.controller.dispose()
       readback.resolve({ ok: true, value: {} })
@@ -286,7 +290,7 @@ describe('WebSearchCardController legacy key', () => {
 
   it('keeps the stored key when the draft is left blank', async () => {
     const b = await keyBench()
-    b.face.edit('legacyApiKey', '   ')
+    b.face.edit('apiKey', '   ')
     expect(b.state().dirty).toBe(false)
     b.face.save()
     expect(b.credentials.set).not.toHaveBeenCalled()
@@ -304,14 +308,14 @@ describe('WebSearchCardController legacy key', () => {
       ok: true as const, value: Object.fromEntries(refs.map(ref => [ref, { configured: true, writable: true }])),
     }))
     b.controller.refreshCredential(LEGACY_KEY)
-    await vi.waitFor(() => { expect(b.state().legacyKey?.configured).toBe(true) })
+    await vi.waitFor(() => { expect(b.state().apiKey?.configured).toBe(true) })
     b.controller.dispose()
   })
 
   it('addresses the reference the legacy section declares', async () => {
     const b = await keyBench({ apiKeyEnv: 'TEAM_KEY' })
     await vi.waitFor(() => { expect(b.credentials.describe).toHaveBeenLastCalledWith(['TEAM_KEY']) })
-    b.face.edit('legacyApiKey', 'ds-secret')
+    b.face.edit('apiKey', 'ds-secret')
     b.face.save()
     await vi.waitFor(() => { expect(b.credentials.set).toHaveBeenCalledWith('TEAM_KEY', 'ds-secret') })
     b.controller.dispose()
@@ -320,7 +324,7 @@ describe('WebSearchCardController legacy key', () => {
   it('reports a key the Host did not store as a failed save', async () => {
     const b = bench({ configured: false })
     serve(b, { value: LEGACY_SELECTION })
-    b.face.edit('legacyApiKey', 'ds-secret')
+    b.face.edit('apiKey', 'ds-secret')
     b.face.save()
     await vi.waitFor(() => { expect(b.state()).toMatchObject({ failed: true, dirty: true, selectionBlocked: true }) })
     b.controller.dispose()
@@ -337,10 +341,10 @@ describe('WebSearchCardController legacy key', () => {
     const b = bench({ ctx: ctxWith({ credentials: { describe, set }, web: { listProviders } }) })
     await vi.waitFor(() => { expect(describe).toHaveBeenCalled() })
     serve(b, { value: LEGACY_SELECTION })
-    b.face.edit('legacyApiKey', 'ds-secret')
+    b.face.edit('apiKey', 'ds-secret')
     b.face.save()
     await vi.waitFor(() => { expect(set).toHaveBeenCalled() })
-    expect(b.state()).toMatchObject({ available: true, search: { kind: 'legacy' }, legacyKey: { configured: false } })
+    expect(b.state()).toMatchObject({ available: true, search: { kind: 'legacy' }, apiKey: { configured: false } })
     b.controller.dispose()
   })
 
@@ -349,17 +353,17 @@ describe('WebSearchCardController legacy key', () => {
     const previous = Promise.withResolvers<Awaited<ReturnType<typeof b.credentials.describe>>>()
     const renamed = Promise.withResolvers<Awaited<ReturnType<typeof b.credentials.describe>>>()
     try {
-      await vi.waitFor(() => { expect(b.state().legacyKey?.configured).toBe(true) })
+      await vi.waitFor(() => { expect(b.state().apiKey?.configured).toBe(true) })
       b.credentials.describe.mockImplementationOnce(() => previous.promise)
       b.controller.refreshCredential(LEGACY_KEY)
       b.credentials.describe.mockImplementation(() => renamed.promise)
       b.legacy.publish({ value: { apiKeyEnv: 'RENAMED_KEY' } })
-      expect(b.state().legacyKey?.configured).toBe(false)
+      expect(b.state().apiKey?.configured).toBe(false)
       previous.resolve({ ok: true, value: { [LEGACY_KEY]: { configured: true, writable: true } } })
       await Promise.resolve()
-      expect(b.state().legacyKey?.configured).toBe(false)
+      expect(b.state().apiKey?.configured).toBe(false)
       renamed.resolve({ ok: true, value: { RENAMED_KEY: { configured: true, writable: false } } })
-      await vi.waitFor(() => { expect(b.state().legacyKey).toMatchObject({ configured: true, writable: false }) })
+      await vi.waitFor(() => { expect(b.state().apiKey).toMatchObject({ configured: true, writable: false }) })
     } finally {
       b.controller.dispose()
       previous.resolve({ ok: true, value: {} })
@@ -382,7 +386,7 @@ describe('WebSearchCardController legacy key', () => {
       }))
       pending.resolve({ ok: true, value: { [LEGACY_KEY]: { configured: true, writable: false } } })
       await vi.waitFor(() => { expect(b.credentials.describe).toHaveBeenLastCalledWith(['RENAMED_KEY']) })
-      await vi.waitFor(() => { expect(b.state().legacyKey).toMatchObject({ ref: 'RENAMED_KEY', configured: false, writable: true }) })
+      await vi.waitFor(() => { expect(b.state().apiKey).toMatchObject({ ref: 'RENAMED_KEY', configured: false, writable: true }) })
     } finally {
       b.controller.dispose()
       pending.resolve({ ok: true, value: {} })
@@ -392,13 +396,13 @@ describe('WebSearchCardController legacy key', () => {
   it('clears a reference renamed outside a publication when the next read starts', async () => {
     const b = await keyBench()
     try {
-      await vi.waitFor(() => { expect(b.state().legacyKey?.configured).toBe(true) })
+      await vi.waitFor(() => { expect(b.state().apiKey?.configured).toBe(true) })
       const snapshot = b.legacy.scope.getSnapshot()
       vi.spyOn(b.legacy.scope, 'getSnapshot').mockReturnValue({ ...snapshot, value: { ...snapshot.value, apiKeyEnv: 'RENAMED_KEY' } })
       b.credentials.describe.mockImplementation(() => new Promise(() => {}))
       b.controller.refreshCredential(LEGACY_KEY)
       expect(b.credentials.describe).toHaveBeenLastCalledWith(['RENAMED_KEY'])
-      expect(b.state().legacyKey?.configured).toBe(false)
+      expect(b.state().apiKey?.configured).toBe(false)
     } finally { b.controller.dispose() }
   })
 
@@ -409,10 +413,12 @@ describe('WebSearchCardController legacy key', () => {
     web.publish({ status: 'ready', writable: true, value: LEGACY_SELECTION, base: LEGACY_SELECTION, user: {} })
     legacy.publish({ status: 'ready', writable: true, value: { apiKeyEnv: 'SERVED_KEY' }, base: {}, user: {} })
     const remote = remoteApi({ SERVED_KEY: true })
-    const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, remote.ctx)
+    const controller = new WebSearchCardController({
+      web: web.scope, api: api.scope, legacy: legacy.scope, providers: stubConfigForm<WebProvidersSettings>().scope,
+    }, remote.ctx)
     try {
       expect(remote.describe).toHaveBeenCalledExactlyOnceWith(['SERVED_KEY'])
-      await vi.waitFor(() => { expect(controller.inject().hooks.webSearchCard.getSnapshot().legacyKey?.configured).toBe(true) })
+      await vi.waitFor(() => { expect(controller.inject().hooks.webSearchCard.getSnapshot().apiKey?.configured).toBe(true) })
     } finally { controller.dispose() }
   })
 })
@@ -421,11 +427,11 @@ describe('WebSearchCardController legacy key drafts', () => {
   it('drops the draft once legacy search is deselected', async () => {
     const b = await keyBench()
     try {
-      b.face.edit('legacyApiKey', 'draft')
+      b.face.edit('apiKey', 'draft')
       b.face.selectProvider('searchProvider', 'deepseek-search-api')
-      expect(b.state()).toMatchObject({ dirty: false, legacyKey: undefined })
+      expect(b.state()).toMatchObject({ dirty: false, apiKey: undefined })
       b.face.selectProvider('searchProvider', 'deepseek-official')
-      expect(b.state()).toMatchObject({ dirty: false, legacyKey: { text: '' } })
+      expect(b.state()).toMatchObject({ dirty: false, apiKey: { text: '' } })
       b.face.save()
       await Promise.resolve()
       expect(b.credentials.set).not.toHaveBeenCalled()
@@ -435,23 +441,23 @@ describe('WebSearchCardController legacy key drafts', () => {
   it('drops the draft when the Host stops registering legacy search', async () => {
     const b = await keyBench()
     try {
-      b.face.edit('legacyApiKey', 'draft')
+      b.face.edit('apiKey', 'draft')
       b.credentials.listProviders.mockResolvedValue({ ok: true, value: { search: [{ id: 'exa' }], fetch: [{ id: 'http' }] } })
       b.controller.refreshProviders()
-      await vi.waitFor(() => { expect(b.state()).toMatchObject({ search: { kind: 'none' }, legacyKey: undefined }) })
+      await vi.waitFor(() => { expect(b.state()).toMatchObject({ search: { kind: 'none' }, apiKey: undefined }) })
       expect(b.state().dirty).toBe(false)
       b.credentials.listProviders.mockResolvedValue({ ok: true, value: WITH_PLUGINS })
       b.controller.refreshProviders()
-      await vi.waitFor(() => { expect(b.state().legacyKey).toMatchObject({ text: '' }) })
+      await vi.waitFor(() => { expect(b.state().apiKey).toMatchObject({ text: '' }) })
     } finally { b.controller.dispose() }
   })
 
   it('drops the draft when the legacy section renames its reference', async () => {
     const b = await keyBench({ apiKeyEnv: 'TEAM_KEY' })
     try {
-      b.face.edit('legacyApiKey', 'draft')
+      b.face.edit('apiKey', 'draft')
       b.legacy.publish({ value: { apiKeyEnv: 'RENAMED_KEY' } })
-      expect(b.state()).toMatchObject({ dirty: false, legacyKey: { text: '', ref: 'RENAMED_KEY' } })
+      expect(b.state()).toMatchObject({ dirty: false, apiKey: { text: '', ref: 'RENAMED_KEY' } })
       b.face.save()
       await Promise.resolve()
       expect(b.credentials.set).not.toHaveBeenCalled()
@@ -462,10 +468,10 @@ describe('WebSearchCardController legacy key drafts', () => {
     const b = bench({ accept: true })
     try {
       serve(b, { value: API_SELECTION })
-      b.face.edit('legacyApiKey', 'hidden-draft')
-      expect(b.state()).toMatchObject({ dirty: false, legacyKey: undefined })
+      b.face.edit('apiKey', 'hidden-draft')
+      expect(b.state()).toMatchObject({ dirty: false, apiKey: undefined })
       b.face.selectProvider('searchProvider', 'deepseek-official')
-      expect(b.state().legacyKey).toMatchObject({ text: '' })
+      expect(b.state().apiKey).toMatchObject({ text: '' })
     } finally { b.controller.dispose() }
   })
 
@@ -473,13 +479,13 @@ describe('WebSearchCardController legacy key drafts', () => {
     const b = await keyBench({ apiKeyEnv: 'TEAM_KEY' })
     const first = Promise.withResolvers<{ ok: true; value: undefined }>()
     try {
-      b.face.edit('legacyApiKey', 'draft')
+      b.face.edit('apiKey', 'draft')
       b.credentials.set.mockImplementationOnce(() => first.promise)
       b.face.save()
       await vi.waitFor(() => { expect(b.credentials.set).toHaveBeenCalledTimes(1) })
       b.credentials.listProviders.mockResolvedValue({ ok: true, value: { search: [{ id: 'exa' }], fetch: [{ id: 'http' }] } })
       b.controller.refreshProviders()
-      await vi.waitFor(() => { expect(b.state()).toMatchObject({ search: { kind: 'none' }, legacyKey: undefined }) })
+      await vi.waitFor(() => { expect(b.state()).toMatchObject({ search: { kind: 'none' }, apiKey: undefined }) })
       first.resolve({ ok: true, value: undefined })
       await vi.waitFor(() => { expect(b.state().saving).toBe(false) })
       expect(b.credentials.set.mock.calls).toEqual([['TEAM_KEY', 'draft']])
@@ -693,7 +699,7 @@ describe('WebSearchCardController providers', () => {
       b.credentials.listProviders.mockResolvedValue({
         ok: true,
         value: {
-          search: [{ id: 'exa' }, { id: 'brave' }, { id: 'deepseek-search-api' }],
+          search: [{ id: 'exa' }, { id: 'kagi' }, { id: 'deepseek-search-api' }],
           fetch: [{ id: 'jina' }, { id: 'deepseek-fetch-api' }, { id: 'http' }],
         },
       })
@@ -702,7 +708,7 @@ describe('WebSearchCardController providers', () => {
       await vi.waitFor(() => { expect(b.state().search.options).toHaveLength(4) })
       expect(b.state().search.options).toEqual([
         { id: 'deepseek-search-api', missing: false },
-        { id: 'exa', missing: false }, { id: 'brave', missing: false }, { id: 'perplexity', missing: true },
+        { id: 'exa', missing: false }, { id: 'kagi', missing: false }, { id: 'perplexity', missing: true },
       ])
       expect(b.state().fetch.options.map(option => option.id)).toEqual(['http', 'deepseek-fetch-api', 'jina'])
     } finally { b.controller.dispose() }
@@ -886,7 +892,7 @@ describe('WebSearchCardController provider selection', () => {
       expect(b.state().search).toMatchObject({ kind: 'legacy' })
       b.face.edit('messagesBaseURL', 'https://messages.test/anthropic/v1')
       b.face.edit('maxUses', '8')
-      b.face.edit('legacyApiKey', 'legacy-secret')
+      b.face.edit('apiKey', 'legacy-secret')
       b.face.save()
       await vi.waitFor(() => { expect(b.state().dirty).toBe(false) })
       expect(b.legacy.mutate).toHaveBeenCalledWith([
@@ -899,13 +905,13 @@ describe('WebSearchCardController provider selection', () => {
       b.face.save()
       await vi.waitFor(() => { expect(b.state().dirty).toBe(false) })
       expect(b.web.mutate).toHaveBeenLastCalledWith([{ op: 'unset', path: ['searchProvider'] }], undefined)
-      expect(b.state().legacyKey).toBeUndefined()
+      expect(b.state().apiKey).toBeUndefined()
       b.face.selectProvider('searchProvider', 'deepseek-official')
       expect(b.state().messagesBaseURL.text).toBe('https://messages.test/anthropic/v1')
-      b.face.edit('legacyApiKey', 'must-not-save')
+      b.face.edit('apiKey', 'must-not-save')
       b.face.selectProvider('searchProvider', 'deepseek-search-api')
       b.face.selectProvider('searchProvider', 'deepseek-official')
-      expect(b.state().legacyKey?.text).toBe('')
+      expect(b.state().apiKey?.text).toBe('')
       b.face.edit('maxUses', '1.5')
       expect(b.state().selectionBlocked).toBe(true)
     } finally { b.controller.dispose() }
@@ -1062,5 +1068,84 @@ describe('WebSearchCardController automatic selection', () => {
       expect(b.web.mutate).toHaveBeenLastCalledWith([{ op: 'unset', path: ['searchProvider'] }], undefined)
       expect(b.state().search).toMatchObject({ selected: '', auto: true })
     } finally { b.controller.dispose() }
+  })
+})
+
+describe('WebSearchCardController Brave Search, Tavily, and SearXNG', () => {
+  const PROVIDERS = { search: [{ id: 'exa' }, { id: 'searxng' }, { id: 'tavily' }, { id: 'brave' }, ...SHIPPED_PROVIDERS.search], fetch: SHIPPED_PROVIDERS.fetch }
+
+  /** Serve every section with the new providers registered and `searchProvider` selected. */
+  function serveProviders(b: ReturnType<typeof bench>, searchProvider: string, value: WebProvidersSettings = {}): void {
+    b.credentials.listProviders.mockResolvedValue({ ok: true, value: PROVIDERS })
+    b.controller.refreshProviders()
+    b.providers.publish({ status: 'ready', writable: true, value, base: value, user: {} })
+    serve(b, { value: { searchProvider, fetchProvider: 'http' } })
+  }
+
+  it('lists them after the DeepSeek providers and before plugin providers', async () => {
+    const b = bench()
+    serveProviders(b, 'brave')
+    await vi.waitFor(() => {
+      expect(b.state().search.options.map(option => option.id)).toEqual(['deepseek-search-api', 'deepseek-official', 'brave', 'tavily', 'searxng', 'exa'])
+    })
+    b.controller.dispose()
+  })
+
+  it.each([
+    ['brave', {}, 'BRAVE_SEARCH_API_KEY'], ['tavily', {}, 'TAVILY_API_KEY'], ['tavily', { tavilyApiKeyEnv: 'MY_TAVILY' }, 'MY_TAVILY'],
+  ])('saves the %s key under its own reference', async (id, settings, ref) => {
+    const b = bench({ accept: true })
+    serveProviders(b, id, settings)
+    await vi.waitFor(() => { expect(b.state()).toMatchObject({ search: { kind: id }, apiKey: { ref, configured: true } }) })
+    b.face.edit('apiKey', ' my-key ')
+    b.face.save()
+    await vi.waitFor(() => { expect(b.credentials.set).toHaveBeenCalledExactlyOnceWith(ref, 'my-key') })
+    expect(b.providers.mutate).not.toHaveBeenCalled()
+    b.controller.dispose()
+  })
+
+  it('selects a provider and stores its key in one save, and drops the key when another provider is chosen', async () => {
+    const b = bench({ accept: true })
+    serveProviders(b, 'exa')
+    await vi.waitFor(() => { expect(b.state().search.kind).toBe('plugin') })
+    b.face.selectProvider('searchProvider', 'tavily')
+    b.face.edit('apiKey', 'tavily-draft')
+    b.face.selectProvider('searchProvider', 'brave')
+    expect(b.state().apiKey).toMatchObject({ text: '', ref: 'BRAVE_SEARCH_API_KEY' })
+    b.face.edit('apiKey', 'brave-key')
+    b.face.save()
+    await vi.waitFor(() => { expect(b.credentials.set).toHaveBeenCalledExactlyOnceWith('BRAVE_SEARCH_API_KEY', 'brave-key') })
+    await vi.waitFor(() => { expect(b.web.scope.getSnapshot().value).toMatchObject({ searchProvider: 'brave' }) })
+    b.controller.dispose()
+  })
+
+  it('stages, checks, saves, and resets the SearXNG address, which takes no key', async () => {
+    const b = bench({ accept: true })
+    serveProviders(b, 'searxng')
+    await vi.waitFor(() => { expect(b.state()).toMatchObject({ search: { kind: 'searxng' }, apiKey: undefined }) })
+    for (const text of ['localhost:8080', 'ftp://s.test', 'https://user:pw@s.test', 'nonsense']) {
+      b.face.edit('searxngBaseURL', text)
+      expect(b.state()).toMatchObject({ invalid: true, searxngBaseURL: { invalid: true } })
+    }
+    b.face.edit('searxngBaseURL', ' http://localhost:8080 ')
+    b.face.save()
+    await vi.waitFor(() => { expect(b.providers.scope.getSnapshot().value).toEqual({ searxngBaseURL: 'http://localhost:8080' }) })
+    b.face.edit('searxngBaseURL', ' ')
+    b.face.save()
+    await vi.waitFor(() => { expect(b.state()).toMatchObject({ dirty: false, searxngBaseURL: { text: '', overridden: false } }) })
+    b.face.edit('searxngBaseURL', 'https://s.test')
+    b.face.resetField('searxngBaseURL')
+    expect(b.state().searxngBaseURL.text).toBe('')
+    b.controller.dispose()
+  })
+
+  it('shows no controls while the Host does not serve their settings', async () => {
+    const b = bench()
+    b.credentials.listProviders.mockResolvedValue({ ok: true, value: PROVIDERS })
+    b.controller.refreshProviders()
+    serve(b, { value: { searchProvider: 'brave', fetchProvider: 'http' } })
+    await vi.waitFor(() => { expect(b.state().search.options.length).toBeGreaterThan(1) })
+    expect(b.state()).toMatchObject({ search: { kind: 'none' }, apiKey: undefined })
+    b.controller.dispose()
   })
 })

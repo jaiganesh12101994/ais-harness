@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Síntese na nuvem da DeepSeek",
-    "description": "Sintetiza voz com o serviço na nuvem da DeepSeek por meio do início de sessão numa conta DeepSeek ou de uma DeepSeek API Key."
+    "title": "Voz na nuvem",
+    "description": "Converte texto em voz com um serviço na nuvem. Requer uma chave de API."
   }
 }

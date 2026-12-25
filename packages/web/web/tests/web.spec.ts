@@ -165,6 +165,16 @@ describe('WebRuntime execution resolution', () => {
     await expect(web.search({ query: 'q' })).rejects.toThrow(expect.objectContaining({ code: 'WEB_PROVIDER_CONFIGURED_UNAVAILABLE' }))
   })
 
+  it('runs an explicitOnly provider only while it is configured', async () => {
+    for (const searchProvider of [undefined, 'manual']) {
+      const { web } = await mountWeb(searchProvider === undefined ? {} : { searchProvider })
+      web.registerSearchProvider({ ...makeSearchProvider('manual', available, () => Promise.resolve(searchResult('manual'))), explicitOnly: true })
+      const search = web.search({ query: 'q' })
+      if (searchProvider === undefined) await expect(search).rejects.toMatchObject({ code: 'WEB_PROVIDER_UNAVAILABLE' })
+      else await expect(search).resolves.toMatchObject({ content: 'manual' })
+    }
+  })
+
   it('throws WEB_PROVIDER_AMBIGUOUS rather than picking by order', async () => {
     const { web } = await mountWeb()
     web.registerSearchProvider(makeSearchProvider('exa', available, () => Promise.resolve(searchResult('exa'))))

@@ -2,5 +2,5 @@ AIS Harness
 AIS Harness
 Welcome to AIS Harness
 Build potential. Explore intelligence.
-Sign in
-Add API Key
+Get started
+Add DeepSeek API key

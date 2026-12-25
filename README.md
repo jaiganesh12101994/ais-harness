@@ -28,6 +28,8 @@ pnpm ais web
 
 The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
 
+<a id="run-from-source"></a>
+
 `pnpm run build` prepares the repository artifacts. `pnpm ais web` uses those built artifacts without rebuilding.
 
 ## Plugins

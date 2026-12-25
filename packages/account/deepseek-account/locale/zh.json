@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DeepSeek 账号",
-    "description": "通过浏览器完成 DeepSeek 账号登录授权。"
+    "title": "提供商账号",
+    "description": "通过浏览器登录模型提供商账号。"
   }
 }

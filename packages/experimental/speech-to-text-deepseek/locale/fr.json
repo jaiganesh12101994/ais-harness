@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Reconnaissance cloud DeepSeek",
-    "description": "Transcrit les enregistrements avec le service cloud DeepSeek via la connexion à un compte DeepSeek ou une clé API DeepSeek."
+    "title": "Reconnaissance cloud",
+    "description": "Convertit les enregistrements en texte avec un service cloud. Nécessite une clé API."
   }
 }

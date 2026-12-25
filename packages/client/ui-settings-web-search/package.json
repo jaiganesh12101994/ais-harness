@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-settings-web-search",
-  "description": "Settings page for web search and fetch on the ais web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings",
+  "description": "Choose the web search and page fetch providers and set their options",
   "version": "0.4.0-alpha.1",
   "publishConfig": {
     "access": "public"

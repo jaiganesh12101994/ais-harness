@@ -194,6 +194,8 @@ bash apps/desktop/scripts/macos-runner-service.sh status "$HOME/dsh-ci/runner"
 
 ## 未签名 Windows 测试安装包
 
+没有签名凭据或更新服务时，运行 `pnpm run package:desktop:win:x64:local`（`--local`）。该命令不读取 `.env.windows`，不需要 PowerShell 7，保留 AIS 品牌，并将安装包和 `-portable.zip` 写入 `.desktop-build/targets/win-x64/unsigned-artifacts/`。打包后的应用不会检查更新。便携版将用户数据和 `DSH_HOME` 存放在可执行文件旁的 `data` 目录中，不在 Windows 中注册任何内容。
+
 在 Windows 上做本地安装测试时，按目标架构选择未签名打包命令。
 
 ```sh

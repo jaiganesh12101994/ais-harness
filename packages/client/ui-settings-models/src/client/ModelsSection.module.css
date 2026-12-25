@@ -504,8 +504,7 @@
   display: none;
 }
 
-.addCard,
-.setupCard {
+.addCard {
   border-radius: var(--dsw-radius-xl);
   background: var(--dsw-alias-bg-module-platform);
   padding: 14px 16px;
@@ -515,11 +514,10 @@
   list-style: none;
 }
 
-/* The three editing surfaces. Each tells the editor's action row how far its
+/* The two editing surfaces. Each tells the editor's action row how far its
    edges are, and clips what that row paints past the card's end. */
 .rowCardOpen,
-.addCard,
-.setupCard {
+.addCard {
   --editor-inset: 16px;
   --editor-end: 14px;
   overflow: clip;
@@ -527,8 +525,7 @@
 
 /* Nested in a card that already carries the module chrome. */
 .rowCardOpen .editor,
-.addCard .editor,
-.setupCard .editor {
+.addCard .editor {
   background: none;
   padding: 0;
 }

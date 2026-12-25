@@ -1,6 +1,6 @@
 /**
- * Stages provider, billing and legacy key changes together. Selecting a deployment default clears the
- * override. Endpoint overrides are read-only here. Never save a legacy key draft after its credential
+ * Stages provider, billing, server address, and key changes together. Selecting a deployment default clears the
+ * override. Endpoint overrides are read-only here. Never save a key draft after its credential
  * reference changes or its control disappears.
  * @see [Understand the implementation](../../README.md#understand-the-implementation)
  */
@@ -22,6 +22,8 @@ import {
 export const WEB_SEARCH_NS = 'web-search-deepseek'
 /** Namespace of the DeepSeek Search and Fetch API providers. */
 export const WEB_API_NS = 'web-deepseek-api'
+/** Namespace of the Brave Search, Tavily, and SearXNG providers. */
+export const WEB_PROVIDERS_NS = 'web-search-providers'
 /** Namespace of the web service's provider selection. */
 export const WEB_NS = 'web'
 
@@ -29,6 +31,9 @@ export const WEB_NS = 'web'
 export const PROVIDER_IDS = {
   apiSearch: 'deepseek-search-api',
   legacySearch: 'deepseek-official',
+  brave: 'brave',
+  tavily: 'tavily',
+  searxng: 'searxng',
   localFetch: 'http',
   apiFetch: 'deepseek-fetch-api',
 } as const
@@ -38,21 +43,24 @@ export const PROVIDER_IDS = {
  * registers them; the Host's own list stays in registration order.
  */
 const MENU_ORDER = {
-  search: [PROVIDER_IDS.apiSearch, PROVIDER_IDS.legacySearch],
+  search: [PROVIDER_IDS.apiSearch, PROVIDER_IDS.legacySearch, PROVIDER_IDS.brave, PROVIDER_IDS.tavily, PROVIDER_IDS.searxng],
   fetch: [PROVIDER_IDS.localFetch, PROVIDER_IDS.apiFetch],
 } as const satisfies Record<keyof ProviderList, readonly string[]>
+
+/** Credential references Brave Search and Tavily resolve when their section names none. */
+const DEFAULT_PROVIDER_KEY_REFS = { brave: 'BRAVE_SEARCH_API_KEY', tavily: 'TAVILY_API_KEY' } as const
 
 /** Credential reference legacy Messages search resolves when its section names none. */
 const DEFAULT_API_KEY_REF = 'DEEPSEEK_API_KEY'
 
 /** Form field the credential control stages under. */
-const API_KEY_FIELD = 'legacyApiKey'
+const API_KEY_FIELD = 'apiKey'
 
 /** Settings-section fields the face edits as text. */
-export type WebSectionField = 'count' | 'messagesBaseURL' | 'maxUses'
+export type WebSectionField = 'count' | 'messagesBaseURL' | 'maxUses' | 'searxngBaseURL'
 
-/** The legacy key control. */
-export type WebApiKeyField = 'legacyApiKey'
+/** The key control of the selected search provider. */
+export type WebApiKeyField = 'apiKey'
 
 /** Controls the face edits as text: the key controls and the settings-section fields. */
 export type WebSearchCardField = WebApiKeyField | WebSectionField
@@ -73,6 +81,16 @@ export interface WebLegacySettings {
   baseURL?: string
   /** Maximum Messages server-tool uses. */
   maxUses?: number
+}
+
+/** The Brave Search, Tavily, and SearXNG fields this page edits or reads. */
+export interface WebProvidersSettings {
+  /** Credential reference of the Brave Search key; read only. */
+  readonly braveApiKeyEnv?: string
+  /** Credential reference of the Tavily key; read only. */
+  readonly tavilyApiKeyEnv?: string
+  /** Address of the SearXNG server. */
+  searxngBaseURL?: string
 }
 
 /** Credential a DeepSeek Search or Fetch API capability sends, as `web-deepseek-api` names it. */
@@ -122,17 +140,17 @@ export interface WebProviderOption {
 }
 
 /** What the Search section shows for its selected provider. */
-export type WebSearchKind = 'deepseek' | 'legacy' | 'plugin' | 'none'
+export type WebSearchKind = 'deepseek' | 'legacy' | 'brave' | 'tavily' | 'searxng' | 'plugin' | 'none'
 /** What the Fetch section shows for its selected provider. */
 export type WebFetchKind = 'local' | 'deepseek' | 'plugin' | 'none'
 
-/** The legacy key control. */
+/** The key control of the selected search provider. */
 export interface WebApiKeyState extends SettingsFieldState {
   /** Whether the Host reports a credential configured for the referenced key. */
   configured: boolean
   /** Whether the credentials domain accepts a write for it; false disables the control. */
   writable: boolean
-  /** The credential reference the control writes: `web-search-deepseek.apiKeyEnv`, or its default. */
+  /** The credential reference the control writes: the selected provider's configured one, or its default. */
   ref: string
 }
 
@@ -174,8 +192,10 @@ export interface WebSearchCardState extends SettingsFormShell {
   messagesBaseURL: SettingsFieldState
   /** Legacy server-side search limit. */
   maxUses: SettingsFieldState
-  /** Legacy key control, present only while the legacy provider is selected. */
-  legacyKey: WebApiKeyState | undefined
+  /** SearXNG server address. */
+  searxngBaseURL: SettingsFieldState
+  /** Key control, present only while the selected search provider takes its own key. */
+  apiKey: WebApiKeyState | undefined
 }
 
 /** The registration-side face the page's slot entry injects. */
@@ -209,6 +229,16 @@ function isBilling(text: string): text is WebBilling {
   return BILLINGS.includes(text)
 }
 
+/** Accept a blank address, which clears the field, or an HTTP(S) address without credentials. */
+function parseServerAddress(text: string): { kind: 'clear' } | { kind: 'set'; value: string } | undefined {
+  const value = text.trim()
+  if (value === '') return { kind: 'clear' }
+  const url = URL.canParse(value) ? new URL(value) : undefined
+  return url !== undefined && ['http:', 'https:'].includes(url.protocol) && url.username === '' && url.password === ''
+    ? { kind: 'set', value }
+    : undefined
+}
+
 /** Settings scopes for the namespaces the page edits. */
 export interface WebSearchCardScopes {
   /** The web service's provider selection. */
@@ -217,9 +247,11 @@ export interface WebSearchCardScopes {
   api: SettingsFormScope<WebApiSettings>
   /** Legacy Messages search settings. */
   legacy: SettingsFormScope<WebLegacySettings>
+  /** Brave Search, Tavily, and SearXNG settings. */
+  providers: SettingsFormScope<WebProvidersSettings>
 }
 
-/** What the credentials domain last reported for the legacy key control. */
+/** What the credentials domain last reported for the key control. */
 interface CredentialState {
   /** Reference this answer describes; a stale response for another one is dropped. */
   ref: string
@@ -237,6 +269,7 @@ export class WebSearchCardController {
   private readonly selection: SettingsFormModel<WebProviderSelection>
   private readonly api: SettingsFormModel<WebApiSettings>
   private readonly legacy: SettingsFormModel<WebLegacySettings>
+  private readonly providerSettings: SettingsFormModel<WebProvidersSettings>
   private readonly store: SnapshotStore<WebSearchCardState>
   private readonly unsubscribe: (() => void)[]
   private credential: CredentialState
@@ -257,16 +290,13 @@ export class WebSearchCardController {
   /**
    * @param scopes - the bound settings scopes for the page's namespaces.
    * @param ctx - the page plugin's context, whose `remote:credentials` namespace
-   * answers for the credential the legacy key control references, and whose
+   * answers for the credential the key control references, and whose
    * `remote:web` namespace lists the registered providers.
    */
   constructor(
     private readonly scopes: WebSearchCardScopes,
     private readonly ctx: ClientContext,
   ) {
-    this.credential = { ref: this.ref(), configured: false, writable: true }
-    this.draftRef = this.ref()
-    this.savingRef = this.draftRef
     this.selection = new SettingsFormModel(scopes.web, [
       settingsTextField('searchProvider'), settingsTextField('fetchProvider'),
     ], [{ field: API_KEY_FIELD, write: text => this.writeKey(text) }])
@@ -290,11 +320,17 @@ export class WebSearchCardController {
         return Number.isInteger(value) && value >= 1 ? { kind: 'set', value } : undefined
       } },
     ])
+    this.providerSettings = new SettingsFormModel(scopes.providers, [
+      { ...settingsTextField('searxngBaseURL'), parse: parseServerAddress },
+    ])
+    this.credential = { ref: this.ref(), configured: false, writable: true }
+    this.draftRef = this.credential.ref
+    this.savingRef = this.draftRef
     this.selectionServed = this.selection.shell().available
     this.store = createSnapshotStore(this.projection())
     this.unsubscribe = [
-      ...[this.selection, this.api, this.legacy].map(form => form.bind(() => form.shell()).subscribe(() => { this.publish() })),
-      ...[scopes.web, scopes.api, scopes.legacy].map(scope => scope.subscribe(() => { this.queueCredentialRead() })),
+      ...this.forms().map(form => form.bind(() => form.shell()).subscribe(() => { this.publish() })),
+      ...[scopes.web, scopes.api, scopes.legacy, scopes.providers].map(scope => scope.subscribe(() => { this.queueCredentialRead() })),
       scopes.web.subscribe(() => {
         // The provider list comes from the web service; a Host that starts
         // serving it registers providers this page has not read.
@@ -322,6 +358,11 @@ export class WebSearchCardController {
       this.queueCredentialRead()
     }
     this.store.set(this.projection())
+  }
+
+  /** Every settings form of the page. */
+  private forms() {
+    return [this.selection, this.api, this.legacy, this.providerSettings] as const
   }
 
   /** The provider id a selection field stages. */
@@ -363,6 +404,9 @@ export class WebSearchCardController {
     if (id === '' || !this.registered('search', id)) return 'none'
     if (id === PROVIDER_IDS.apiSearch) return this.api.shell().available ? 'deepseek' : 'none'
     if (id === PROVIDER_IDS.legacySearch) return this.legacy.shell().available ? 'legacy' : 'none'
+    if (id === PROVIDER_IDS.brave || id === PROVIDER_IDS.tavily || id === PROVIDER_IDS.searxng) {
+      return this.providerSettings.shell().available ? id : 'none'
+    }
     return this.providers === undefined ? 'none' : 'plugin'
   }
 
@@ -374,14 +418,18 @@ export class WebSearchCardController {
     return this.providers === undefined ? 'none' : 'plugin'
   }
 
-  /** The reference the key control addresses, from the legacy settings or the default. */
+  /** The reference the key control addresses: the selected provider's, and legacy search's for any provider without its own key. */
   private ref(): string {
+    const id = this.selected('searchProvider')
+    if (id === PROVIDER_IDS.brave || id === PROVIDER_IDS.tavily) {
+      return this.scopes.providers.getSnapshot().value?.[`${id}ApiKeyEnv`] || DEFAULT_PROVIDER_KEY_REFS[id]
+    }
     return this.scopes.legacy.getSnapshot().value?.apiKeyEnv || DEFAULT_API_KEY_REF
   }
 
   /** Whether the page shows the key control. */
   private keyShown(): boolean {
-    return this.searchKind() === 'legacy'
+    return ['legacy', 'brave', 'tavily'].includes(this.searchKind())
   }
 
   /**
@@ -413,7 +461,7 @@ export class WebSearchCardController {
 
   private projection(): WebSearchCardState {
     const primary = this.selection.shell()
-    const served = [primary, this.api.shell(), this.legacy.shell()].filter(item => item.available)
+    const served = this.forms().map(form => form.shell()).filter(item => item.available)
     const shell: SettingsFormShell = {
       available: primary.available,
       writable: served.every(item => item.writable),
@@ -447,7 +495,8 @@ export class WebSearchCardController {
       fetchBilling: this.fetchKind() === 'deepseek' ? this.billing('fetch') : undefined,
       messagesBaseURL: this.legacy.field('baseURL'),
       maxUses: this.legacy.field('maxUses'),
-      legacyKey: this.keyShown() ? { ...this.selection.field(API_KEY_FIELD), ...this.credential } : undefined,
+      searxngBaseURL: this.providerSettings.field('searxngBaseURL'),
+      apiKey: this.keyShown() ? { ...this.selection.field(API_KEY_FIELD), ...this.credential } : undefined,
     }
   }
 
@@ -563,14 +612,16 @@ export class WebSearchCardController {
     return {
       hooks: { webSearchCard: this.store },
       edit: (field, text) => {
-        if (field === 'legacyApiKey') { this.editKey(text); return }
+        if (field === 'apiKey') { this.editKey(text); return }
         if (field === 'messagesBaseURL' || field === 'maxUses') {
           this.legacy.actions().edit(field === 'messagesBaseURL' ? 'baseURL' : field, text)
           return
         }
-        this.api.actions().edit(field, text)
+        const form = field === 'searxngBaseURL' ? this.providerSettings : this.api
+        form.actions().edit(field, text)
       },
       resetField: (field) => {
+        if (field === 'searxngBaseURL') { this.providerSettings.actions().resetField(field); return }
         const form = field === 'messagesBaseURL' || field === 'maxUses' ? this.legacy : this.api
         form.actions().resetField(field === 'messagesBaseURL' ? 'baseURL' : field)
       },
@@ -580,7 +631,7 @@ export class WebSearchCardController {
       resolveText: text => this.ctx.locale.resolveText(text),
       save: () => { void this.save() },
       discard: () => {
-        for (const form of [this.selection, this.api, this.legacy]) form.actions().discard()
+        for (const form of this.forms()) form.actions().discard()
       },
     }
   }
@@ -623,7 +674,7 @@ export class WebSearchCardController {
   private async save(): Promise<void> {
     const state = this.projection()
     if (!state.available || state.invalid || state.saving) return
-    for (const form of [this.api, this.legacy]) {
+    for (const form of [this.api, this.legacy, this.providerSettings]) {
       if (!form.shell().available || !form.shell().dirty) continue
       await form.save()
       if (form.shell().failed) return
@@ -651,6 +702,6 @@ export class WebSearchCardController {
   dispose(): void {
     this.disposed = true
     for (const off of this.unsubscribe) off()
-    for (const form of [this.selection, this.api, this.legacy]) form.dispose()
+    for (const form of this.forms()) form.dispose()
   }
 }

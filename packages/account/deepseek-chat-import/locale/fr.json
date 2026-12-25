@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Importation des discussions DeepSeek",
-    "description": "Importez vos discussions depuis les paramètres généraux, depuis votre compte DeepSeek ou depuis une exportation ZIP du site DeepSeek ; chaque conversation devient une séance dans l’espace de travail choisi."
+    "title": "Importation des discussions",
+    "description": "Importez vos discussions depuis un compte connecté ou un export ZIP. Chaque discussion devient une session."
   }
 }

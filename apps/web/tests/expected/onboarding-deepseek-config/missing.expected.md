@@ -1,9 +1,5 @@
-- dialog "添加一个 API Key 开始使用":
-  - heading "添加一个 API Key 开始使用" [level=2]
-  - paragraph: 配置 DeepSeek 官方模型，即可开始使用。
-  - text: API 密钥
-  - button "认证说明": "?"
-  - textbox "API 密钥":
-    - /placeholder: 输入 API 密钥
-  - button "稍后配置"
-  - button "保存并继续" [disabled]
+- dialog "连接模型提供方":
+  - heading "连接模型提供方" [level=2]
+  - paragraph: AIS Harness 使用你所选提供方的模型。添加提供方及其 API Key 即可开始。密钥保存在本机。
+  - button "稍后再说"
+  - button "选择提供方"

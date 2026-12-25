@@ -48,7 +48,8 @@ async function probeTar(): Promise<string | undefined> {
 
 async function probeWindowsInstallerToolchain(environment: NodeJS.ProcessEnv): Promise<DesktopToolchainProbeFailure[]> {
   const failures: DesktopToolchainProbeFailure[] = []
-  try {
+  // Only signature inspection runs PowerShell 7, and unsigned local builds never sign.
+  if (environment.DSH_DESKTOP_LOCAL_BUILD !== '1') try {
     await run('pwsh', ['-NoProfile', '-NonInteractive', '-Command',
       '$ErrorActionPreference="Stop"; if ($PSVersionTable.PSVersion.Major -lt 7) { throw "PowerShell 7 or newer is required" }; Import-Module "$PSHOME/Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1" -ErrorAction Stop; Get-Command Get-AuthenticodeSignature -ErrorAction Stop | Out-Null'],
     { env: scrubWindowsSigningEnvironment(environment), windowsHide: true, timeout: 20_000 })

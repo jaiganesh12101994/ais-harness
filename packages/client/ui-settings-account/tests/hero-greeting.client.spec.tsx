@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 /** The default headline the layer wraps. */
-const DEFAULT_HEADLINE = 'Into the Unknown'
+const DEFAULT_HEADLINE = 'What shall we build?'
 
 /**
  * @param hour - device-local hour.

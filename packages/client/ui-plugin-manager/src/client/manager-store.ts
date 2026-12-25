@@ -1,3 +1,4 @@
+import { resolveDisplayedSpec } from './presentation.ts'
 import { sanitizeInstallInput } from './sanitize-install-input.ts'
 /**
  * The plugin manager's state: the Host's bundles joined with its plugin
@@ -1271,7 +1272,7 @@ export class PluginManagerController {
   private async runInstall(): Promise<void> {
     const state = this.getSnapshot()
     const install = state.install
-    const spec = install.spec.trim()
+    const spec = resolveDisplayedSpec(install.spec.trim())
     if (install.phase === 'checking' || isInstallPending(install.phase) || spec === '') return
     const listed = state.packages.find(pkg => pkg.name === spec)
     let catalogSubject = install.subject?.selection === undefined || install.subject.spec !== spec ? undefined : install.subject

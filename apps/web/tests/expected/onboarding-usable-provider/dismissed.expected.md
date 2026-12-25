@@ -9,10 +9,6 @@
   - button "关闭"
   - heading "模型" [level=2]
   - paragraph: 填入各提供商的 API 密钥即可使用其模型。
-  - list:
-    - listitem:
-      - text: DeepSeek API 未配置 API 密钥
-      - button "编辑 DeepSeek API (deepseek-official)": 编辑
   - tablist "添加方式":
     - tab "第三方模型提供商" [selected]
     - tab "自定义模型 API"
@@ -29,6 +25,7 @@
       - option "cloudflare-ai-gateway"
       - option "cloudflare-workers-ai"
       - option "deepseek"
+      - option "DeepSeek API"
       - option "fireworks"
       - option "github-copilot"
       - option "google"

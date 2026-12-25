@@ -919,7 +919,7 @@ export type Config = ModelsConfig
 
 /** Credential-onboarding choice; the browser receives it through its synced Config. */
 export interface ModelsConfig {
-  /** Offer the browser API-key step automatically when no native shell owns credential onboarding. */
+  /** Offer the model-provider step automatically while no provider can serve requests. */
   credentialOnboarding: Volatile<boolean>
 }
 ```
@@ -6540,6 +6540,28 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-web-search-deepseek -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-web-search-providers -->
+<a id="deepseek-aidsh-web-search-providers"></a>
+
+## `@deepseek-ai/dsh-web-search-providers`
+
+- `inject`: `web`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/web/web-search-providers/src/index.ts`](../packages/web/web-search-providers/src/index.ts)
+
+```ts config-catalog
+/** Settings read by the next search, without registering the providers again. */
+export interface Config {
+  /** Credential reference of the Brave Search API key. */
+  braveApiKeyEnv: Volatile<string>
+  /** Credential reference of the Tavily API key. */
+  tavilyApiKeyEnv: Volatile<string>
+  /** Address of the SearXNG instance, including any path prefix; `/search` is appended. */
+  searxngBaseURL: Volatile<string | undefined>
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-web-search-providers -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-webhook-github -->
 <a id="deepseek-aidsh-webhook-github"></a>

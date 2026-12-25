@@ -9,6 +9,7 @@
   },
   "type": "module",
   "desktopName": "ais-harness.desktop",
+  "dshDesktopWelcome": false,
   "main": "lib/main.js",
   "scripts": {
     "test:installer": "node scripts/test-windows-installer.mjs",
@@ -42,6 +43,7 @@
     "package:linux:x64": "tsx scripts/package-target.ts linux-x64",
     "package:win:x64": "tsx scripts/package-target.ts win-x64",
     "package:win:x64:unsigned": "tsx scripts/package-target.ts win-x64 --unsigned",
+    "package:win:x64:local": "tsx scripts/package-target.ts win-x64 --local",
     "package:win:x64:dir": "tsx scripts/package-target.ts win-x64 --dir",
     "package:win:arm64": "tsx scripts/package-target.ts win-arm64",
     "package:win:arm64:unsigned": "tsx scripts/package-target.ts win-arm64 --unsigned",
