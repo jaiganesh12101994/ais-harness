@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Cost control",
+    "description": "Shows what each chat and month cost, estimated from token prices, and stops chats at the spending limits you set on the Models page in Settings."
+  }
+}

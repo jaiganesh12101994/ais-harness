@@ -3587,6 +3587,19 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'modelComparison',
+    summary: 'Streams the answer of one model to one question, without tools, history or project instructions.',
+    description: 'Streams the answer of one model to one question, without tools, history or project instructions.',
+    methods: [
+      {
+        signature: '@Remote({ mode: \'stream\' }) async *answer(request: ComparisonRequest, signal: AbortSignal): AsyncIterable<ComparisonFrame>',
+        description: 'Ask one model. The provider receives only the question; reasoning is reported, not shown.',
+        parameters: [{ name: 'request', description: 'the model and the question.' }, { name: 'signal', description: 'cancellation owned by the Remote stream carrier; it stops the request.' }],
+        returns: 'progress frames; a provider failure or a reached spending limit is a `failed` frame.',
+      },
+    ],
+  },
+  {
     key: 'modelController',
     summary: 'Global model selection API over the LLM registry and the configured Agent default.',
     description: 'Global model selection API over the LLM registry and the configured Agent default.',
@@ -5331,6 +5344,31 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Execute exactly the resolved provider; no fallback sends audio elsewhere.',
         parameters: [{ name: 'spec', description: 'resolved input; a withdrawn or replaced registration is rejected.' }, { name: 'signal', description: 'caller cancellation.' }],
         returns: 'final transcript after provider settlement.',
+      },
+    ],
+  },
+  {
+    key: 'spending',
+    summary: 'Owns the monthly totals file, the `sessionCost` projection, and the spending limits.',
+    description: 'Owns the monthly totals file, the `sessionCost` projection, and the spending limits.',
+    methods: [
+      {
+        signature: '@Remote async month(): Promise<MonthlySpending>',
+        description: 'Read the estimated cost of the current calendar month on this computer.',
+        parameters: [],
+        returns: 'the total and the cost of each model.',
+      },
+      {
+        signature: 'async admit(route: Route, signal: AbortSignal): Promise<void>',
+        description: 'Check the monthly limit before a request that belongs to no conversation.',
+        parameters: [{ name: 'route', description: 'provider and model of the request.' }, { name: 'signal', description: 'cancels the price lookup.' }],
+        throws: ['{LlmError} `SPENDING_LIMIT` when the model has a price and the month reached its limit.'],
+      },
+      {
+        signature: 'async charge(route: Route, usage: TokenUsage): Promise<number | undefined>',
+        description: 'Add a finished request that belongs to no conversation to the month.',
+        parameters: [{ name: 'route', description: 'provider and model that served it.' }, { name: 'usage', description: 'tokens the provider reported.' }],
+        returns: 'its estimated cost in US dollars, or undefined without a known price.',
       },
     ],
   },
@@ -7529,6 +7567,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [],
   },
   {
+    name: 'spending/changed',
+    mode: 'emit',
+    signature: '\'spending/changed\'(): void',
+    summary: 'This process added a cost to the monthly total.',
+    description: 'This process added a cost to the monthly total. Payload-free; consumers re-read `ctx.spending.month()` (Remote `spending/month`). Fires after the file is replaced. Listener failures cannot veto the change.',
+    parameters: [],
+  },
+  {
     name: 'subagent/end',
     mode: 'emit',
     signature: '\'subagent/end\'(this: Scoped<SubagentRuntime>, info: SubagentRunEndInfo): void',
@@ -8511,6 +8557,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'CompactionTrigger',
     declaration: 'export type CompactionTrigger = \'pressure\' | \'context-overflow\';',
+  },
+  {
+    name: 'ComparisonFrame',
+    declaration: 'export type ComparisonFrame = {\n    readonly type: \'thinking\';\n} | {\n    readonly type: \'text\';\n    readonly text: string;\n} | {\n    readonly type: \'done\';\n    readonly durationMs: number;\n    readonly truncated: boolean;\n    readonly usage?: TokenUsage;\n    readonly usd?: number;\n} | {\n    readonly type: \'failed\';\n    readonly message: string;\n    readonly code: string;\n};',
+  },
+  {
+    name: 'ComparisonRequest',
+    declaration: 'export interface ComparisonRequest {\n    readonly provider: string;\n    readonly model: string;\n    readonly question: string;\n}',
   },
   {
     name: 'CompositionRowEnablement',
@@ -10729,6 +10783,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface LlmModelInfo {\n    provider: string;\n    id: string;\n    name: string;\n    description?: string;\n    inputModalities?: readonly ModelModality[];\n    badge?: LlmModelBadge;\n}',
   },
   {
+    name: 'LlmModelPricing',
+    declaration: 'export interface LlmModelPricing extends LlmTokenRates {\n    tiers?: readonly (LlmTokenRates & {\n        inputTokensAbove: number;\n    })[];\n}',
+  },
+  {
     name: 'LlmModelReasoningInfo',
     declaration: 'export interface LlmModelReasoningInfo {\n    efforts: readonly LlmReasoningEffortInfo[];\n    defaultEffort?: ReasoningEffortId;\n}',
   },
@@ -10754,11 +10812,15 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LlmResolvedModelInfo',
-    declaration: 'export interface LlmResolvedModelInfo extends LlmModelInfo {\n    context?: LlmModelContext;\n    defaultMaxTokens?: number;\n    reasoning?: LlmModelReasoningInfo;\n    systemPromptUpdate?: SystemPromptUpdate;\n    toolUpdate?: ToolUpdate;\n}',
+    declaration: 'export interface LlmResolvedModelInfo extends LlmModelInfo {\n    pricing?: LlmModelPricing;\n    context?: LlmModelContext;\n    defaultMaxTokens?: number;\n    reasoning?: LlmModelReasoningInfo;\n    systemPromptUpdate?: SystemPromptUpdate;\n    toolUpdate?: ToolUpdate;\n}',
   },
   {
     name: 'LlmRuntime',
     declaration: 'export class LlmRuntime extends TypertRemoteService {\n    constructor(ctx: Context);\n    registerAdapter(providers: string[], adapter: LlmAdapter): AdapterRegistrationHandle;\n    @Remote\n    listProviders(): LlmProviderInfo[];\n    registerConfigurableProviders(entries: readonly LlmConfigurableProvider[]): DirectoryRegistrationHandle;\n    @Remote\n    listConfigurableProviders(): LlmConfigurableProvider[];\n    registerModelDiscovery(settingsNs: string, discover: (request: LlmModelDiscoveryRequest, signal?: AbortSignal) => Promise<readonly LlmDiscoveredModel[]>): () => void;\n    async discoverModels(settingsNs: string, request: LlmModelDiscoveryRequest, signal?: AbortSignal): Promise<LlmDiscoveredModel[]>;\n    @Remote(\'discoverModels\')\n    async remoteDiscoverModels(settingsNs: string, request: LlmModelDiscoveryRequest, signal: AbortSignal): Promise<LlmDiscoveredModel[]>;\n    providerRetryPolicy(provider: string): ResolvedRetryPolicy;\n    imageRequestPricing(provider: string, model: string): LlmImageRequestPricing | undefined;\n    imageRequestTarget(provider: string, model: string, image: ImageAttachmentRef): ImageRequestTarget;\n    fileRequestText(ref: FileAttachmentRef): string;\n    async listModels(provider: string): Promise<LlmModelInfo[]>;\n    async isModelInCatalog(provider: string, model: string): Promise<boolean>;\n    async resolveModelInfo(provider: string, model: string, signal?: AbortSignal): Promise<LlmResolvedModelInfo>;\n    async resolveCallConfig(config: LlmCallCo /* …truncated — full shape in source */',
+  },
+  {
+    name: 'LlmTokenRates',
+    declaration: 'export interface LlmTokenRates {\n    input: number;\n    output: number;\n    cacheRead: number;\n    cacheWrite: number;\n}',
   },
   {
     name: 'LlmTranslationSpec',
@@ -11179,6 +11241,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ModTier',
     declaration: 'export type ModTier = \'prepend\' | \'user\' | \'append\' | \'builtin\' | \'core\';',
+  },
+  {
+    name: 'MonthlySpending',
+    declaration: 'export interface MonthlySpending {\n    readonly month: string;\n    readonly usd: number;\n    readonly models: readonly {\n        readonly provider: string;\n        readonly model: string;\n        readonly usd: number;\n    }[];\n}',
   },
   {
     name: 'NativeFileApplication',
@@ -12075,6 +12141,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ReviewVerdict',
     declaration: 'export type ReviewVerdict = \'approved\' | \'changes-requested\' | \'commented\' | \'dismissed\';',
+  },
+  {
+    name: 'Route',
+    declaration: 'export interface Route {\n    readonly provider: string;\n    readonly model: string;\n}',
   },
   {
     name: 'RpcId',

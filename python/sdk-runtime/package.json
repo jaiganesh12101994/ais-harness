@@ -70,6 +70,8 @@
     "@deepseek-ai/dsh-llm-pi-ai": "workspace:*",
     "@deepseek-ai/dsh-llm-retry": "workspace:*",
     "@deepseek-ai/dsh-mcp-client": "workspace:*",
+    "@deepseek-ai/dsh-cost-control": "workspace:*",
+    "@deepseek-ai/dsh-model-comparison": "workspace:*",
     "@deepseek-ai/dsh-memory": "workspace:*",
     "@deepseek-ai/dsh-auto-model": "workspace:*",
     "@deepseek-ai/dsh-message-feedback": "workspace:*",

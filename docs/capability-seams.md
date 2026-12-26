@@ -236,6 +236,10 @@ flowchart LR
   pkg_storage_domain["storage-domain"]
   svc_storageDomain["ctx.storageDomain<br/>Domain data facility"]
   pkg_workspace["workspace"]
+  pkg_model_comparison["model-comparison"]
+  svc_modelComparison["ctx.modelComparison<br/>Model comparison"]
+  pkg_cost_control["cost-control"]
+  svc_spending["ctx.spending<br/>Costs and limits"]
   pkg_memory["memory"]
   svc_memories["ctx.memories<br/>Saved notes"]
   svc_messageFeedback["ctx.messageFeedback<br/>Lifecycle-bound message feedback"]
@@ -448,6 +452,7 @@ flowchart LR
   pkg_config_editor --> svc_configEditor
   pkg_cordis_host_runner --> svc_cordisInspect
   pkg_cordis_host_runner --> svc_dynamicCordisRunner
+  pkg_cost_control --> svc_spending
   pkg_credentials --> svc_credentials
   pkg_credentials_local --> svc_credentials
   pkg_cua --> svc_cuaAccess
@@ -518,6 +523,7 @@ flowchart LR
   pkg_mcp_resources --> svc_mcpResources
   pkg_memory --> svc_memories
   pkg_message_feedback --> svc_messageFeedback
+  pkg_model_comparison --> svc_modelComparison
   pkg_office_kit --> svc_officeKit
   pkg_otel --> svc_otel
   pkg_permission_presets --> svc_permissionPresets
@@ -904,6 +910,8 @@ flowchart LR
 | `ctx.sessionTelemetry` | `seam` | [`session-telemetry`](../packages/session/session-telemetry) | [`session-telemetry-otel`](../packages/session/session-telemetry-otel) | - | - | The seam captures, redacts, and hands session records to one backend; nothing else consumes the service — its output leaves the process. |
 | `ctx.storage` | `seam` | [`storage`](../packages/storage/storage) | [`storage-json`](../packages/storage/storage-json), [`storage-sqlite`](../packages/storage/storage-sqlite) | [`storage-domain`](../packages/storage/storage-domain) | - | Backends register side by side under names; data forms (domain first) mount on the hub and translate typed operations into opaque KV-unit primitives. |
 | `ctx.storageDomain` | `core` | [`storage-domain`](../packages/storage/storage-domain) | - | [`workspace`](../packages/workspace/workspace) | - | Waits for every configured backend, then publishes the domain form as one lifecycle-bound service for typed durable state. |
+| `ctx.modelComparison` | `core` | [`model-comparison`](../packages/llm/model-comparison) | - | - | - | Streams the answer of one model to one question outside any conversation, for the Compare page. |
+| `ctx.spending` | `core` | [`cost-control`](../packages/llm/cost-control) | - | - | - | Owns the monthly cost totals, the `sessionCost` projection, the spending limits, and the Host unary Remote contract of the spending card. |
 | `ctx.memories` | `core` | [`memory`](../packages/context/memory) | - | - | - | Owns the notes kept between conversations, the `memory` tool, and the Host unary Remote contract of the Memory settings page. |
 | `ctx.messageFeedback` | `core` | [`message-feedback`](../packages/feedback/message-feedback) | - | - | - | Owns per-assistant-message feedback in the canonical Session log, target validation, per-item compare-and-set, and the Host unary Remote contract. Feedback stays outside model history; log export follows the consumer policy. |
 | `ctx.sessionFeedback` | `core` | [`command-feedback`](../packages/feedback/command-feedback) | - | - | - | Records one Session-level remark with its category as a log-only feedback/record event on a live Session through the Host unary Remote contract; the /feedback command shares the same producer. |

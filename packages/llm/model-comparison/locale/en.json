@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Model comparison",
+    "description": "Asks 2 to 4 models the same question and shows the answers side by side, with their time and cost."
+  }
+}

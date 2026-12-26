@@ -754,6 +754,20 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Waits for every configured backend, then publishes the domain form as one lifecycle-bound service for typed durable state.',
   },
   {
+    key: 'modelComparison',
+    pkg: 'model-comparison',
+    title: 'Model comparison',
+    mode: 'core',
+    note: 'Streams the answer of one model to one question outside any conversation, for the Compare page.',
+  },
+  {
+    key: 'spending',
+    pkg: 'cost-control',
+    title: 'Costs and limits',
+    mode: 'core',
+    note: 'Owns the monthly cost totals, the `sessionCost` projection, the spending limits, and the Host unary Remote contract of the spending card.',
+  },
+  {
     key: 'memories',
     pkg: 'memory',
     title: 'Saved notes',

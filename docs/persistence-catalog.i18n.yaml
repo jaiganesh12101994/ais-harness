@@ -9,8 +9,8 @@
   en: 1387c4505dde2faf
   zh: 48570fa1c13d6910
 /session-persistence-event-catalog/persistence-type-fingerprints:
-  en: 958d73ea3f801c76
-  zh: 65889caee1a97d36
+  en: 31ca783266bbd402
+  zh: ffd692d099f78ddc
 /session-persistence-event-catalog/event-envelope:
   en: dca22aee6198fb9f
   zh: af68e3e4c44ee5c7
@@ -86,6 +86,12 @@
 /session-persistence-event-catalog/events/compaction/compaction-summary-log-only:
   en: fa89cde9fa3bd44d
   zh: f38592fe5faf63bc
+/session-persistence-event-catalog/events/cost:
+  en: 357d6977f765b643
+  zh: 357d6977f765b643
+/session-persistence-event-catalog/events/cost/cost-price-log-only:
+  en: 0ba0579ff1e7f8f8
+  zh: b94116b7d4bcf110
 /session-persistence-event-catalog/events/deliverables:
   en: 501dcee7db8f8117
   zh: 501dcee7db8f8117
@@ -468,8 +474,11 @@
   en: 36e1cf82ed9683c4
   zh: 36e1cf82ed9683c4
 /session-persistence-event-catalog/resolved-persistence-types/cordis-host-runner:
-  en: 1139922866668927
-  zh: 1139922866668927
+  en: dc5bde5f0213edc8
+  zh: dc5bde5f0213edc8
+/session-persistence-event-catalog/resolved-persistence-types/cost-price:
+  en: 74107650134c3036
+  zh: 74107650134c3036
 /session-persistence-event-catalog/resolved-persistence-types/create:
   en: 361b41088e68982e
   zh: 361b41088e68982e
@@ -1242,8 +1251,11 @@
   en: 79f457841397112e
   zh: 39ce888e131a9102
 /session-persistence-event-catalog/resolved-persistence-types/llmfailure:
-  en: 341be567dd699a20
-  zh: 8523a4685dd93c9a
+  en: cfcef42305e0fbcd
+  zh: 19bc473f749182f5
+/session-persistence-event-catalog/resolved-persistence-types/llmmodelpricing:
+  en: bd9a15797ff19dff
+  zh: 46ef3d0c07501735
 /session-persistence-event-catalog/resolved-persistence-types/llmretryeventdata:
   en: ee3fee3fa68f8f0d
   zh: fe3f101f3b49e828
@@ -1488,15 +1500,18 @@
   en: f692844b29923b2e
   zh: 72f12bca08d63267
 /session-persistence-event-catalog/resolved-persistence-types/union-2-variants~2:
-  en: 0005b7794569fec1
-  zh: 55bd3bba4164b6b0
+  en: 974d89957ad2902d
+  zh: f2ac981d04e4b132
 /session-persistence-event-catalog/resolved-persistence-types/union-2-variants~3:
+  en: eb09657a5ebaf8fb
+  zh: 757620827691c378
+/session-persistence-event-catalog/resolved-persistence-types/union-2-variants~4:
   en: b695460487e55d83
   zh: 38b9bbf5db9437ec
-/session-persistence-event-catalog/resolved-persistence-types/union-2-variants~4:
+/session-persistence-event-catalog/resolved-persistence-types/union-2-variants~5:
   en: 829b448cf8019c13
   zh: 363b78a290f630a7
-/session-persistence-event-catalog/resolved-persistence-types/union-2-variants~5:
+/session-persistence-event-catalog/resolved-persistence-types/union-2-variants~6:
   en: d4093b950853458d
   zh: 8ff3a721ee70e537
 /session-persistence-event-catalog/resolved-persistence-types/union-3-variants:
@@ -1548,8 +1563,14 @@
   en: a00b34df0591eb29
   zh: fce41857afa98d5c
 /session-persistence-event-catalog/resolved-persistence-types/arguments-callid-name-step:
-  en: 2296131d7268bd91
-  zh: 1bce524ae57d5a17
+  en: f4ffc4560adc2232
+  zh: f8f4aad232a74bf2
+/session-persistence-event-catalog/resolved-persistence-types/cacheread-cachewrite-input-inputtokensabove:
+  en: 792e2e3a248355cd
+  zh: 2c51b5814491d0c1
+/session-persistence-event-catalog/resolved-persistence-types/cacheread-cachewrite-input-inputtokensabove~2:
+  en: 9c95813b3f13fcc0
+  zh: d82a15a120acb132
 /session-persistence-event-catalog/resolved-persistence-types/callid-files-turn:
   en: 984126eec628897c
   zh: d7a365c161a27489
@@ -2190,8 +2211,11 @@
   en: 6468766676b8ae10
   zh: 2c554ad8e55a7d54
 /session-persistence-event-catalog/resolved-persistence-types/mode-source:
-  en: b3253d0bb01b447e
-  zh: 39c0f8bf89680eea
+  en: 514c42cdd93650cc
+  zh: b8a9d9132a171a1b
+/session-persistence-event-catalog/resolved-persistence-types/model-pricing-provider:
+  en: 5897366d51d18d4b
+  zh: 40d09d0228478050
 /session-persistence-event-catalog/resolved-persistence-types/name-noticeindex-state:
   en: 09af2b6b2e01e140
   zh: 52486481ef48dffd
@@ -2292,8 +2316,11 @@
   en: e7171a6b7729fd02
   zh: 23e7a0c23e4c8e13
 /session-persistence-event-catalog/resolved-persistence-types/type-compaction-summary:
-  en: f9db3962234046ac
-  zh: 3196b7cc01388b0c
+  en: 027ce561ea19bd18
+  zh: 6d8920e69c153e93
+/session-persistence-event-catalog/resolved-persistence-types/type-cost-price:
+  en: 86080d467be4f2f3
+  zh: 5953e8b2f14ad800
 /session-persistence-event-catalog/resolved-persistence-types/type-deliverables-presented:
   en: 4bb3eda5f4a3becd
   zh: b58b1744e84b609e

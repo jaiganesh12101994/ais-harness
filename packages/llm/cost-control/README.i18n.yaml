@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/cost-control/README.md
+/:
+  en: 7f649ca057180845
+  zh: f3ec80e4cbe0248d
+/deepseek-ai-dsh-cost-control:
+  en: 7d151a9c149606fe
+  zh: bf8207179e040c38
+/deepseek-ai-dsh-cost-control/summary:
+  en: 9180412a82249446
+  zh: 8fb9393a22a052f0
+/deepseek-ai-dsh-cost-control/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: de4a2a92773d135e
+/deepseek-ai-dsh-cost-control/use-this-package:
+  en: bdf605b499852646
+  zh: 8d139b902f499778
+/deepseek-ai-dsh-cost-control/understand-the-implementation:
+  en: e7b8f426bb317019
+  zh: 5c3a66e26ea559a0
+/deepseek-ai-dsh-cost-control/further-exploration:
+  en: f6c0823d24aca7bd
+  zh: a101012a9ec8cdd2
+/deepseek-ai-dsh-cost-control/model-experience:
+  en: cd21273690c2d0d0
+  zh: 6898fb9410510c0f
+/deepseek-ai-dsh-cost-control/model-experience/kv-cache-effect:
+  en: 4f0eadf94828e66e
+  zh: 4f8a6ec170ebbfb6
+/deepseek-ai-dsh-cost-control/known-limitations-and-deferred-work:
+  en: 8b66d06a5af18837
+  zh: 6a6841d4745d803f
+/deepseek-ai-dsh-cost-control/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

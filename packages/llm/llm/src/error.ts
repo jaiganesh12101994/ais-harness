@@ -62,6 +62,7 @@ export const LLM_FAILURE_CODES = {
   REQUEST_EXTENSION: {},
   REQUEST_HEADERS: {},
   SERVER: { retryChoice: true },
+  SPENDING_LIMIT: {},
   STREAM_CLOSED: { retryChoice: true },
   TIMEOUT: { retryChoice: true },
   TRANSPORT: { retryChoice: true },

@@ -232,6 +232,8 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'dynamicCordisRunner/undefineFromPanel': 'owner-only', // owner dynamic plugin runner
   'sessionFeedback/record': 'owner-only', // owner command feedback
   'messageFeedback/delete': 'owner-only', // owner message feedback
+  'spending/month': 'owner-only', // the owner's costs
+  'modelComparison/answer': 'owner-only', // spends the owner's model credentials
   'memories/list': 'owner-only', // the owner's saved notes
   'memories/save': 'owner-only', // the owner's saved notes
   'memories/delete': 'owner-only', // the owner's saved notes

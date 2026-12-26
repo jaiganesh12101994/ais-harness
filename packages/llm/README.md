@@ -26,6 +26,8 @@ The llm group provides the harness's model-call capability: one provider-neutral
 |---|---|---|
 | [`auxiliary-model/`](auxiliary-model/README.md) | Selects the model and reasoning effort for each auxiliary task | `ctx.auxiliaryModel` |
 | [`auto-model/`](auto-model/README.md) | Starts new chats on a quick model and moves them to the chosen model when a task needs it | — |
+| [`cost-control/`](cost-control/README.md) | Estimates what conversations and months cost and enforces spending limits | `ctx.spending` |
+| [`model-comparison/`](model-comparison/README.md) | Streams one model's answer to a question outside any conversation | `ctx.modelComparison` |
 | [`llm/`](llm/README.md) | Streams one model call through a registered provider adapter and shares the harness message, block, and chunk vocabulary | `ctx.llm` |
 | [`llm-deepseek/`](llm-deepseek/README.md) | Shared Messages protocol, request configuration, and model capabilities | — |
 | [`llm-deepseek-api-key/`](llm-deepseek-api-key/README.md) | API-key authentication and discovery for the official route | `ctx.llm` |

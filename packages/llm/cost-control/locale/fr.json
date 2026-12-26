@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Contrôle des coûts",
+    "description": "Affiche le coût de chaque discussion et de chaque mois, estimé d’après les prix par token, et arrête les discussions aux limites de dépenses définies sur la page Modèles des paramètres."
+  }
+}

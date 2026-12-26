@@ -293,6 +293,8 @@
     { "path": "./packages/schedule/schedule" },
     { "path": "./packages/schedule/tool-schedule" },
     { "path": "./packages/context/memory" },
+    { "path": "./packages/llm/cost-control" },
+    { "path": "./packages/llm/model-comparison" },
     { "path": "./packages/llm/auto-model" },
     { "path": "./packages/context/time-context" },
     { "path": "./packages/context/latest-reminder" },

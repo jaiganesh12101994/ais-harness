@@ -332,6 +332,10 @@ export interface LaunchOptions {
   computerUse?: true
   /** Mount the shipped memory plugin; its notes live in the scaffold's harness home. */
   memory?: true
+  /** Mount the shipped cost control plugin; its totals live in the scaffold's harness home. */
+  costControl?: true
+  /** Mount the shipped Compare page. */
+  modelComparison?: true
   /** Keep the first-prompt title provider for plugin settings scenarios that issue no model calls. */
   keepSessionTitle?: true
   /** Keep the shipped personalized recommendation rows, whose two card skills enter the model-visible skill catalog. */
@@ -673,6 +677,10 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     { id: 'agent-instructions', disabled: true },
     // Memory adds a tool, a settings page and the user's own notes; scenarios about it opt in.
     { id: 'memory', disabled: options.memory !== true },
+    // The Compare page adds a sidebar entry that recorded page snapshots do not contain; scenarios about it opt in.
+    { id: 'model-comparison', disabled: options.modelComparison !== true },
+    // Cost control logs prices, which recorded sessions do not contain; scenarios about it opt in.
+    { id: 'cost-control', disabled: options.costControl !== true },
     ...options.keepSessionTitle ? [] : [{ id: 'session-title-llm', disabled: true }],
     telemetryPatch,
     // Use an ephemeral port while preserving the shipped compression policy;

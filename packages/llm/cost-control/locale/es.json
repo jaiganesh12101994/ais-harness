@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Control de gastos",
+    "description": "Muestra lo que cuesta cada chat y cada mes, estimado con los precios por token, y detiene los chats al llegar a los límites de gasto de la página Modelos de Ajustes."
+  }
+}

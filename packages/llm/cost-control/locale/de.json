@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Kostenkontrolle",
+    "description": "Zeigt, was jeder Chat und jeder Monat kostet, geschätzt anhand der Token-Preise, und hält Chats an den Ausgabenlimits an, die Sie in den Einstellungen auf der Seite „Modelle“ festlegen."
+  }
+}

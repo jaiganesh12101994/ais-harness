@@ -29,6 +29,8 @@ One page per subsystem of the AIS Harness: what it is, the data structures it mo
 | [account.md](account.md) | the DeepSeek account: browser sign-in state, the stored grant, Host-only request credentials for the account model route and the web providers, and the Platform session projection |
 | [session-query.md](session-query.md) | logical records, bounded exact-event reads, relationship traces, semantic filters/documents, and full-text result pages |
 | [memory.md](memory.md) | notes kept between conversations, their Remote contract, and how conversations receive them |
+| [cost-control.md](cost-control.md) | estimated costs of conversations and months, their Remote contract, and the spending limits |
+| [model-comparison.md](model-comparison.md) | one question asked of several models outside a conversation |
 | [feedback.md](feedback.md) | lifecycle-bound per-message feedback records, optimistic versions, sidecar persistence, and the Host Remote contract |
 | [session-title.md](session-title.md) | durable title snapshots, cited source-message seqs, and the asynchronous provider contract |
 | [session-reference.md](session-reference.md) | structured cross-session references: `SessionReferenceInput`/`Candidate`, prepared message contexts, the stable error taxonomy |

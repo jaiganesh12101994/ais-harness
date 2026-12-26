@@ -11,6 +11,7 @@ import type {
   AuthContext,
   CredentialStore,
   Model,
+  ModelCost,
   Models,
   ModelThinkingLevel,
   MutableModels,
@@ -33,6 +34,7 @@ import type {
   ImageAttachmentAccess,
   LlmImageRequestPricing,
   LlmModelInfo,
+  LlmModelPricing,
   LlmProviderInfo,
   LlmResolvedModelInfo,
   PreparedAdapterCall,
@@ -259,6 +261,22 @@ function requestHeaders(
   }
 }
 
+/** Publish catalog prices; all-zero rates mean a free, subscription, or undescribed model. */
+function pricingOf({ input, output, cacheRead, cacheWrite, tiers }: ModelCost): { pricing?: LlmModelPricing } {
+  if (input === 0 && output === 0) return {}
+  return {
+    pricing: {
+      input, output, cacheRead, cacheWrite,
+      ...tiers === undefined ? {} : {
+        tiers: tiers.map(tier => ({
+          inputTokensAbove: tier.inputTokensAbove,
+          input: tier.input, output: tier.output, cacheRead: tier.cacheRead, cacheWrite: tier.cacheWrite,
+        })),
+      },
+    },
+  }
+}
+
 /**
  * pi-ai-backed multi-provider adapter. Each operation reads the current
  * profiles, so a configuration change reaches the next request without a
@@ -398,6 +416,7 @@ export class PiAiAdapter extends LlmAdapter {
       name: resolvedModel.name,
       inputModalities: [...resolvedModel.input],
       context: { contextWindow: resolvedModel.contextWindow },
+      ...pricingOf(resolvedModel.cost),
       ...configuredMaxTokens === undefined ? {} : { defaultMaxTokens: configuredMaxTokens },
       ...reasoningInfo(resolvedModel, defaultLevel),
       ...conversationUpdates(resolvedModel),

@@ -390,6 +390,21 @@ export interface LlmModelInfo {
   badge?: LlmModelBadge
 }
 
+/** Token prices in US dollars per million tokens. */
+export interface LlmTokenRates {
+  /** Uncached prompt input. */
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
+}
+
+/** Token prices of one exact provider/model route. */
+export interface LlmModelPricing extends LlmTokenRates {
+  /** Rates for a whole request whose prompt, including cached input, exceeds a size; the highest exceeded size applies. */
+  tiers?: readonly (LlmTokenRates & { inputTokensAbove: number })[]
+}
+
 /** Provider-owned context capacity for one exact provider/model route. */
 export interface LlmModelContext {
   /** Maximum combined request and response context in tokens. */
@@ -458,6 +473,8 @@ export type ToolUpdate = 'in-history' | 'addition-only'
 
 /** Exact-route model metadata resolved by its owning adapter. */
 export interface LlmResolvedModelInfo extends LlmModelInfo {
+  /** Published token prices when the adapter knows them; absent for free, subscription, and undescribed models. */
+  pricing?: LlmModelPricing
   /** Provider-owned context capacity when known. */
   context?: LlmModelContext
   /** Adapter-configured per-request output cap materialized when callers omit one. */

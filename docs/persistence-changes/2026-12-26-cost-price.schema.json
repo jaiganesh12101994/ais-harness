@@ -1,0 +1,20 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {"key":"event:cost/price","kind":"event","event":"cost/price","surface":false,"digest":"769366ce2b51fb4785e986cafe9497bd9b15e441143c22552613441592ddb30d"}
+  ],
+  "types": [],
+  "nodes": {
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "0d93773e6b3182dd": {"kind":"array","element":"d3b9fecd2e5a813e"},
+    "27930b0b1531b114": {"kind":"object","properties":[{"name":"cacheRead","type":"0657d3ca5ac4e7bf","optional":false},{"name":"cacheWrite","type":"0657d3ca5ac4e7bf","optional":false},{"name":"input","type":"0657d3ca5ac4e7bf","optional":false},{"name":"output","type":"0657d3ca5ac4e7bf","optional":false},{"name":"tiers","type":"0d93773e6b3182dd","optional":true}],"indices":[]},
+    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
+    "511090374048b85a": {"kind":"union","types":["27930b0b1531b114","938f7c7357bc403e"]},
+    "5ec1ea57da7d852c": {"kind":"object","properties":[{"name":"model","type":"4cd48f3e5108bd6e","optional":false},{"name":"pricing","type":"511090374048b85a","optional":false},{"name":"provider","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "769366ce2b51fb47": {"kind":"object","properties":[{"name":"data","type":"5ec1ea57da7d852c","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"cd7af6fcec1e15ff","optional":false}],"indices":[]},
+    "938f7c7357bc403e": {"kind":"primitive","type":"null"},
+    "cd7af6fcec1e15ff": {"kind":"literal","value":"cost/price"},
+    "d3b9fecd2e5a813e": {"kind":"object","properties":[{"name":"cacheRead","type":"0657d3ca5ac4e7bf","optional":false},{"name":"cacheWrite","type":"0657d3ca5ac4e7bf","optional":false},{"name":"input","type":"0657d3ca5ac4e7bf","optional":false},{"name":"inputTokensAbove","type":"0657d3ca5ac4e7bf","optional":false},{"name":"output","type":"0657d3ca5ac4e7bf","optional":false}],"indices":[]},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true}
+  }
+}

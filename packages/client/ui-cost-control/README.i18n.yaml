@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-cost-control/README.md
+/:
+  en: d87258ef71389afe
+  zh: 90faae2972d34060
+/deepseek-ai-dsh-client-ui-cost-control:
+  en: 4cb96d758fe2d647
+  zh: 20978996525a7707
+/deepseek-ai-dsh-client-ui-cost-control/summary:
+  en: 5dd0dceda030134c
+  zh: c8f8fa4f3c773753
+/deepseek-ai-dsh-client-ui-cost-control/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: de4a2a92773d135e
+/deepseek-ai-dsh-client-ui-cost-control/use-this-package:
+  en: c5fd677e09474711
+  zh: 82b15b80ac85d629
+/deepseek-ai-dsh-client-ui-cost-control/understand-the-implementation:
+  en: 865acc2bcc3614bd
+  zh: 78bdef7bbcb5f019
+/deepseek-ai-dsh-client-ui-cost-control/further-exploration:
+  en: 9f0bc896eefeaf7e
+  zh: 7e4f8ac41877a98a
+/deepseek-ai-dsh-client-ui-cost-control/model-experience:
+  en: 885eed2bf473a87f
+  zh: 0b56044ea28eb12a
+/deepseek-ai-dsh-client-ui-cost-control/model-experience/kv-cache-effect:
+  en: 0736190f05ef1a06
+  zh: c3675d732513efab
+/deepseek-ai-dsh-client-ui-cost-control/known-limitations-and-deferred-work:
+  en: 204f599bff4b2359
+  zh: ff407af35df17e1a
+/deepseek-ai-dsh-client-ui-cost-control/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914
