@@ -49,7 +49,9 @@ export function AgentPresetLabel({
     return values.sessionListMetadata?.blank === false && values.agentPresetSelectable === true ? undefined : values.agentPreset
   })
   const options = useAgentPresets(state => state.options)
-  const rosterFailed = useAgentPresets(state => state.status === 'error')
+  // The roster leaves deleted assistants out, so a name it does not have is read for the Session.
+  const unnamed = useAgentPresets(state => state.status === 'error'
+    || (state.status === 'ready' && !state.options.some(option => option.id === preset)))
   const [sessionLabel, setSessionLabel] = useState<{ preset: string; source: PresetDisplaySource | null }>()
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function AgentPresetLabel({
   }, [preset, load])
 
   useEffect(() => {
-    if (preset === undefined || !rosterFailed) return
+    if (preset === undefined || !unnamed) return
     let active = true
     void readLabel(sessionId).then((source) => {
       if (active) setSessionLabel({ preset, source })
@@ -67,7 +69,7 @@ export function AgentPresetLabel({
       // A failed label read keeps the recorded id.
     })
     return () => { active = false }
-  }, [preset, readLabel, rosterFailed, sessionId])
+  }, [preset, readLabel, unnamed, sessionId])
 
   if (preset === undefined) return null
 
@@ -75,7 +77,7 @@ export function AgentPresetLabel({
   let text: ReturnType<typeof presetDisplayText> | undefined
   if (option !== undefined) {
     text = presetDisplayText(option, t)
-  } else if (rosterFailed && sessionLabel?.preset === preset && sessionLabel.source !== null) {
+  } else if (unnamed && sessionLabel?.preset === preset && sessionLabel.source !== null) {
     text = presetDisplayText(sessionLabel.source, t)
   }
   return (

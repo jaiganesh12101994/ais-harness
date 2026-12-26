@@ -236,6 +236,8 @@ flowchart LR
   pkg_storage_domain["storage-domain"]
   svc_storageDomain["ctx.storageDomain<br/>Domain data facility"]
   pkg_workspace["workspace"]
+  pkg_assistants["assistants"]
+  svc_assistants["ctx.assistants<br/>Assistants"]
   pkg_model_comparison["model-comparison"]
   svc_modelComparison["ctx.modelComparison<br/>Model comparison"]
   pkg_cost_control["cost-control"]
@@ -419,6 +421,7 @@ flowchart LR
   pkg_api_workspace_files --> svc_workspaceFiles
   pkg_app_boot --> svc_profileContext
   pkg_app_cast --> svc_appCastOverlays
+  pkg_assistants --> svc_assistants
   pkg_attachment --> svc_attachments
   pkg_attachment_local --> svc_attachments
   pkg_authorization --> svc_authorization
@@ -910,6 +913,7 @@ flowchart LR
 | `ctx.sessionTelemetry` | `seam` | [`session-telemetry`](../packages/session/session-telemetry) | [`session-telemetry-otel`](../packages/session/session-telemetry-otel) | - | - | The seam captures, redacts, and hands session records to one backend; nothing else consumes the service — its output leaves the process. |
 | `ctx.storage` | `seam` | [`storage`](../packages/storage/storage) | [`storage-json`](../packages/storage/storage-json), [`storage-sqlite`](../packages/storage/storage-sqlite) | [`storage-domain`](../packages/storage/storage-domain) | - | Backends register side by side under names; data forms (domain first) mount on the hub and translate typed operations into opaque KV-unit primitives. |
 | `ctx.storageDomain` | `core` | [`storage-domain`](../packages/storage/storage-domain) | - | [`workspace`](../packages/workspace/workspace) | - | Waits for every configured backend, then publishes the domain form as one lifecycle-bound service for typed durable state. |
+| `ctx.assistants` | `core` | [`assistants`](../packages/preset/assistants) | - | - | - | Owns the assistants file, registers each assistant as an agent preset, and provides the Host unary Remote contract of the Assistants page. |
 | `ctx.modelComparison` | `core` | [`model-comparison`](../packages/llm/model-comparison) | - | - | - | Streams the answer of one model to one question outside any conversation, for the Compare page. |
 | `ctx.spending` | `core` | [`cost-control`](../packages/llm/cost-control) | - | - | - | Owns the monthly cost totals, the `sessionCost` projection, the spending limits, and the Host unary Remote contract of the spending card. |
 | `ctx.memories` | `core` | [`memory`](../packages/context/memory) | - | - | - | Owns the notes kept between conversations, the `memory` tool, and the Host unary Remote contract of the Memory settings page. |

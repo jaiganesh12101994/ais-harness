@@ -61,7 +61,7 @@ While [cost control](../cost-control/README.md) runs, each answer counts toward 
 
 #### What the model sees
 
-One user message with the question, exactly as written. There is no system prompt, history, tool, note or project instruction.
+One user message with the `question` text, exactly as written. There is no system prompt, history, tool, note or project instruction.
 
 #### Token effect
 

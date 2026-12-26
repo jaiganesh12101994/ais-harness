@@ -66,7 +66,7 @@ A limit is checked before each request of a priced model, so the last request ca
 <a id="model-experience"></a>
 ## Model Experience
 
-None. The package adds nothing to a request; it only decides whether the request is sent.
+None, as the package adds nothing to a request and only decides whether the request is sent.
 
 #### KV Cache effect
 

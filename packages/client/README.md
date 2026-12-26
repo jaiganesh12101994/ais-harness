@@ -92,6 +92,7 @@ The kernel packages boot and serve the page; the UI feature packages present it.
 | [`ui-cost-control/`](ui-cost-control/README.md) | Shows what chats cost and sets spending limits | — |
 | [`locale-tamil/`](locale-tamil/README.md) | Adds Tamil to the interface languages | — |
 | [`ui-model-comparison/`](ui-model-comparison/README.md) | Page that shows several models' answers to one question side by side | — |
+| [`ui-assistants/`](ui-assistants/README.md) | Page that creates assistants and starts chats with them | — |
 | [`ui-settings-memory/`](ui-settings-memory/README.md) | Shows and edits the notes AIS Harness remembers | — |
 | [`ui-settings-models/`](ui-settings-models/README.md) | Provides model-provider configuration and DeepSeek onboarding | — |
 | [`ui-settings-shell/`](ui-settings-shell/README.md) | Provides the shell settings page on the Plugins page | — |

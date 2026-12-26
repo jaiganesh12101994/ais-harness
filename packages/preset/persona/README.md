@@ -39,6 +39,7 @@ Mount this row inside a preset composition to give that preset’s sessions thei
 |---|---|---|
 | `prefix` | required | Persona prose rendered as the `deployment:persona-prefix` section |
 | `suffix` | `''` | Template for `deployment:persona-suffix`; omitted or empty text clears the suffix for this scope |
+| `literal` | `false` | Keep `{{…}}` in the prefix and suffix as written instead of resolving prompt variables |
 | `complete` | `false` | Use only the rendered prefix as the system prompt; ignore the suffix |
 | `includeRuntimeContext` | `true` | Include optional runtime context for this agent scope; false suppresses optional contributions without disabling their owning services; required contributions remain |
 

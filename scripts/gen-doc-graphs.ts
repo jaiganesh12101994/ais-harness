@@ -754,6 +754,13 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Waits for every configured backend, then publishes the domain form as one lifecycle-bound service for typed durable state.',
   },
   {
+    key: 'assistants',
+    pkg: 'assistants',
+    title: 'Assistants',
+    mode: 'core',
+    note: 'Owns the assistants file, registers each assistant as an agent preset, and provides the Host unary Remote contract of the Assistants page.',
+  },
+  {
     key: 'modelComparison',
     pkg: 'model-comparison',
     title: 'Model comparison',

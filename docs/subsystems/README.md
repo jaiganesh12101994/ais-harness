@@ -31,6 +31,7 @@ One page per subsystem of the AIS Harness: what it is, the data structures it mo
 | [memory.md](memory.md) | notes kept between conversations, their Remote contract, and how conversations receive them |
 | [cost-control.md](cost-control.md) | estimated costs of conversations and months, their Remote contract, and the spending limits |
 | [model-comparison.md](model-comparison.md) | one question asked of several models outside a conversation |
+| [assistants.md](assistants.md) | the user's own assistants, their storage and their Remote contract |
 | [feedback.md](feedback.md) | lifecycle-bound per-message feedback records, optimistic versions, sidecar persistence, and the Host Remote contract |
 | [session-title.md](session-title.md) | durable title snapshots, cited source-message seqs, and the asynchronous provider contract |
 | [session-reference.md](session-reference.md) | structured cross-session references: `SessionReferenceInput`/`Candidate`, prepared message contexts, the stable error taxonomy |

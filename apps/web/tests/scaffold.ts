@@ -336,6 +336,8 @@ export interface LaunchOptions {
   costControl?: true
   /** Mount the shipped Compare page. */
   modelComparison?: true
+  /** Mount the shipped assistants and their page. */
+  assistants?: true
   /** Keep the first-prompt title provider for plugin settings scenarios that issue no model calls. */
   keepSessionTitle?: true
   /** Keep the shipped personalized recommendation rows, whose two card skills enter the model-visible skill catalog. */
@@ -679,6 +681,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     { id: 'memory', disabled: options.memory !== true },
     // The Compare page adds a sidebar entry that recorded page snapshots do not contain; scenarios about it opt in.
     { id: 'model-comparison', disabled: options.modelComparison !== true },
+    { id: 'assistants', disabled: options.assistants !== true },
     // Cost control logs prices, which recorded sessions do not contain; scenarios about it opt in.
     { id: 'cost-control', disabled: options.costControl !== true },
     ...options.keepSessionTitle ? [] : [{ id: 'session-title-llm', disabled: true }],

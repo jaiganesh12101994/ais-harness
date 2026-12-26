@@ -295,6 +295,7 @@
     { "path": "./packages/context/memory" },
     { "path": "./packages/llm/cost-control" },
     { "path": "./packages/llm/model-comparison" },
+    { "path": "./packages/preset/assistants" },
     { "path": "./packages/llm/auto-model" },
     { "path": "./packages/context/time-context" },
     { "path": "./packages/context/latest-reminder" },

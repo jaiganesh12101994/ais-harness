@@ -49,7 +49,7 @@ The Web bundle mounts this package. Choose தமிழ் in the language setti
 <a id="model-experience"></a>
 ## Model Experience
 
-None. This package changes interface text only.
+None, as this package changes interface text only.
 
 #### KV Cache effect
 

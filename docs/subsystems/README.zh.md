@@ -31,6 +31,7 @@
 | [memory.md](memory.zh.md) | 在对话之间保留的笔记、其 Remote 约定，以及对话如何接收它们 |
 | [cost-control.md](cost-control.zh.md) | 对话和每月的估算费用、其 Remote 约定，以及支出上限 |
 | [model-comparison.md](model-comparison.zh.md) | 在对话之外向多个模型提出同一个问题 |
+| [assistants.md](assistants.zh.md) | 用户自己的助手、其存储与 Remote 契约 |
 | [feedback.md](feedback.zh.md) | 绑定生命周期的逐消息反馈记录、乐观版本、伴随记录持久化与 Host Remote 约定 |
 | [session-title.md](session-title.zh.md) | 持久标题快照、被引用的来源消息 seq 与异步提供方约定 |
 | [session-reference.md](session-reference.zh.md) | 结构化跨会话引用：`SessionReferenceInput`/`Candidate`、prepared 消息上下文、稳定错误分类 |

@@ -11,6 +11,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-auxiliary-model/types'
 import type {} from '@deepseek-ai/dsh-deepseek-account/types'
 import type {} from '@deepseek-ai/dsh-cost-control/types'
+import type {} from '@deepseek-ai/dsh-assistants/types'
 import type {} from '@deepseek-ai/dsh-memory/types'
 import type {} from '@deepseek-ai/dsh-permission-presets/types'
 import type {} from '@deepseek-ai/dsh-plugin-manager/types'
@@ -52,6 +53,7 @@ export const API_REMOTE_FORWARDED_EVENTS = [
   { event: 'llm/models-updated', mode: 'emit' },
   { event: 'memory/changed', mode: 'emit' },
   { event: 'spending/changed', mode: 'emit' },
+  { event: 'assistants/changed', mode: 'emit' },
   { event: 'permission-presets/catalog-changed', mode: 'emit' },
   { event: 'plugin-manager/changed', mode: 'emit' },
   { event: 'plugin-manager/install-log', mode: 'emit' },

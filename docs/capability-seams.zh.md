@@ -238,12 +238,12 @@ flowchart LR
   pkg_storage_domain["storage-domain"]
   svc_storageDomain["ctx.storageDomain<br/>Domain data facility"]
   pkg_workspace["workspace"]
+  pkg_assistants["assistants"]
+  svc_assistants["ctx.assistants<br/>Assistants"]
   pkg_model_comparison["model-comparison"]
   svc_modelComparison["ctx.modelComparison<br/>Model comparison"]
-  pkg_model_comparison --> svc_modelComparison
   pkg_cost_control["cost-control"]
   svc_spending["ctx.spending<br/>Costs and limits"]
-  pkg_cost_control --> svc_spending
   pkg_memory["memory"]
   svc_memories["ctx.memories<br/>Saved notes"]
   svc_messageFeedback["ctx.messageFeedback<br/>Lifecycle-bound message feedback"]
@@ -423,6 +423,7 @@ flowchart LR
   pkg_api_workspace_files --> svc_workspaceFiles
   pkg_app_boot --> svc_profileContext
   pkg_app_cast --> svc_appCastOverlays
+  pkg_assistants --> svc_assistants
   pkg_attachment --> svc_attachments
   pkg_attachment_local --> svc_attachments
   pkg_authorization --> svc_authorization
@@ -456,6 +457,7 @@ flowchart LR
   pkg_config_editor --> svc_configEditor
   pkg_cordis_host_runner --> svc_cordisInspect
   pkg_cordis_host_runner --> svc_dynamicCordisRunner
+  pkg_cost_control --> svc_spending
   pkg_credentials --> svc_credentials
   pkg_credentials_local --> svc_credentials
   pkg_cua --> svc_cuaAccess
@@ -526,6 +528,7 @@ flowchart LR
   pkg_mcp_resources --> svc_mcpResources
   pkg_memory --> svc_memories
   pkg_message_feedback --> svc_messageFeedback
+  pkg_model_comparison --> svc_modelComparison
   pkg_office_kit --> svc_officeKit
   pkg_otel --> svc_otel
   pkg_permission_presets --> svc_permissionPresets
@@ -912,6 +915,7 @@ flowchart LR
 | `ctx.sessionTelemetry` | `seam` | [`session-telemetry`](../packages/session/session-telemetry) | [`session-telemetry-otel`](../packages/session/session-telemetry-otel) | - | - | 该 seam 捕获会话记录、进行脱敏并交给一个后端；没有其他组件消费该服务，其输出会离开当前进程。 |
 | `ctx.storage` | `seam` | [`storage`](../packages/storage/storage) | [`storage-json`](../packages/storage/storage-json), [`storage-sqlite`](../packages/storage/storage-sqlite) | [`storage-domain`](../packages/storage/storage-domain) | - | 各后端以不同名称并列注册；数据形态（领域优先）挂载到枢纽上，并将类型化操作转换为不透明的 KV 单元原语。 |
 | `ctx.storageDomain` | `core` | [`storage-domain`](../packages/storage/storage-domain) | - | [`workspace`](../packages/workspace/workspace) | - | 等待所有已配置后端就绪，然后将领域形态发布为一个受生命周期约束的服务，用于类型化持久状态。 |
+| `ctx.assistants` | `core` | [`assistants`](../packages/preset/assistants) | - | - | - | 拥有助手文件，把每个助手注册为 Agent 预设，并为助手页面提供 Host 一元 Remote 契约。 |
 | `ctx.modelComparison` | `core` | [`model-comparison`](../packages/llm/model-comparison) | - | - | - | 在任何对话之外流式传输一个模型对一个问题的回答，供比较页面使用。 |
 | `ctx.spending` | `core` | [`cost-control`](../packages/llm/cost-control) | - | - | - | 拥有每月费用总额、`sessionCost` 投影、支出上限，以及支出卡片的 Host 一元 Remote 契约。 |
 | `ctx.memories` | `core` | [`memory`](../packages/context/memory) | - | - | - | 拥有在对话之间保留的笔记、`memory` 工具，以及“记忆”设置页面的 Host 一元 Remote 契约。 |

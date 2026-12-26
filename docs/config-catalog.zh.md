@@ -433,6 +433,23 @@ export interface AppCastClientConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-app-cast -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-assistants -->
+<a id="deepseek-aidsh-assistants"></a>
+
+## `@deepseek-ai/dsh-assistants`
+
+- `inject`: `agentPresets` · `agents`
+- `source`: [`packages/preset/assistants/src/index.ts`](../packages/preset/assistants/src/index.ts)
+
+```ts config-catalog
+/** Assistant settings. */
+export interface Config {
+  /** Most assistants a user can have. Every one keeps its plugins loaded, so a high number uses more memory. */
+  maxAssistants: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-assistants -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-attachment-local -->
 <a id="deepseek-aidsh-attachment-local"></a>
 
@@ -4040,6 +4057,8 @@ export interface Config {
   suffix?: string
   /** Make the prefix the complete system prompt, suppressing the suffix and every other section. */
   complete?: boolean
+  /** Keep `{{…}}` in the prefix and suffix as written instead of treating them as templates. */
+  literal?: boolean
   /** Suppress dynamic runtime-context snapshots for this persona's agent scope. */
   includeRuntimeContext?: boolean
 }
@@ -6799,6 +6818,7 @@ export interface Config {
 | `@deepseek-ai/dsh-client-ui-agent-preset` | — | [`packages/client/ui-agent-preset/src/index.ts`](../packages/client/ui-agent-preset/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-agent-team` | — | [`packages/client/ui-agent-team/src/index.ts`](../packages/client/ui-agent-team/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-approval` | — | [`packages/client/ui-approval/src/index.ts`](../packages/client/ui-approval/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-assistants` | — | [`packages/client/ui-assistants/src/index.ts`](../packages/client/ui-assistants/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-attachment` | — | [`packages/client/ui-attachment/src/index.ts`](../packages/client/ui-attachment/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-auto-model` | — | [`packages/client/ui-auto-model/src/index.ts`](../packages/client/ui-auto-model/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |

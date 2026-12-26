@@ -205,6 +205,8 @@ const SENTENCE_MODEL_EXPERIENCE: Readonly<Record<string, SentenceContract>> = {
   'packages/client/ui-cost-control': { kind: 'indirect', reason: 'The card edits limits that dsh-cost-control applies.' },
   'packages/client/locale-tamil': { kind: 'none', reason: 'Interface text only; registers no model surface.' },
   'packages/client/ui-model-comparison': { kind: 'indirect', reason: 'The page sends questions through dsh-model-comparison.' },
+  'packages/llm/cost-control': { kind: 'none', reason: 'Decides whether a request is sent; registers no model surface.' },
+  'packages/client/ui-assistants': { kind: 'indirect', reason: 'The page edits instructions that dsh-assistants registers.' },
   'packages/client/ui-auto-model': { kind: 'indirect', reason: 'The controls edit settings that dsh-auto-model applies.' },
   'packages/client/ui-settings-memory': { kind: 'indirect', reason: 'The page edits notes that dsh-memory renders.' },
   'packages/client/ui-settings-session-log': { kind: 'none', reason: 'Browser preference controls request metadata, not model input.' },

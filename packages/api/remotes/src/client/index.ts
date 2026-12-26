@@ -40,6 +40,7 @@ import terminalRemote from '@deepseek-ai/dsh-api-terminal-controller/remote'
 import workspaceFilesRemote from '@deepseek-ai/dsh-api-workspace-files/remote'
 import spendingRemote from '@deepseek-ai/dsh-cost-control/remote'
 import modelComparisonRemote from '@deepseek-ai/dsh-model-comparison/remote'
+import assistantsRemote from '@deepseek-ai/dsh-assistants/remote'
 import memoriesRemote from '@deepseek-ai/dsh-memory/remote'
 import webRemote from '@deepseek-ai/dsh-web/remote'
 import type { ClientRemote } from '@deepseek-ai/dsh-api-gateway/client'
@@ -73,7 +74,9 @@ export type {} from '@deepseek-ai/dsh-commands/remote'
 export type {} from '@deepseek-ai/dsh-web/remote'
 export type {} from '@deepseek-ai/dsh-cost-control/remote'
 export type {} from '@deepseek-ai/dsh-model-comparison/remote'
+export type {} from '@deepseek-ai/dsh-assistants/remote'
 export type { ComparisonFrame } from '@deepseek-ai/dsh-model-comparison/types'
+export type { Assistant, AssistantMode, AssistantModel, AssistantSaveRequest } from '@deepseek-ai/dsh-assistants/types'
 export type { MonthlySpending, SessionCostProjection } from '@deepseek-ai/dsh-cost-control/types'
 export type {} from '@deepseek-ai/dsh-memory/remote'
 export type { MemoryNote } from '@deepseek-ai/dsh-memory/types'
@@ -226,7 +229,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       permissionPresetsRemote, subagentsRemote, sessionRemote, sessionStatusRemote, jobRemote,
       workspaceRemote, workspaceFilesRemote, terminalRemote,
       officeKitRemote, userQuestionsRemote, webRemote, memoriesRemote, spendingRemote, modelComparisonRemote,
-      actionCardsRemote, pluginRecommendationsRemote,
+      assistantsRemote, actionCardsRemote, pluginRecommendationsRemote,
     ]) {
       disposers.push(await ctx.remote.$mount(contribution))
     }

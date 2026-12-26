@@ -34,6 +34,8 @@ export interface Config {
   suffix?: string
   /** Make the prefix the complete system prompt, suppressing the suffix and every other section. */
   complete?: boolean
+  /** Keep `{{…}}` in the prefix and suffix as written instead of treating them as templates. */
+  literal?: boolean
   /** Suppress dynamic runtime-context snapshots for this persona's agent scope. */
   includeRuntimeContext?: boolean
 }
@@ -43,6 +45,7 @@ export const Config: z<Config> = z.object({
   prefix: z.string().required(),
   suffix: z.string().default(''),
   complete: z.boolean().default(false),
+  literal: z.boolean().default(false),
   includeRuntimeContext: z.boolean().default(true),
 })
 
@@ -52,16 +55,19 @@ export const Config: z<Config> = z.object({
  * @param config - the prefix, suffix, and complete-prompt policy.
  */
 export function apply(ctx: Context, config: Config): void {
+  const interpolate = !(config.literal ?? false)
   ctx.systemPrompt.section({
     name: PERSONA_PREFIX_SECTION,
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
     text: config.prefix,
+    interpolate,
     complete: config.complete ?? false,
   })
   ctx.systemPrompt.section({
     name: PERSONA_SUFFIX_SECTION,
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
     text: config.suffix ?? '',
+    interpolate,
   })
   if (!(config.includeRuntimeContext ?? true)) ctx.systemPrompt.suppressRuntimeContext()
 }

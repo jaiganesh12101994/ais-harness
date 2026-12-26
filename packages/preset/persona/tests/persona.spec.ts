@@ -229,6 +229,13 @@ describe('the persona row', () => {
       .toContain('You run on deepseek-v4-pro.')
   })
 
+  it('keeps braces as written in a literal persona', async () => {
+    const ctx = await harness('')
+    const key: ScopeKey = { agent: 'a1' }
+    await createScope(ctx, key).ctx.plugin(Persona, { prefix: 'Fill in {{name}}.', literal: true })
+    expect(renderPrompt(await ctx.systemPrompt.assemble({ scope: key }))).toContain('Fill in {{name}}.')
+  })
+
   it('makes a complete persona the exact prompt after every other contribution', async () => {
     const ctx = await harness('deployment identity')
     const key: ScopeKey = { agent: 'a1' }

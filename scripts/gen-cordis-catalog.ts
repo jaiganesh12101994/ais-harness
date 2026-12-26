@@ -121,6 +121,7 @@ export const SERVICE_PAGE: Record<string, string> = {
   lsp: 'lsp.md',
   spending: 'cost-control.md',
   modelComparison: 'model-comparison.md',
+  assistants: 'assistants.md',
   memories: 'memory.md',
   messageFeedback: 'feedback.md',
   sessionFeedback: 'feedback.md',
@@ -280,6 +281,7 @@ export const SERVICE_WALK_EXEMPTIONS: Record<string, string> = {
  */
 export const EVENT_SCOPE_PAGE: Record<string, string> = {
   'spending': 'cost-control.md',
+  'assistants': 'assistants.md',
   'memory': 'memory.md',
   'app-boot': 'boot.md',
   hmr: 'boot.md',
@@ -1340,6 +1342,8 @@ export const TYPE_LINK_EXEMPTIONS: Readonly<Record<string, string>> = {
   Route: 'packages/llm/cost-control/README.md',
   TokenUsage: 'packages/llm/token-meter/README.md',
   MonthlySpending: 'packages/llm/cost-control/README.md',
+  Assistant: 'packages/preset/assistants/README.md',
+  AssistantSaveRequest: 'packages/preset/assistants/README.md',
   MemoryNote: 'packages/context/memory/README.md',
   MemorySaveRequest: 'packages/context/memory/README.md',
   RemoteConfigSnapshot: 'packages/boot/remote-config/README.md',

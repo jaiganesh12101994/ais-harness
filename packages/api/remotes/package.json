@@ -84,6 +84,7 @@
     "@deepseek-ai/dsh-llm": "workspace:*",
     "@deepseek-ai/dsh-cost-control": "workspace:*",
     "@deepseek-ai/dsh-model-comparison": "workspace:*",
+    "@deepseek-ai/dsh-assistants": "workspace:*",
     "@deepseek-ai/dsh-memory": "workspace:*",
     "@deepseek-ai/dsh-message-feedback": "workspace:*",
     "@deepseek-ai/dsh-permission-presets": "workspace:*",

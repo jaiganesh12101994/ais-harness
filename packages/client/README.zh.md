@@ -92,6 +92,7 @@ kind: "package-group"
 | [`ui-cost-control/`](ui-cost-control/README.zh.md) | 显示对话费用并设置支出上限 | — |
 | [`locale-tamil/`](locale-tamil/README.zh.md) | 在界面语言中添加泰米尔语 | — |
 | [`ui-model-comparison/`](ui-model-comparison/README.zh.md) | 并排显示多个模型对同一问题的回答的页面 | — |
+| [`ui-assistants/`](ui-assistants/README.zh.md) | 新建助手并用它们开始对话的页面 | — |
 | [`ui-settings-memory/`](ui-settings-memory/README.zh.md) | 显示并编辑 AIS Harness 记住的笔记 | — |
 | [`ui-settings-models/`](ui-settings-models/README.zh.md) | 提供模型提供方配置与 DeepSeek 引导 | — |
 | [`ui-settings-shell/`](ui-settings-shell/README.zh.md) | 在插件页提供终端设置页 | — |

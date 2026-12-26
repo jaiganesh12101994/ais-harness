@@ -12,7 +12,7 @@ import type {} from '@deepseek-ai/dsh-settings'
 import type {} from '@deepseek-ai/dsh-tools'
 import type { AgentPresetDocument, AgentPresetRoster } from './types.ts'
 import type { PresetDisplaySource } from './types.ts'
-import { entryListProblem, type PresetDefinition } from './definition.ts'
+import { entryListProblem, extendedRows, type PresetDefinition } from './definition.ts'
 import type { AgentPreset, Config } from './preset.ts'
 import { agentPresetProjectionDefinition, agentPresetSelectableProjectionDefinition } from './session.ts'
 import { auditRows, leakedServices, mountPreset, serviceForMount, type PresetMount } from './mount.ts'
@@ -40,7 +40,8 @@ interface Generation {
 interface Definition {
   config: PresetDefinition
   context: Context
-  ready: Promise<void>
+  /** Settles after the latest activation; undefined until a hidden preset is first needed. */
+  ready: Promise<void> | undefined
   generation?: Generation
   /** Mount failure; unset while a tree is mounted, whose rows {@link AgentPresetRegistry.diagnostic} re-audits on read. */
   broken?: string
@@ -95,7 +96,10 @@ export class AgentPresetRegistry extends TypertRemoteService {
   }
 
   /** Default preset for a subsequently created session; undefined when the deployment configures none. */
-  get defaultId(): string | undefined { return this.config.selectedDefault.get() ?? this.config.default }
+  get defaultId(): string | undefined {
+    const selected = this.config.selectedDefault.get()
+    return selected === undefined || this.definitions.get(selected)?.config.hidden === true ? this.config.default : selected
+  }
 
   /** The requested preset, or the default for a caller that names none. */
   private requested(id: string | undefined): string {
@@ -117,7 +121,8 @@ export class AgentPresetRegistry extends TypertRemoteService {
     return this.agentPresetProjectionHandle.stateOf(session)
   }
 
-  /** Register and eagerly load a definition; activation failure remains visible in the roster.
+  /** Register a definition and, unless it is hidden, load it; activation failure remains visible in the roster.
+   * Presets that extend it load again with the new rows.
    * @param definition Parsed configuration supplied by the declaring plugin.
    * @returns Definition disposer after activation or its diagnostic settles; the declaring plugin owns it.
    */
@@ -125,22 +130,75 @@ export class AgentPresetRegistry extends TypertRemoteService {
     const context = this.ctx
     if (!definition.id.trim()) throw new Error('Preset id must not be empty')
     if (this.definitions.has(definition.id)) throw new Error(`Duplicate agent preset: ${definition.id}`)
-    const record: Definition = { config: definition, context, ready: Promise.resolve() }
+    const record: Definition = { config: definition, context, ready: undefined }
     this.definitions.set(definition.id, record)
     let disposed = false
     const unregister = async (): Promise<void> => {
       if (disposed) return
       disposed = true
       this.definitions.delete(definition.id)
-      await record.ready
+      if (record.ready !== undefined) await this.settled(record)
       if (record.generation !== undefined) {
         record.generation.retired = true
         await this.collect(record.generation)
       }
     }
-    record.ready = this.activate(record)
-    await record.ready
+    for (const dependent of this.definitions.values()) {
+      if (dependent.config.extends === definition.id && dependent.ready !== undefined) this.reactivate(dependent, dependent.ready)
+    }
+    if (definition.hidden !== true) await this.settled(record)
     return unregister
+  }
+
+  /** Start the first activation when none has started, and wait for the latest one. */
+  private async settled(record: Definition): Promise<void> {
+    let seen: Promise<void> | undefined
+    while (seen !== (record.ready ??= this.activate(record))) {
+      seen = record.ready
+      await seen
+    }
+  }
+
+  /** Replace a definition's revision after the preset it extends changed. */
+  private reactivate(record: Definition, previous: Promise<void>): void {
+    record.ready = previous.then(async () => {
+      const replaced = record.generation
+      delete record.generation
+      delete record.broken
+      await this.activate(record)
+      if (replaced === undefined) return
+      replaced.retired = true
+      await this.collect(replaced)
+    })
+  }
+
+  /** The rows a definition mounts and the base their plugin names resolve against. */
+  private composition({ config, context }: Definition): { plugins: PresetDefinition['plugins']; baseUrl: string | undefined } {
+    if (config.extends === undefined) return { plugins: config.plugins, baseUrl: context.baseUrl }
+    const base = this.definitions.get(config.extends)
+    if (base === undefined) throw new Error(`Unknown agent preset to extend: ${config.extends}`)
+    if (base.config.extends !== undefined) throw new Error(`Agent preset ${config.extends} extends another preset and cannot be extended`)
+    const problem = entryListProblem(base.config.plugins)
+    if (problem !== undefined) throw new Error(problem)
+    return { plugins: extendedRows(base.config.plugins, config.plugins), baseUrl: base.context.baseUrl }
+  }
+
+  /** The rows to show for a definition: its own ones when the preset it extends is unavailable. */
+  private shownPlugins(record: Definition): PresetDefinition['plugins'] {
+    try {
+      return this.composition(record).plugins
+    } catch {
+      return record.config.plugins
+    }
+  }
+
+  /** Find a definition; a declaring row can still be loading, so an unknown id waits for the Host Loader tree. */
+  private async find(id: string): Promise<Definition> {
+    if (!this.definitions.has(id)) await this.owner.loader.await()
+    const record = this.definitions.get(id)
+    if (record === undefined) throw new RemoteError('agent-preset/not-found', `Unknown agent preset: ${id}`,
+      { agentPreset: id, available: [...this.definitions.keys()] })
+    return record
   }
 
   private async activate(record: Definition): Promise<void> {
@@ -149,8 +207,9 @@ export class AgentPresetRegistry extends TypertRemoteService {
     try {
       const problem = entryListProblem(record.config.plugins)
       if (problem !== undefined) throw new Error(problem)
-      const context = scope.ctx.extend({ baseUrl: record.context.baseUrl })
-      const mount = await mountPreset(context, record.config.id, record.config.plugins)
+      const { plugins, baseUrl } = this.composition(record)
+      const context = scope.ctx.extend({ baseUrl })
+      const mount = await mountPreset(context, record.config.id, plugins)
       const generation: Generation = { scope, key, mount, users: 0, retired: false }
       context.effect(() => {
         this.generations.set(key, generation)
@@ -159,7 +218,9 @@ export class AgentPresetRegistry extends TypertRemoteService {
       record.generation = generation
     } catch (error) {
       record.broken = (error as Error).message
-      this.owner.logger.warn(`agent preset ${record.config.id}: ${record.broken}`)
+      const base = record.config.extends
+      // Registering the extended preset activates this one again; until then its absence is no failure to report.
+      if (base === undefined || this.definitions.has(base)) this.owner.logger.warn(`agent preset ${record.config.id}: ${record.broken}`)
       await scope.dispose()
     }
   }
@@ -176,7 +237,12 @@ export class AgentPresetRegistry extends TypertRemoteService {
    * @returns one line per unusable row, or undefined when the definition is usable.
    */
   private async diagnostic(record: Definition): Promise<string | undefined> {
-    await record.ready
+    await this.settled(record)
+    if (record.generation === undefined && record.config.extends !== undefined && !this.definitions.has(record.config.extends)) {
+      // The row that declares the extended preset can still be loading.
+      await this.owner.loader.await()
+      await this.settled(record)
+    }
     if (record.generation === undefined) return record.broken
     const tree = record.generation.mount.tree
     let audit = await auditRows(tree)
@@ -214,11 +280,11 @@ export class AgentPresetRegistry extends TypertRemoteService {
     }))
   }
 
-  /** Read every declared preset, including activation failures.
+  /** Read every declared preset except hidden ones, including activation failures.
    * @returns Display metadata and loading diagnostics.
    */
   async list(): Promise<AgentPreset[]> {
-    const rows = await Promise.all([...this.definitions.values()].map(async (record) => {
+    const rows = await Promise.all(this.visible().map(async (record) => {
       const broken = await this.diagnostic(record)
       return {
         id: record.config.id,
@@ -229,6 +295,10 @@ export class AgentPresetRegistry extends TypertRemoteService {
       }
     }))
     return rows.sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.id.localeCompare(b.id))
+  }
+
+  private visible(): Definition[] {
+    return [...this.definitions.values()].filter(record => record.config.hidden !== true)
   }
 
   /** Read the selection roster.
@@ -247,10 +317,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
    */
   async resolve(id?: string): Promise<AgentPreset> {
     const wanted = this.requested(id)
-    const record = this.definitions.get(wanted)
-    if (record === undefined) throw new RemoteError('agent-preset/not-found', `Unknown agent preset: ${wanted}`,
-      { agentPreset: wanted, available: [...this.definitions.keys()] })
-    const broken = await this.diagnostic(record)
+    const broken = await this.diagnostic(await this.find(wanted))
     return { id: wanted, ...(broken === undefined ? {} : { broken }) }
   }
 
@@ -265,9 +332,9 @@ export class AgentPresetRegistry extends TypertRemoteService {
       return Promise.reject(new RemoteError('agent-preset/not-found', `Unknown agent preset: ${agentPreset}`,
         { agentPreset, available: [...this.definitions.keys()] }))
     }
-    const { id, name, description, plugins } = record.config
+    const { id, name, description } = record.config
     // The Loader's own dialect, so `!!js` conditions read as declared rather than as expression objects.
-    const content = stringifyEntryYaml(plugins, { lineWidth: -1 })
+    const content = stringifyEntryYaml(this.shownPlugins(record), { lineWidth: -1 })
     return Promise.resolve({
       agentPreset: id, content, ...(name === undefined ? {} : { name }), ...(description === undefined ? {} : { description }),
     })
@@ -276,9 +343,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
   private async retain(id?: string): Promise<Generation> {
     const wanted = this.requested(id)
     while (true) {
-      const record = this.definitions.get(wanted)
-      if (record === undefined) throw new RemoteError('agent-preset/not-found', `Unknown agent preset: ${wanted}`,
-        { agentPreset: wanted, available: [...this.definitions.keys()] })
+      const record = await this.find(wanted)
       const broken = await this.diagnostic(record)
       if (this.definitions.get(wanted) !== record) continue
       const generation = record.generation
@@ -454,14 +519,14 @@ export class AgentPresetRegistry extends TypertRemoteService {
     } }
   }
 
-  /** Read plugin rows without creating an Agent.
+  /** Read the plugin rows of every preset that is not hidden, without creating an Agent.
    * @returns Current declaration metadata and activation states.
    */
   compositionInventory(): Promise<AgentPresetComposition[]> {
-    return Promise.all([...this.definitions.values()].map(async (record) => {
+    return Promise.all(this.visible().map(async (record) => {
       const { id, name, description } = record.config
       const broken = await this.diagnostic(record)
-      const read = definitionComposition(record.config.plugins, () => { throw new Error('Inactive definition') })
+      const read = definitionComposition(this.shownPlugins(record), () => { throw new Error('Inactive definition') })
       return { id, ...(name === undefined ? {} : { name }), ...(description === undefined ? {} : { description }),
         isDefault: id === this.defaultId,
         ...(broken === undefined ? {} : { broken }),

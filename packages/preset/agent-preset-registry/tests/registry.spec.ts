@@ -521,3 +521,41 @@ it('reports every process-global service published by a preset', async () => {
   await declare(ctx, { id: 'leaks', plugins: [{ name: 'cordis:leaks' }] })
   expect((await ctx.agentPresets.resolve('leaks')).broken).toContain('presetAlpha, presetZulu')
 })
+
+it('extends another preset, changes its rows by id, and follows its new revisions', async () => {
+  const ctx = await setup()
+  // The extending preset is declared first, as a plugin that loads before the shipped presets would.
+  await declare(ctx, {
+    id: 'mine', extends: 'base',
+    plugins: [{ id: 'second', name: plugin('contribute'), config: { tool: 'changed' } }, { name: plugin('contribute'), config: { tool: 'added' } }],
+  })
+  const row = (id: string, tool: string) => ({ id, name: plugin('contribute'), config: { tool } })
+  const base = await declare(ctx, { id: 'base', plugins: [row('first', 'kept'), row('second', 'original')] })
+  const before = await agentOn(ctx, 'before', 'mine')
+  expect(ctx.tools.getAll(before).map(tool => tool.name).sort()).toEqual(['added', 'changed', 'kept'])
+  await base.dispose()
+  await declare(ctx, { id: 'base', plugins: [row('first', 'updated')] })
+  const after = await agentOn(ctx, 'after', 'mine')
+  expect(ctx.tools.getAll(after).map(tool => tool.name).sort()).toEqual(['added', 'changed', 'updated'])
+  expect(ctx.tools.getAll(before).map(tool => tool.name).sort()).toEqual(['added', 'changed', 'kept'])
+})
+
+it('reports a preset that extends a missing or an extending one', async () => {
+  const ctx = await setup()
+  await declare(ctx, { id: 'orphan', extends: 'missing', plugins: [] })
+  await declare(ctx, { id: 'nested', extends: 'orphan', plugins: [] })
+  const rows = Object.fromEntries((await ctx.agentPresets.list()).map(row => [row.id, row.broken]))
+  expect(rows.orphan).toContain('missing')
+  expect(rows.nested).toContain('cannot be extended')
+})
+
+it('leaves a hidden preset out of rosters and loads it for a Session that uses it', async () => {
+  const ctx = await setup()
+  await declare(ctx, contribution('standard'))
+  await declare(ctx, { ...contribution('old'), name: 'Old', hidden: true })
+  expect((await ctx.agentPresets.list()).map(row => row.id)).toEqual(['standard'])
+  expect((await ctx.agentPresets.compositionInventory()).map(row => row.id)).toEqual(['standard'])
+  expect(ctx.agentPresets.inspectCompositions()).toHaveLength(1)
+  const agent = await agentOn(ctx, 'uses-old', 'old')
+  expect(ctx.tools.getAll(agent).map(tool => tool.name)).toEqual(['old'])
+})

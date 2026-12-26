@@ -47,6 +47,8 @@ Web 内置定义来自 `dsh-web-app` bundle，[`sdk-preset` profile](../../bundl
 
 注册表不写入任何声明。`read` Remote 把一条声明的子插件列表按 entry-list YAML 方言（含 `!!js` 条件）渲染回来，供客户端展示 preset 的组成；没有任何接口接受 YAML 写回。新建 preset 或覆盖内置 preset 都是 bundle 补丁：插入一行 `@deepseek-ai/dsh-agent-preset`，或按该行 id 写覆盖补丁，再用 `plugin_manager` 安装到 profile；创造模式在对话中编写这类 bundle。
 
+带有 `extends` 的定义以另一个预设的行为起点：顶层 `id` 相同的行会修改该行，其他行排在其后。被扩展的预设重新声明时，它会再次加载。扩展只支持一层。带有 `hidden: true` 的定义不出现在预设列表中，也不能作为默认值，但记录了它的 Session 仍可运行；其插件会在有 Session 需要时加载。[助手](../assistants/README.zh.md)使用这两个字段。
+
 <a id="understand-the-implementation"></a>
 ## 理解实现
 

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/preset/assistants/README.md
+/:
+  en: de7f8490a87b37ed
+  zh: c62e876fba7a05fd
+/deepseek-ai-dsh-assistants:
+  en: 43a8898e1b70b1e1
+  zh: 79f737b9b8962ae2
+/deepseek-ai-dsh-assistants/summary:
+  en: 6479b21dace03397
+  zh: 0b17c2bf617094b0
+/deepseek-ai-dsh-assistants/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: de4a2a92773d135e
+/deepseek-ai-dsh-assistants/use-this-package:
+  en: 4a4fb2e7ebc8fa8b
+  zh: 15b51aa719e4bfe6
+/deepseek-ai-dsh-assistants/understand-the-implementation:
+  en: efbb1ebdbf08297c
+  zh: 006bfdbeb67cff47
+/deepseek-ai-dsh-assistants/further-exploration:
+  en: 46bb3a6ef1952c18
+  zh: 5c1601a06dace9fe
+/deepseek-ai-dsh-assistants/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-assistants/model-experience/assistant-instructions:
+  en: 8cab7c9b6c91f99e
+  zh: 77d4b1afb7a3cf43
+/deepseek-ai-dsh-assistants/model-experience/assistant-instructions/what-the-model-sees:
+  en: d2cd165bd9649f4b
+  zh: df7130c84aa11231
+/deepseek-ai-dsh-assistants/model-experience/assistant-instructions/token-effect:
+  en: 45346a1f38dabf78
+  zh: 6bf401f903c9adbd
+/deepseek-ai-dsh-assistants/model-experience/assistant-instructions/kv-cache-effect:
+  en: 45a45b6231b35952
+  zh: 7e1a7be3d070fb43
+/deepseek-ai-dsh-assistants/known-limitations-and-deferred-work:
+  en: 2af0033dc9a6435e
+  zh: e19ca371d74053ea
+/deepseek-ai-dsh-assistants/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

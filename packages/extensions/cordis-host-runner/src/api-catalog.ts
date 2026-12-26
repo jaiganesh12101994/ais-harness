@@ -169,7 +169,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: 'async register(definition: PresetDefinition): Promise<() => Promise<void>>',
-        description: 'Register and eagerly load a definition; activation failure remains visible in the roster.',
+        description: 'Register a definition and, unless it is hidden, load it; activation failure remains visible in the roster. Presets that extend it load again with the new rows.',
         parameters: [{ name: 'definition', description: 'Parsed configuration supplied by the declaring plugin.' }],
         returns: 'Definition disposer after activation or its diagnostic settles; the declaring plugin owns it.',
       },
@@ -181,7 +181,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: 'async list(): Promise<AgentPreset[]>',
-        description: 'Read every declared preset, including activation failures.',
+        description: 'Read every declared preset except hidden ones, including activation failures.',
         parameters: [],
         returns: 'Display metadata and loading diagnostics.',
       },
@@ -261,7 +261,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       },
       {
         signature: 'compositionInventory(): Promise<AgentPresetComposition[]>',
-        description: 'Read plugin rows without creating an Agent.',
+        description: 'Read the plugin rows of every preset that is not hidden, without creating an Agent.',
         parameters: [],
         returns: 'Current declaration metadata and activation states.',
       },
@@ -440,6 +440,31 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Read the session override without applying the configured default.',
         parameters: [{ name: 'session', description: 'session whose log supplies the override.' }],
         returns: 'the last logged policy, or `undefined` without one.',
+      },
+    ],
+  },
+  {
+    key: 'assistants',
+    summary: 'Owns the assistants file, registers each assistant as an agent preset, and starts its chats on its model.',
+    description: 'Owns the assistants file, registers each assistant as an agent preset, and starts its chats on its model.',
+    methods: [
+      {
+        signature: '@Remote async list(): Promise<Assistant[]>',
+        description: 'List the assistants that new chats can use.',
+        parameters: [],
+        returns: 'assistants in the order they were added.',
+      },
+      {
+        signature: '@Remote async save(request: AssistantSaveRequest): Promise<Assistant>',
+        description: 'Add an assistant or replace one\'s content, then announce `assistants/changed`. Open chats keep the earlier content until they are opened again after a restart.',
+        parameters: [{ name: 'request', description: 'the assistant.' }],
+        returns: 'the stored assistant.',
+      },
+      {
+        signature: '@Remote async delete(id: string): Promise<Assistant>',
+        description: 'Remove an assistant from the list, then announce `assistants/changed`. Its chats keep working, so its content stays in the file.',
+        parameters: [{ name: 'id', description: 'the assistant\'s id.' }],
+        returns: 'the removed assistant.',
       },
     ],
   },
@@ -7047,6 +7072,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'req', description: 'pending approval request.' }],
   },
   {
+    name: 'assistants/changed',
+    mode: 'emit',
+    signature: '\'assistants/changed\'(): void',
+    summary: 'An assistant was saved or deleted through this process.',
+    description: 'An assistant was saved or deleted through this process. Payload-free; consumers re-read `ctx.assistants.list()` (Remote `assistants/list`). Fires after new chats can use the change. Listener failures cannot veto it.',
+    parameters: [],
+  },
+  {
     name: 'authorization/settled',
     mode: 'emit',
     signature: '\'authorization/settled\'(key: CredentialKey, settlement: AuthorizationSettlement): void',
@@ -8115,12 +8148,28 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface AssembledSection {\n    complete?: boolean;\n    replacement?: string;\n    retire?: boolean;\n    order: number;\n    name: string;\n    text: string;\n    interpolate?: boolean;\n}',
   },
   {
+    name: 'Assistant',
+    declaration: 'export interface Assistant {\n    readonly id: string;\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly mode: AssistantMode;\n    readonly model?: AssistantModel;\n}',
+  },
+  {
     name: 'AssistantMessage',
     declaration: 'export interface AssistantMessage extends MessageBase {\n    readonly role: \'assistant\';\n    readonly source: ModelMessageSource;\n}',
   },
   {
+    name: 'AssistantMode',
+    declaration: 'export type AssistantMode = \'standard\' | \'chat\';',
+  },
+  {
+    name: 'AssistantModel',
+    declaration: 'export interface AssistantModel {\n    readonly provider: string;\n    readonly model: string;\n}',
+  },
+  {
     name: 'AssistantProviderMetadata',
     declaration: 'export interface AssistantProviderMetadata {\n    provider: string;\n    model: string;\n    replayState?: unknown;\n}',
+  },
+  {
+    name: 'AssistantSaveRequest',
+    declaration: 'export interface AssistantSaveRequest {\n    readonly id?: string;\n    readonly name: string;\n    readonly description: string;\n    readonly instructions: string;\n    readonly mode: AssistantMode;\n    readonly model?: AssistantModel;\n}',
   },
   {
     name: 'AssistantStreamFrame',
@@ -11652,7 +11701,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'PresetDefinition',
-    declaration: 'export interface PresetDefinition {\n    readonly id: string;\n    readonly name?: string;\n    readonly description?: string;\n    readonly order?: number;\n    readonly plugins: readonly (Omit<EntryOptions, \'id\' | \'disabled\'> & {\n        id?: string;\n        disabled?: EntryOptions[\'disabled\'] | JsExpr;\n    })[];\n}',
+    declaration: 'export interface PresetDefinition {\n    readonly id: string;\n    readonly name?: string;\n    readonly description?: string;\n    readonly order?: number;\n    readonly extends?: string;\n    readonly hidden?: boolean;\n    readonly plugins: readonly (Omit<EntryOptions, \'id\' | \'disabled\'> & {\n        id?: string;\n        disabled?: EntryOptions[\'disabled\'] | JsExpr;\n    })[];\n}',
   },
   {
     name: 'PresetDisplaySource',

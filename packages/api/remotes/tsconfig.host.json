@@ -20,6 +20,9 @@
     {
       "path": "../../llm/model-comparison"
     },
+    {
+      "path": "../../preset/assistants"
+    },
     { "path": "../../llm/auxiliary-model" },
     {
       "path": "../../../vendor/cordis"

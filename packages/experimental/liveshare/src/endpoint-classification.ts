@@ -237,6 +237,9 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'memories/list': 'owner-only', // the owner's saved notes
   'memories/save': 'owner-only', // the owner's saved notes
   'memories/delete': 'owner-only', // the owner's saved notes
+  'assistants/list': 'owner-only', // the owner's instructions
+  'assistants/save': 'owner-only', // the owner's instructions
+  'assistants/delete': 'owner-only', // the owner's instructions
   'messageFeedback/list': 'owner-only', // owner message feedback
   'messageFeedback/put': 'owner-only', // owner message feedback
   'pluginInventory/list': 'owner-only', // owner plugin inventory

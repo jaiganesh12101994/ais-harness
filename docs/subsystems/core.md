@@ -646,7 +646,8 @@ Registry of YAML-declared presets and the revisions live Agents retain.
  */
 presetForSession(session: Session): string | null
 
-/** Register and eagerly load a definition; activation failure remains visible in the roster.
+/** Register a definition and, unless it is hidden, load it; activation failure remains visible in the roster.
+ * Presets that extend it load again with the new rows.
  * @param definition Parsed configuration supplied by the declaring plugin.
  * @returns Definition disposer after activation or its diagnostic settles; the declaring plugin owns it.
  */
@@ -658,7 +659,7 @@ async register(definition: PresetDefinition): Promise<() => Promise<void>>
  */
 inspectCompositions(ctx?: Context): AgentPresetInspection[]
 
-/** Read every declared preset, including activation failures.
+/** Read every declared preset except hidden ones, including activation failures.
  * @returns Display metadata and loading diagnostics.
  */
 async list(): Promise<AgentPreset[]>
@@ -745,7 +746,7 @@ async recompose(ctx: Context, id: string): Promise<AgentPreset>
  */
 async acquireScope(id?: string): Promise<{ key: ScopeKey } & AsyncDisposable>
 
-/** Read plugin rows without creating an Agent.
+/** Read the plugin rows of every preset that is not hidden, without creating an Agent.
  * @returns Current declaration metadata and activation states.
  */
 compositionInventory(): Promise<AgentPresetComposition[]>

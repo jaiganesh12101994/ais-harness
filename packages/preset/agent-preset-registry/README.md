@@ -47,6 +47,8 @@ The Web definitions come from the `dsh-web-app` bundle, and the [`sdk-preset` pr
 
 The registry writes no declarations. The `read` Remote renders one declaration’s child list back as entry-list YAML (`!!js` conditions included) so a client can show what a preset composes; nothing accepts YAML back. A new preset or an override of a shipped one is a bundle patch: an `insert` of a `@deepseek-ai/dsh-agent-preset` row, or a patch keyed by that row’s id, installed into the profile with `plugin_manager`; Creator mode authors such bundles in conversation.
 
+A definition with `extends` starts from the rows of another preset: a row with the same top-level `id` changes that row, and other rows follow. It loads again whenever the extended preset is declared again. Extension has one level. A definition with `hidden: true` is absent from rosters and cannot be the default, but Sessions that record it still run; its plugins load when one of them needs it. [Assistants](../assistants/README.md) use both fields.
+
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 

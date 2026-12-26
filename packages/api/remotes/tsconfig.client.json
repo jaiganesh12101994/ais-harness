@@ -20,6 +20,9 @@
     {
       "path": "../../llm/model-comparison"
     },
+    {
+      "path": "../../preset/assistants"
+    },
     { "path": "../../llm/auxiliary-model" },
     { "path": "../../team/agent-team" },
     { "path": "../../client/product-analytics/tsconfig.client.json" },
