@@ -3537,6 +3537,31 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'memories',
+    summary: 'Owns the notes file, the `memory` tool, and the list each conversation receives.',
+    description: 'Owns the notes file, the `memory` tool, and the list each conversation receives.',
+    methods: [
+      {
+        signature: '@Remote list(): Promise<MemoryNote[]>',
+        description: 'List every saved note.',
+        parameters: [],
+        returns: 'notes in the order they were added.',
+      },
+      {
+        signature: '@Remote async save(request: MemorySaveRequest): Promise<MemoryNote>',
+        description: 'Add a note or replace one\'s text, then announce `memory/changed`.',
+        parameters: [{ name: 'request', description: 'the note; its text is stored on one line.' }],
+        returns: 'the stored note.',
+      },
+      {
+        signature: '@Remote async delete(id: string): Promise<MemoryNote>',
+        description: 'Remove one note, then announce `memory/changed`.',
+        parameters: [{ name: 'id', description: 'the note\'s id.' }],
+        returns: 'the removed note.',
+      },
+    ],
+  },
+  {
     key: 'messageFeedback',
     summary: 'Canonical message-feedback service.',
     description: 'Canonical message-feedback service. Every operation resolves the wire `sessionId` to a live Session before touching the log. It does so itself rather than through Typert\'s `session` lookup, because that lookup is Agent-bound and refuses a subagent child by design, while feedback needs only the Session behind the id: a live child\'s log is readable and ratable like any other. Mutations append to the live log; `list` reads the final state of the Session\'s feedback projection.',
@@ -7352,6 +7377,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'name', description: 'the configured `servers` key or registered name.' }, { name: 'status', description: 'the status now current for that server.' }],
   },
   {
+    name: 'memory/changed',
+    mode: 'emit',
+    signature: '\'memory/changed\'(): void',
+    summary: 'A note was saved or removed through this process.',
+    description: 'A note was saved or removed through this process. Payload-free; consumers re-read `ctx.memories.list()` (Remote `memories/list`). Fires after the file is replaced. Listener failures cannot veto the change.',
+    parameters: [],
+  },
+  {
     name: 'permission-presets/catalog-changed',
     mode: 'emit',
     signature: '\'permission-presets/catalog-changed\'(): void',
@@ -10954,6 +10987,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'McpServerRegistration',
     declaration: 'export type McpServerRegistration = Omit<EntryInput, \'enabled\'>;',
+  },
+  {
+    name: 'MemoryNote',
+    declaration: 'export interface MemoryNote {\n    readonly id: string;\n    readonly text: string;\n    readonly project?: string;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n}',
+  },
+  {
+    name: 'MemorySaveRequest',
+    declaration: 'export interface MemorySaveRequest {\n    readonly id?: string;\n    readonly text: string;\n    readonly project?: string;\n}',
   },
   {
     name: 'Mergeability',

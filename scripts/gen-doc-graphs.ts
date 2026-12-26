@@ -754,6 +754,13 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Waits for every configured backend, then publishes the domain form as one lifecycle-bound service for typed durable state.',
   },
   {
+    key: 'memories',
+    pkg: 'memory',
+    title: 'Saved notes',
+    mode: 'core',
+    note: 'Owns the notes kept between conversations, the `memory` tool, and the Host unary Remote contract of the Memory settings page.',
+  },
+  {
     key: 'messageFeedback',
     pkg: 'message-feedback',
     title: 'Lifecycle-bound message feedback',

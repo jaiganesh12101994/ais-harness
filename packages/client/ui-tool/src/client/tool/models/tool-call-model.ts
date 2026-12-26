@@ -126,6 +126,7 @@ const TOOL_TITLE_KEYS: Record<string, ToolTitleKey> = {
   team_task_update: 'tool.title.updateTeamTask',
   team_task_list: 'tool.title.listTeamTasks',
   wait_agent: 'tool.title.waitAgent',
+  memory: 'tool.title.memory',
 }
 
 /**

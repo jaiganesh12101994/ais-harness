@@ -292,6 +292,7 @@
     { "path": "./packages/feedback/command-feedback" },
     { "path": "./packages/schedule/schedule" },
     { "path": "./packages/schedule/tool-schedule" },
+    { "path": "./packages/context/memory" },
     { "path": "./packages/context/time-context" },
     { "path": "./packages/context/latest-reminder" },
     { "path": "./packages/context/progress-updates" },

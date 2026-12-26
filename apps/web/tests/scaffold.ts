@@ -330,6 +330,8 @@ export interface LaunchOptions {
    * still overrides.
    */
   computerUse?: true
+  /** Mount the shipped memory plugin; its notes live in the scaffold's harness home. */
+  memory?: true
   /** Keep the first-prompt title provider for plugin settings scenarios that issue no model calls. */
   keepSessionTitle?: true
   /** Keep the shipped personalized recommendation rows, whose two card skills enter the model-visible skill catalog. */
@@ -669,6 +671,8 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     // value into session.cwd — chdir below anchors all three to the temp
     // workspace, keeping the composition untouched.
     { id: 'agent-instructions', disabled: true },
+    // Memory adds a tool, a settings page and the user's own notes; scenarios about it opt in.
+    { id: 'memory', disabled: options.memory !== true },
     ...options.keepSessionTitle ? [] : [{ id: 'session-title-llm', disabled: true }],
     telemetryPatch,
     // Use an ephemeral port while preserving the shipped compression policy;
