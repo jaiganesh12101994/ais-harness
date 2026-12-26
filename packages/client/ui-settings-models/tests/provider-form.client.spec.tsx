@@ -131,7 +131,11 @@ function scriptedFace(options: {
           declared: options.declaredRoutes?.includes(provider) ?? false,
         })),
       ))),
-      discoverModels: discover,
+      // The page also looks for local servers; those lookups stay out of the spy these cases count.
+      discoverModels: vi.fn((ns: string, request: { baseURL?: string }) =>
+        ['http://127.0.0.1:11434/v1', 'http://127.0.0.1:1234/v1'].includes(request.baseURL ?? '')
+          ? Promise.resolve({ ok: false, error: { code: 'llm/refused', message: 'not running' } })
+          : (discover as (ns: string, request: object) => unknown)(ns, request)),
     },
     settings: {
       describe: vi.fn(() => Promise.resolve(remoteOk({ writable: true, namespaces: [namespace] }))),

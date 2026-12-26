@@ -151,9 +151,12 @@ Gemini 路由可设置 `thinkingConfig` 和 `requiresToolCallId`。已安装目�
 
 每次操作捕获当前 `providers` Config 引用。新增或修改的 provider 配置在表单持久化前验证；未更改的目录故障仍可编辑。路由集合或重试策略变化时原子更新注册；如果其他适配器已拥有所请求的路由，则保留先前路由。提供方条目的 profile 字段变化会就地生效，变更后的条目在保存前校验；路由已被其他适配器拥有的条目只让自身失败。配置重载移动条目后，适配器会重新判定每条路由由哪处声明生效。
 
+<a id="discover-models-from-endpoints"></a>
 ### 从端点发现模型
 
 插件会回答「该提供方可以提供哪些模型？」，供配置界面正在编辑或起草的路由使用。已安装目录提供的路由直接由目录回答，不发网络请求，并将其 `input` 数组保留为发现结果的 `inputModalities`；只有目录未描述的路由才会经网络询问。`openai-completions` 与 `openai-responses` 使用带 bearer 鉴权的 `GET {baseURL}/models`，`anthropic-messages` 则以 `x-api-key` 和 `anthropic-version` 使用原生 `GET /v1/models?limit=1000` 语义；其列表 URL 接受带或不带末尾 `/v1` 的 API 根地址，因为网关文档两种写法都会发布，且只有该列表 URL 会归一化这一段，模型请求收到的仍是配置原样的 `baseURL`。`google-generative-ai` 以 `x-goog-api-key` 使用 `GET {baseURL}/models?pageSize=1000`，因为其 `baseURL` 已包含 API 版本，例如 `/v1beta`。已配置且具名的路由会在 Host 内部提供已存凭据与 profile `headers`，因此通过 `cordis.patch.yml` 或 Cordis 配置设置的部署标头可以到达模型发现请求，但不会成为发现请求或 Models 页面的字段；表单中新键入的密钥仍优先于已存凭据。解析器接受标准 `data` 数组或富信息 `models` 对象，并归一化每个候选的 id、显示名、上下文窗口与最大输出 token 数；Anthropic 的 `max_input_tokens` 与 `max_tokens` 会进入相同容量字段，即使对象条目点名了另一个规范 id，对象键仍是请求 id，原始类型的对象属性会被忽略，缺失的显示名则回退到该请求 id。Gemini 的回答则是 `models` 数组：每个 `name` 去掉 `models/` 前缀后成为请求 id，`displayName`、`inputTokenLimit` 与 `outputTokenLimit` 填入相同字段，`supportedGenerationMethods` 不含 `generateContent` 的条目会被跳过。回答是界面可以提供给用户采纳的候选元数据——不存储任何内容，`cordis.patch.yml` 仍然是决定路由服务内容的唯一事实。
+
+对于本机上位于 Ollama 端口 11434 或 LM Studio 端口 1234 的 `openai-completions` 端点，会先通过该服务器自己的 API 读取（[`src/local-servers.ts`](src/local-servers.ts)）：Ollama 使用 `/api/tags`、`/api/ps` 与 `/api/show`，LM Studio 使用 `/api/v1/models` 或较早的 `/api/v0/models`。嵌入模型、不支持工具调用的 Ollama 模型以及托管在 Ollama 云端的模型不会列出，并会公布图像输入能力。两个服务器都自行决定运行时的上下文长度（通常为 4,096），且只对已加载的模型报告。因此列表为每个模型给出 64,000 token；运行长度更大时采用运行长度，但不超过模型上限。用户必须在服务器中设置相同的长度。服务器自己的 API 若未在每个请求 5 秒内响应，则回退到通用列表。
 
 ### 失败与恢复
 
@@ -207,6 +210,8 @@ Config 更新严格验证发生变化的 provider。初始加载将已存储的�
 | [`src/replay.ts`](src/replay.ts) | 带版本的 `ReplayEnvelope` 存储与校验 |
 | [`src/prefix-binding.ts`](src/prefix-binding.ts) | 请求前缀变化后省略 Anthropic thinking |
 | [`src/discovery.ts`](src/discovery.ts) | 面向配置界面的端点询问 |
+| [`src/local-servers.ts`](src/local-servers.ts) | Ollama 与 LM Studio 的模型列表 |
+| [`src/bounded-body.ts`](src/bounded-body.ts) | 限制大小地读取发现回复 |
 
 ### 注册与目录
 

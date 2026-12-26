@@ -212,6 +212,36 @@ describe('ModelsSettingsStore', () => {
     expect(controller.store.getSnapshot().namespaces.get(previous.ns)).toEqual(newer)
   })
 
+  it.each<[string, { default?: object; writable?: boolean; credentials?: 'failed' }, boolean]>([
+    ['replaces a default without a key', { default: { provider: 'deepseek-official', model: 'flash' } }, true],
+    ['replaces a default whose provider is gone', { default: { provider: 'removed', model: 'x' } }, true],
+    ['keeps a default that works', { default: { provider: 'openai', model: 'gpt' } }, false],
+    ['keeps the default when settings are read-only', { default: { provider: 'removed' }, writable: false }, false],
+    ['keeps the default when key state is unknown', { default: { provider: 'deepseek-official' }, credentials: 'failed' }, false],
+    ['does nothing in a profile without a default model', {}, false],
+  ])('%s', async (_name, given, replaced) => {
+    const namespace: SettingsNamespaceView = {
+      ns: 'agent-default-model', schema: {}, value: given.default as never, autoGenerate: true, applies: 'live', secrets: [], revision: 4,
+    }
+    const { ctx, mirror, face } = api({
+      describeSettings: async () => remoteOk({
+        writable: given.writable ?? true, hasDocument: false,
+        namespaces: given.default === undefined ? NAMESPACES : [...NAMESPACES, namespace],
+      }),
+      ...given.credentials === undefined ? {} : { describeCredentials: async () => remoteFail('no key service') },
+    })
+    const mutate = vi.spyOn(face.settings, 'mutate')
+    const controller = new ModelsSettingsStore(ctx, settingsSchema, mirror)
+    await controller.load()
+    await controller.replaceUnusableDefault('ollama', 'qwen3:8b')
+    if (!replaced) { expect(mutate).not.toHaveBeenCalled(); return }
+    expect(mutate).toHaveBeenCalledExactlyOnceWith('agent-default-model', [
+      { op: 'set', path: ['provider'], value: 'ollama' },
+      { op: 'set', path: ['model'], value: 'qwen3:8b' },
+      { op: 'unset', path: ['reasoningEffort'] },
+    ], 4)
+  })
+
   it('keeps an unanswered settings document unavailable when a write reply arrives', async () => {
     const { ctx, mirror } = api({ describeSettings: async () => remoteFail('settings offline') })
     const controller = new ModelsSettingsStore(ctx, settingsSchema, mirror)

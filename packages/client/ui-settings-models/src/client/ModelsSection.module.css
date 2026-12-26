@@ -458,6 +458,33 @@
   scroll-margin-bottom: 224px;
 }
 
+/* Servers found on this computer: one card, one line per server. */
+.localServers {
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-settings-card-fill);
+  border-radius: var(--dsw-radius-xl);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.localServer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.localServerText {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.localServer .secondaryButton {
+  flex: none;
+}
+
 .addBlock {
   display: flex;
   flex-direction: column;

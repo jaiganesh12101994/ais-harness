@@ -138,6 +138,9 @@ export interface ProviderRow {
 /** Shared preference namespace used on both the Models and Plugins pages. */
 export const AUXILIARY_NS = 'auxiliary-model'
 
+/** Settings namespace of the model new conversations start with. */
+const DEFAULT_MODEL_NS = 'agent-default-model'
+
 type CatalogResult = { catalog: ModelCatalog } | { error: string }
 
 /** The latest confirmed preferences and available models, or the catalog failure. */
@@ -297,6 +300,26 @@ export class ModelsSettingsStore {
     }
     this.updateAuxiliary(result)
     return 'error' in result ? result.error : null
+  }
+
+  /**
+   * Start new conversations with a newly added model when the current default cannot serve requests.
+   * A default that works, or whose key state could not be read, is kept. A refused write also keeps it:
+   * the provider is stored either way and the model can still be chosen in the composer.
+   * @param provider - the added provider route, already in the snapshot.
+   * @param model - the model of that route to start with.
+   */
+  async replaceUnusableDefault(provider: string, model: string): Promise<void> {
+    const { rows, namespaces, writable, credentialError } = this.store.getSnapshot()
+    const namespace = namespaces.get(DEFAULT_MODEL_NS)
+    if (namespace === undefined || !writable || credentialError !== null) return
+    const current = (namespace.value as { provider?: unknown }).provider
+    if (rows.some(row => row.entry.provider === current && providerUsable(row))) return
+    await this.ctx.remote.settings.mutate(DEFAULT_MODEL_NS, [
+      { op: 'set', path: ['provider'], value: provider },
+      { op: 'set', path: ['model'], value: model },
+      { op: 'unset', path: ['reasoningEffort'] },
+    ], namespace.revision)
   }
 
   private async readCatalog(refresh = false): Promise<CatalogResult> {

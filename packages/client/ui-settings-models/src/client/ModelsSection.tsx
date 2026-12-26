@@ -14,6 +14,7 @@ import type { LlmNativeAuth, SettingsNamespaceView } from '@deepseek-ai/dsh-api-
 import type {} from './slot-contract.ts'
 import { AuxiliaryModels, auxiliaryActions } from './AuxiliaryModels.tsx'
 import { CustomProviderCard } from './CustomProviderCard.tsx'
+import { LOCAL_SERVER_PROTOCOL, LocalServers } from './LocalServers.tsx'
 import { deriveKeyRef, PI_AI_ADAPTER_NS, PI_AI_PROFILE_PATH, protocolChoices, providerUsable, reasoningLevelChoices } from './store.ts'
 import type { ModelsSettingsStore, ProviderRow } from './store.ts'
 import type { ModelsOperations } from './operations.ts'
@@ -335,6 +336,11 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
     if (changed) void controller.load()
   }, [closeAdd, controller])
 
+  const showLocalServer = useCallback(async (provider: string, model: string): Promise<void> => {
+    await controller.load()
+    await controller.replaceUnusableDefault(provider, model)
+  }, [controller])
+
   const changeAddMode = useCallback((next: AddMode): void => {
     setAddMode(next)
     setVisited(previous => new Set([...previous, next]))
@@ -604,6 +610,16 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
             )
           })}
         </ul>
+      )}
+      {piAi !== undefined && state.writable && protocols.includes(LOCAL_SERVER_PROTOCOL) && (
+        <LocalServers
+          taken={state.rows.map(row => row.entry.provider)}
+          namespace={piAi}
+          operations={operations}
+          t={t}
+          disabled={state.status !== 'ready'}
+          onAdded={showLocalServer}
+        />
       )}
       <div className={styles['addBlock']}>
         {addOpen

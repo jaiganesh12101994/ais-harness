@@ -9,7 +9,10 @@
   - button "关闭"
   - heading "模型" [level=2]
   - paragraph: 填入各提供商的 API 密钥即可使用其模型。
-  - list
+  - region "本机模型":
+    - text: 本机模型
+    - button "重新检查"
+    - paragraph: 启动 Ollama 或 LM Studio 服务器即可免 API 密钥使用模型，然后重新检查。
   - tablist "添加方式":
     - tab "第三方模型提供商" [selected]
     - tab "自定义模型 API"

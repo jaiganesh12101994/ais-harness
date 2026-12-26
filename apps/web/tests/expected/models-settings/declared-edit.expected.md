@@ -105,6 +105,10 @@
             - option "所有错误"
       - button "取消"
       - button "保存"
+  - region "本机模型":
+    - text: 本机模型
+    - button "重新检查"
+    - paragraph: 启动 Ollama 或 LM Studio 服务器即可免 API 密钥使用模型，然后重新检查。
   - button "添加模型提供商"
   - region "辅助模型":
     - heading "辅助模型" [level=3]
