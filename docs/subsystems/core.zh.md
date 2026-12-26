@@ -487,7 +487,7 @@ interface RequestFinishPayload {
 }
 ```
 
-`agent/pre-step` 是请求推导前唯一的 waterfall（瀑布式）监听器链。`agent/turn-stopping` 在轮次没有工具或 steering（中途引导）后续时运行，先于最后一次 steering 排空。
+`agent/pre-step` 是请求推导前唯一的 waterfall（瀑布式）监听器链。`agent/turn-starting` 在轮次的第一个步骤读取模型选择之前运行一次。`agent/turn-stopping` 在轮次没有工具或 steering（中途引导）后续时运行，先于最后一次 steering 排空。
 
 `agent/created` 携带 `SessionStartSource`（会话生命周期为何开始；桥接层据此匹配其 SessionStart）：
 
@@ -1210,6 +1210,32 @@ Agent status changed (`idle` ⇄ `running`). A waking delivery enters `running` 
 ```
 
 Types: [Scoped](scope.zh.md)
+
+Source: [`packages/core/agent/src/runtime-types.ts`](../../packages/core/agent/src/runtime-types.ts)
+
+<a id="agentturn-starting--serial"></a>
+
+#### `agent/turn-starting` — serial
+
+The turn is open and has claimed its first input. Awaited before the first step reads its model selection and tools, so a listener can choose the turn's model through `agent.model.select(...)`. A throwing listener ends the turn with an error.
+
+```ts cordis-catalog
+/**
+ * The turn is open and has claimed its first input. Awaited before the
+ * first step reads its model selection and tools, so a listener can choose
+ * the turn's model through `agent.model.select(...)`. A throwing listener
+ * ends the turn with an error.
+ * @param payload.agent - the agent whose turn is starting.
+ * @param payload.messages - the claimed input; read-only here, `agent/pre-step` can replace it.
+ * @param payload.turn - the turn that is starting.
+ * @param payload.signal - the current turn's explicit abort signal.
+ * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+ * @mode serial
+ */
+'agent/turn-starting'( this: Scoped<Agent>, payload: { agent: Agent; messages: readonly UserMessage[]; turn: number; signal: AbortSignal }, ): Promise<void> | void
+```
+
+Types: [Scoped](scope.zh.md) · [UserMessage](session.zh.md)
 
 Source: [`packages/core/agent/src/runtime-types.ts`](../../packages/core/agent/src/runtime-types.ts)
 

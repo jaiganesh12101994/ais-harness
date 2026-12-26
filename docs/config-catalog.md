@@ -472,6 +472,43 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-attachment-local -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-auto-model -->
+<a id="deepseek-aidsh-auto-model"></a>
+
+## `@deepseek-ai/dsh-auto-model`
+
+- `inject`: `agents` · `llm` · `sessionProjections` · `tools`
+- `refs`: `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/llm/auto-model/src/index.ts`](../packages/llm/auto-model/src/index.ts)
+
+```ts config-catalog
+/** Automatic model choice settings. */
+export interface Config {
+  /** Whether new chats start on the quick model. Turning it off returns open chats to the main model. */
+  enabled: Volatile<boolean>
+  /** Quick model; `none` keeps every chat on the model the user chose. */
+  model: Volatile<ModelRoute | 'none'>
+  /** Longest message, in characters, that a quick model receives. */
+  maxInputChars: number
+  /** Most steps one turn runs on the quick model. */
+  maxSteps: number
+  /**
+   * Smallest context window, in tokens left after the output reservation, that the main model needs to take over a chat.
+   * Compaction refuses a switch to a window that its headroom fills.
+   */
+  minMainContextTokens: number
+}
+
+/** One provider route without generation controls. */
+export interface ModelRoute {
+  /** Registered provider route. */
+  provider: string
+  /** Provider-owned model id. */
+  model: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-auto-model -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-auxiliary-model -->
 <a id="deepseek-aidsh-auxiliary-model"></a>
 
@@ -6730,6 +6767,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-agent-team` | — | [`packages/client/ui-agent-team/src/index.ts`](../packages/client/ui-agent-team/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-approval` | — | [`packages/client/ui-approval/src/index.ts`](../packages/client/ui-approval/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-attachment` | — | [`packages/client/ui-attachment/src/index.ts`](../packages/client/ui-attachment/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-auto-model` | — | [`packages/client/ui-auto-model/src/index.ts`](../packages/client/ui-auto-model/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-chat` | — | [`packages/client/ui-chat/src/index.ts`](../packages/client/ui-chat/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-code-viewer` | — | [`packages/client/ui-code-viewer/src/index.ts`](../packages/client/ui-code-viewer/src/index.ts) |

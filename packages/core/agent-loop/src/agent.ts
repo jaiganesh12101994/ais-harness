@@ -293,6 +293,10 @@ export class ReactLoopAgent implements Agent {
     if (this.phase.kind !== 'running') throw new Error(`agent "${this.id}": pre-step outside running phase`)
     const signal = this.phase.abort.signal
     const claimed = this.inbox.claim(target, position.turn)
+    if (this.phase.step === 0) {
+      await this.dispatch.serial('agent/turn-starting', { messages: claimed, turn: position.turn, signal })
+      signal.throwIfAborted()
+    }
     const selection = this.model.current()
     if (selection === undefined) {
       throw new Error(`agent "${this.id}" has no provider/model: set AgentOptions.provider and AgentOptions.model or record a model selection`)

@@ -1881,6 +1881,7 @@ function renderLifecycle(): string {
     '  Note over Agent,Driver: claim pending next-step input plus one queued prompt',
     `  Driver-->>SDK: ${mermaidCode('agent/inbox/spliced')} pure deletion`,
     `  Driver-->>SDK: ${mermaidCode('agent/inbox/claimed')} { message, turn } per message`,
+    `  Driver->>Hooks: ${mermaidCode('agent/turn-starting')} serial`,
     '  Driver->>Tools: capture the root\'s entries as the step\'s ToolStep',
     `  Driver->>Prompt: ${mermaidCode('system-prompt/assemble')} waterfall with the ToolStep`,
     `  Driver->>Hooks: ${mermaidCode('agent/pre-step')} waterfall`,

@@ -479,7 +479,7 @@ interface RequestFinishPayload {
 }
 ```
 
-`agent/pre-step` is the only waterfall listener chain before request derivation. `agent/turn-stopping` runs when a turn has no tool or steering continuation, before one final steering drain.
+`agent/pre-step` is the only waterfall listener chain before request derivation. `agent/turn-starting` runs once before a turn's first step reads its model selection. `agent/turn-stopping` runs when a turn has no tool or steering continuation, before one final steering drain.
 
 `agent/created` carries a `SessionStartSource` (why the session lifecycle began; a bridge keys its SessionStart matcher on it):
 
@@ -1198,6 +1198,32 @@ Agent status changed (`idle` ⇄ `running`). A waking delivery enters `running` 
 ```
 
 Types: [Scoped](scope.md)
+
+Source: [`packages/core/agent/src/runtime-types.ts`](../../packages/core/agent/src/runtime-types.ts)
+
+<a id="agentturn-starting--serial"></a>
+
+#### `agent/turn-starting` — serial
+
+The turn is open and has claimed its first input. Awaited before the first step reads its model selection and tools, so a listener can choose the turn's model through `agent.model.select(...)`. A throwing listener ends the turn with an error.
+
+```ts cordis-catalog
+/**
+ * The turn is open and has claimed its first input. Awaited before the
+ * first step reads its model selection and tools, so a listener can choose
+ * the turn's model through `agent.model.select(...)`. A throwing listener
+ * ends the turn with an error.
+ * @param payload.agent - the agent whose turn is starting.
+ * @param payload.messages - the claimed input; read-only here, `agent/pre-step` can replace it.
+ * @param payload.turn - the turn that is starting.
+ * @param payload.signal - the current turn's explicit abort signal.
+ * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+ * @mode serial
+ */
+'agent/turn-starting'( this: Scoped<Agent>, payload: { agent: Agent; messages: readonly UserMessage[]; turn: number; signal: AbortSignal }, ): Promise<void> | void
+```
+
+Types: [Scoped](scope.md) · [UserMessage](session.md)
 
 Source: [`packages/core/agent/src/runtime-types.ts`](../../packages/core/agent/src/runtime-types.ts)
 

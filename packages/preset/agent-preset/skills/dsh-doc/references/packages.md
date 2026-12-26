@@ -85,6 +85,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@deepseek-ai/dsh-client-ui-agent-team` | no | Web shared task board for a subagent tree |
 | `@deepseek-ai/dsh-client-ui-approval` | no | Approval composer takeover over the scoped Remote Event waterfall |
 | `@deepseek-ai/dsh-client-ui-attachment` | no | Dynamic attachment presentation plugin for conversation input, message-image, and trajectory image slots |
+| `@deepseek-ai/dsh-client-ui-auto-model` | no | Choose the quick model and switch automatic model choice on or off |
 | `@deepseek-ai/dsh-client-ui-brand-official` | no | Official AIS Harness brand artwork and click-triggered home background |
 | `@deepseek-ai/dsh-client-ui-chat` | no | Chat Conversation target, node definitions, renderers, and details surface |
 | `@deepseek-ai/dsh-client-ui-code-viewer` | no | Read-only CodeMirror code viewer: provider of the `code.viewer` Component Factory with syntax highlighting, search, and copy |
@@ -384,6 +385,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
+| `@deepseek-ai/dsh-auto-model` | yes | Automatic model choice: quick model for simple chats, the chosen model when a task needs it |
 | `@deepseek-ai/dsh-auxiliary-model` | yes | Select a model and reasoning effort for each auxiliary task |
 | `@deepseek-ai/dsh-deepseek-llm-api-extensions` | no | Let other plugins add fields to model requests |
 | `@deepseek-ai/dsh-llm` | no | Provider-neutral LLM service interface for the AIS Harness |

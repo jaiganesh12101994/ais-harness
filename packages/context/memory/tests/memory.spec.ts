@@ -48,7 +48,7 @@ async function mount() {
   await ctx.plugin(NativeToolRegistry)
   ctx.loader.internal = {
     version: 'v2', import: () => Promise.resolve(MemoryStore),
-  } as unknown as NonNullable<typeof ctx.loader.internal>
+  } as never
   const id = await ctx.loader.create({ name: '@deepseek-ai/dsh-memory', config: {} })
   await ctx.loader.await()
   await vi.waitFor(() => { expect(ctx.get('memories')).toBeDefined() })
@@ -59,7 +59,7 @@ let sessions = 0
 async function agentIn(ctx: Context, cwd?: string): Promise<Agent> {
   const id = brandString<SessionId>(`memory-${++sessions}`)
   const session = await createUnpublishedSession(ctx, { id, ...cwd === undefined ? {} : { meta: { cwd } } })
-  return { id, session, ctx } as unknown as Agent
+  return { id, session, ctx } as never
 }
 
 /** Run one step's admission and return the memory texts it added, recording them in the session. */

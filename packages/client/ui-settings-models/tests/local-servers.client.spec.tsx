@@ -16,7 +16,7 @@ const found: ModelDiscoveryOutcome = { kind: 'found', models: [
 ] }
 
 function namespaceWith(value: object): SettingsNamespaceView {
-  return { ns: 'llm-pi-ai', value, revision: 7 } as unknown as SettingsNamespaceView
+  return { ns: 'llm-pi-ai', value, revision: 7 } as SettingsNamespaceView
 }
 
 function setup(answers: Record<string, ModelDiscoveryOutcome>, written?: SettingsWriteOutcome) {

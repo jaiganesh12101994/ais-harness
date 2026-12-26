@@ -84,6 +84,7 @@ import BrowserUseRegistry from '@deepseek-ai/dsh-browser-use'
 import * as StagehandBrowserTools from '@deepseek-ai/dsh-experimental-browser-use-stagehand-native'
 import TeamService from '@deepseek-ai/dsh-agent-team'
 import * as ToolTeam from '@deepseek-ai/dsh-tool-agent-team'
+import { mainModelTool } from '../packages/llm/auto-model/src/tool.ts'
 import MemoryStore from '@deepseek-ai/dsh-memory'
 import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
 import type PluginManager from '@deepseek-ai/dsh-plugin-manager'
@@ -737,6 +738,20 @@ const TOOL_PACKAGES: ToolPackage[] = [
     scope: ctx => catalogChildScopes.get(ctx) as Agent,
     note:
       'Four task-board tools share the subagent tree’s root Session. Enabling Team mode on the root Session adds task-board guidance alongside standard subagent delegation and control tools. Standard subagent controls provide required identity independently of Team mode; their result report instruction appears only while Team mode is off.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-auto-model',
+    dir: 'auto-model',
+    source: 'packages/llm/auto-model/src/tool.ts',
+    requires: ['ctx.tools', 'ctx.agents', 'ctx.sessionProjections', 'ctx.llm'],
+    writes: ['tool/call', 'auto-model/route', 'model/selection', 'tool/result'],
+    mount(ctx) {
+      // The plugin registers this definition per Agent, so the harvest registers it directly.
+      ctx.tools.register(mainModelTool(() => undefined))
+      return Promise.resolve()
+    },
+    note:
+      'The tool is offered only to an Agent that runs on the quick model of automatic model choice.',
   },
   {
     pkg: '@deepseek-ai/dsh-memory',

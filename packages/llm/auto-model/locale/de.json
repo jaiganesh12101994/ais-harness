@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Automatische Modellwahl",
+    "description": "Startet neue Chats mit einem schnellen Modell und wechselt zum gewählten Modell, wenn eine Aufgabe es braucht. Das schnelle Modell wählen Sie in den Einstellungen unter „Modelle“."
+  }
+}

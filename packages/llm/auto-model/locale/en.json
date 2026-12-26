@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Automatic model choice",
+    "description": "Starts new chats on a quick model and moves to the model you chose when a task needs it. Choose the quick model on the Models page in Settings."
+  }
+}

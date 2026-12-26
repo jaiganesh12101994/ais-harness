@@ -6937,6 +6937,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'payload', description: '.status - the status just entered (the transition\'s destination). Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.' }],
   },
   {
+    name: 'agent/turn-starting',
+    mode: 'serial',
+    signature: '\'agent/turn-starting\'( this: Scoped<Agent>, payload: { agent: Agent; messages: readonly UserMessage[]; turn: number; signal: AbortSignal }, ): Promise<void> | void',
+    summary: 'The turn is open and has claimed its first input.',
+    description: 'The turn is open and has claimed its first input. Awaited before the first step reads its model selection and tools, so a listener can choose the turn\'s model through `agent.model.select(...)`. A throwing listener ends the turn with an error.',
+    parameters: [{ name: 'payload', description: '.signal - the current turn\'s explicit abort signal. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.' }],
+  },
+  {
     name: 'agent/turn-stopping',
     mode: 'serial',
     signature: '\'agent/turn-stopping\'(this: Scoped<Agent>, payload: { agent: Agent; turn: number; signal: AbortSignal }): Promise<void> | void',

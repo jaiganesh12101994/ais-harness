@@ -63,6 +63,10 @@
     - id: subagent-model-selection-settings
       name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
 
+    # Quick model for simple chats; inactive until the user chooses one.
+    - id: auto-model
+      name: '@deepseek-ai/dsh-auto-model'
+
     # Notes the model and the user keep between conversations, and the `memory` tool.
     - id: memory
       name: '@deepseek-ai/dsh-memory'
@@ -407,6 +411,9 @@
 
     - id: remote-connection
       name: '@deepseek-ai/dsh-client-remote-connection'
+
+    - id: ui-auto-model
+      name: '@deepseek-ai/dsh-client-ui-auto-model'
 
     - id: ui-settings-memory
       name: '@deepseek-ai/dsh-client-ui-settings-memory'

@@ -468,6 +468,22 @@ declare module '@deepseek-ai/cordis' {
      */
     'agent/assistant-stream'(this: Scoped<Agent>, payload: { agent: Agent; frame: AssistantStreamFrame }): void
     /**
+     * The turn is open and has claimed its first input. Awaited before the
+     * first step reads its model selection and tools, so a listener can choose
+     * the turn's model through `agent.model.select(...)`. A throwing listener
+     * ends the turn with an error.
+     * @param payload.agent - the agent whose turn is starting.
+     * @param payload.messages - the claimed input; read-only here, `agent/pre-step` can replace it.
+     * @param payload.turn - the turn that is starting.
+     * @param payload.signal - the current turn's explicit abort signal.
+     * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+     * @mode serial
+     */
+    'agent/turn-starting'(
+      this: Scoped<Agent>,
+      payload: { agent: Agent; messages: readonly UserMessage[]; turn: number; signal: AbortSignal },
+    ): Promise<void> | void
+    /**
      * The turn is about to close: the model owes no response (no live tool
      * calls, no fresh steering). Awaited before the boundary commits — a
      * listener that objects steers (`agent.steer(...)`) and the machine

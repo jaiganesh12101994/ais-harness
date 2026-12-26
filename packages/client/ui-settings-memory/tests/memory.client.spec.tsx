@@ -15,7 +15,7 @@ import { apply as hostApply } from '../src/index.ts'
 import { MemorySection, type MemorySectionInjected, type MemorySectionProps } from '../src/client/MemorySection.tsx'
 import { en } from '../src/client/locales.ts'
 
-globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as typeof ResizeObserver
 afterEach(cleanup)
 
 const note = (id: string, text: string, project?: string): MemoryNote =>
@@ -54,8 +54,8 @@ async function mount(initial: MemoryNote[], served = true) {
   await ctx.configForms.describe().ensure()
   const entries = () => slots.entries('settings.section')
   const show = () => {
-    const face = entries()[0]!.inject!() as unknown as MemorySectionInjected
-    const Page = MemorySection as unknown as ComponentType<Partial<MemorySectionProps>>
+    const face: MemorySectionInjected = entries()[0]!.inject!() as never
+    const Page = MemorySection as ComponentType<Partial<MemorySectionProps>>
     render(<Page {...face} useMemory={bindSnapshotSelector(face.hooks.memory)} useSettings={bindSnapshotSelector(face.hooks.settings)}
       t={((key: keyof typeof en) => en[key]) as MemorySectionProps['t']} />)
   }

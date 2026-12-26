@@ -293,6 +293,7 @@
     { "path": "./packages/schedule/schedule" },
     { "path": "./packages/schedule/tool-schedule" },
     { "path": "./packages/context/memory" },
+    { "path": "./packages/llm/auto-model" },
     { "path": "./packages/context/time-context" },
     { "path": "./packages/context/latest-reminder" },
     { "path": "./packages/context/progress-updates" },

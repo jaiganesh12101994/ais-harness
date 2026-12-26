@@ -46,6 +46,12 @@ To change a provider’s model order, edit it in **Settings → Models** and dra
 
 If a saved default names a provider that was deleted, the composer displays **Select model** and blocks input until another model is selected.
 
+### Automatic model choice
+
+Choose a **Quick model** under **Settings → Models → Automatic model choice**. New chats with a short text message then start on it. When a task needs more, the quick model hands over to the model you chose, and the chat stays there. Long messages, attachments and many-step tasks also move to your model. A switch in the model menu turns this off for every chat.
+
+Your model needs a context window of 128K or more to take over; with a smaller one, chats start on your model as before. Simple messages are sent to the quick model’s provider, so choose one you trust with your conversations.
+
 ### Auxiliary models
 
 Choose the shared default and effort under **Settings → Models → Auxiliary models**. In your profile’s `cordis.patch.yml`, set `config.model` and `config.reasoningEffort` on the `auxiliary-model` row. The default `automatic` checks DeepSeek Flash through your account, then your API key. Set `config.candidates` to change the ordered list of provider and model pairs. If none are listed by their providers, tasks use the primary model. DeepSeek can use a cached or bundled list if its remote catalog is unavailable. An adapter or request error stops the task.

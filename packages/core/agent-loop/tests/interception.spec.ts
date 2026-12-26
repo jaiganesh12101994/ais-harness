@@ -79,6 +79,42 @@ function events(agent: Agent): readonly SessionEvent[] {
   return agent.session.snapshotEvents()
 }
 
+describe('agent/turn-starting', () => {
+  it('chooses the model of the turn that is starting, once per turn', async () => {
+    const adapter = new MockAdapter([toolCallResponse('c1', 'missing', {}), textResponse('done'), textResponse('again')])
+    const ctx = await harness(adapter)
+    const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
+    const turns: { turn: number; claimed: number }[] = []
+    ctx.on('agent/turn-starting', async ({ agent: subject, messages, turn }) => {
+      await Promise.resolve()
+      turns.push({ turn, claimed: messages.length })
+      subject.model.select({ provider: 'mock', model: `model-${turn}` })
+    })
+
+    for (const text of ['one', 'two']) {
+      send(agent, text)
+      await waitForIdle(ctx, agent)
+    }
+
+    expect(turns).toEqual([{ turn: 1, claimed: 1 }, { turn: 2, claimed: 1 }])
+    expect(adapter.requests.map(request => request.model)).toEqual(['model-1', 'model-1', 'model-2'])
+  })
+
+  it('ends the turn with an error when a listener throws', async () => {
+    const adapter = new MockAdapter([])
+    const ctx = await harness(adapter)
+    const agent = await ctx.agentLoop.create(brandString<SessionId>('a1'), { provider: 'mock', model: 'mock' })
+    ctx.on('agent/turn-starting', () => { throw new Error('no model') })
+
+    send(agent, 'one')
+    await waitForIdle(ctx, agent)
+
+    expect(adapter.requests).toEqual([])
+    const end = events(agent).find(event => event.type === 'turn/end')
+    expect(end?.type === 'turn/end' && end.data.reason.kind).toBe('error')
+  })
+})
+
 describe('agent/pre-step', () => {
   it('enter (default via next) records the user/message unchanged', async () => {
     const adapter = new MockAdapter([textResponse('ok')])

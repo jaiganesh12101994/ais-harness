@@ -61,10 +61,10 @@ const digest = (text: string): string => createHash('sha256').update(text).diges
 export class MemoryStore extends TypertRemoteService {
   static inject = ['agents', 'sessionProjections', 'tools']
 
-  static Config: z<Config> = z.object({
+  static Config = z.object({
     enabled: z.boolean().default(true).volatile(),
     maxContextBytes: z.number().step(1).min(1024).default(8192),
-  }) as unknown as z<Config>
+  })
 
   private readonly file = new NoteFile(dshPath('data', 'memory', 'notes.json'))
 

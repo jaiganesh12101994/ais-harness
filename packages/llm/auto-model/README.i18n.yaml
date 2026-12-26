@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/auto-model/README.md
+/:
+  en: a2cddcb967bfe042
+  zh: 4dd7fdfe15f372f2
+/deepseek-ai-dsh-auto-model:
+  en: cf41f23d952888d7
+  zh: 3f2125af97ce1a74
+/deepseek-ai-dsh-auto-model/summary:
+  en: a3b5af3afc11d372
+  zh: 98a1b24669b7ec44
+/deepseek-ai-dsh-auto-model/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: de4a2a92773d135e
+/deepseek-ai-dsh-auto-model/use-this-package:
+  en: d365bff47717cc08
+  zh: 2f4a5cfe06480923
+/deepseek-ai-dsh-auto-model/understand-the-implementation:
+  en: 33d84098f71d7217
+  zh: 93f68c4a7a2b2d15
+/deepseek-ai-dsh-auto-model/further-exploration:
+  en: 53502d847abb3c76
+  zh: 826d32abeef2a3a5
+/deepseek-ai-dsh-auto-model/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-auto-model/model-experience/hand-over-tool:
+  en: 5d4776c5c1f17215
+  zh: 1136fdfc7733990d
+/deepseek-ai-dsh-auto-model/model-experience/hand-over-tool/what-the-model-sees:
+  en: e06775592ba57531
+  zh: 805f5b326c4a01d9
+/deepseek-ai-dsh-auto-model/model-experience/hand-over-tool/token-effect:
+  en: 37b386d117fb01d9
+  zh: c456725e94231dea
+/deepseek-ai-dsh-auto-model/model-experience/hand-over-tool/kv-cache-effect:
+  en: 249f1cd9e90ac129
+  zh: 98cf4a19546aad63
+/deepseek-ai-dsh-auto-model/known-limitations-and-deferred-work:
+  en: a1c78c493909f68d
+  zh: c61415e4c640f5a7
+/deepseek-ai-dsh-auto-model/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

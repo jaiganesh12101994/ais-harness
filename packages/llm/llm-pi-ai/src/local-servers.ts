@@ -152,7 +152,8 @@ export async function discoverLocalServer(
         await response.body?.cancel()
         return undefined
       }
-      return JSON.parse(await readBounded(response, `${origin}${path}`)) as unknown
+      const answer: unknown = JSON.parse(await readBounded(response, `${origin}${path}`))
+      return answer
     } catch (error: unknown) {
       if (signal?.aborted) throw new LlmError('model discovery aborted by caller', 'ABORTED', { cause: error })
       // Not answering this address only means the general listing decides, and that reports the failure.
