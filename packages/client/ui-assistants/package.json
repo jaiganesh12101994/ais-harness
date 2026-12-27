@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-assistants",
   "description": "Create assistants and start chats with them",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },

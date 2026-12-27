@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-llm-deepseek-api-key",
   "description": "Connect to the model service with an API key",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },

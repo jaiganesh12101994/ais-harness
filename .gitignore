@@ -59,3 +59,16 @@ native/system/test/bin/
 /report.*.json
 /review-*.html
 /release/
+
+# Secrets and signing files
+.env.local
+.env.*.local
+*.pfx
+*.p12
+
+# Local leftovers
+/undefined/
+/apps/web/tests/tmp-*
+npm-debug.log*
+Thumbs.db
+desktop.ini

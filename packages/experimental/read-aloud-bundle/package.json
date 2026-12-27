@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-read-aloud-bundle",
   "description": "Read assistant replies aloud with cloud speech. Billed per character",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

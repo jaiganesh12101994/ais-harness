@@ -157,7 +157,7 @@ describe.skipIf(MODE === 'record')('web e2e: first-run DeepSeek credential setup
       ;(window as unknown as { __takeoverSightings: string[] }).__takeoverSightings = sightings
       setInterval(() => {
         if (document.querySelector(
-          '[role="dialog"][aria-label="预览版说明"], '
+          '[role="dialog"][aria-label="欢迎使用 AIS Harness"], '
           + '[role="dialog"][aria-label="连接模型提供方"]',
         ) !== null) {
           sightings.push('chrome')

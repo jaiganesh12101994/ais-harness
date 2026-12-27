@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-auto-model",
   "description": "Choose the quick model and switch automatic model choice on or off",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },

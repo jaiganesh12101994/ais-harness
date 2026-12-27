@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-deepseek-chat-import",
   "description": "Import your chats from a signed-in account or an export ZIP. Each chat becomes a session",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "icon": "./icon.svg",
   "publishConfig": {
     "access": "public"

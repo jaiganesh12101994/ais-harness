@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-web-search-providers",
   "description": "Search the web with Brave Search, Tavily, or SearXNG",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },

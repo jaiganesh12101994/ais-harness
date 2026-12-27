@@ -10,9 +10,9 @@ It is built on an **everything-is-a-plugin** architecture and powered by [Cordis
 
 Documentation: [docs](docs/user/index.md)
 
-## Developer preview
+## Status
 
-AIS Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+AIS Harness 0.4.0 is a full release. Plugin interfaces may still change between versions.
 
 Review the [safety notice](SAFETY.md) before running the project.
 

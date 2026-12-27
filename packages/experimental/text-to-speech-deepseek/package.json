@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-text-to-speech-deepseek",
   "description": "Turn text into speech with a cloud service. Needs an API key",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },

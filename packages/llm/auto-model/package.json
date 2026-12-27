@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-auto-model",
   "description": "Automatic model choice: quick model for simple chats, the chosen model when a task needs it",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },

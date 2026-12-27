@@ -10,9 +10,9 @@ AIS Harness 基于 DeepSeek AI 的 [DeepSeek Harness](https://github.com/deepsee
 
 文档：[docs](docs/user/index.zh.md)
 
-## 开发者预览
+## 状态
 
-AIS Harness 处于 _开发者预览_ 阶段，正在快速迭代。**未来将出现破坏兼容性的变更。**
+AIS Harness 0.4.0 为正式版本。插件接口在后续版本中仍可能变化。
 
 运行本项目前，请阅读[安全说明](SAFETY.zh.md)。
 

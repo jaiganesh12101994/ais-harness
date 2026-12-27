@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-web-deepseek-api",
   "description": "Search the web and read the text of web pages",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },

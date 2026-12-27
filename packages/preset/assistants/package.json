@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-assistants",
   "description": "The user's own assistants: instructions, tools and a model under one name",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "publishConfig": {
     "access": "public"
   },
