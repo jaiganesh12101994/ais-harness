@@ -955,6 +955,14 @@ const INPUT_PROBLEM_KEYS = {
   'not-a-bundle': 'installProblemNotBundle',
   'network': 'installProblemNetwork',
   'unknown': 'installProblemUnknown',
+  'zip-too-large': 'installZipTooLarge',
+  'zip-not-a-zip': 'installZipInvalid',
+  'zip-unsafe': 'installZipInvalid',
+  'zip-no-plugin': 'installZipNoPlugin',
+  'zip-several-plugins': 'installZipSeveral',
+  'zip-not-built': 'installZipNotBuilt',
+  'zip-already-installed': 'installProblemInstalled',
+  'zip-upload': 'installZipUploadFailed',
 } satisfies Record<InstallInputError['problem'], PluginManagerLocaleKey>
 
 /** One row of the install guide: a spec form's title, its example, and where the person finds it. */
@@ -1131,7 +1139,7 @@ function GuideExampleFillButton({ example, label, ariaLabel, disabled, onEditSpe
  */
 function InstallDialog({
   install, t, onClose, onEditSpec, onRun, onCancel, onReconcile, onToggleDetails, onEnableNow, onApproveBuilds,
-  onToggleRegistry, onChooseRegistry, onChangeRegistry, onUseGithubMirror, Portal,
+  onToggleRegistry, onChooseRegistry, onChangeRegistry, onUseGithubMirror, onInstallZip, Portal,
 }: {
   readonly install: InstallState
   readonly t: Translate
@@ -1150,7 +1158,11 @@ function InstallDialog({
   /** From the failed screen: back to the spec with the registry options unfolded. */
   readonly onChangeRegistry: () => void
   readonly onUseGithubMirror: () => void
+  readonly onInstallZip: (file: File) => void
 }): ReactNode {
+  const zipHintId = useId()
+  const zipInputRef = useRef<HTMLInputElement | null>(null)
+  const onChooseZip = useCallback((): void => { zipInputRef.current?.click() }, [])
   const errorId = useId()
   const templateHintId = useId()
   const guideId = useId()
@@ -1303,6 +1315,30 @@ function InstallDialog({
           {inputSentence === null && templateHint !== null
             ? <p id={templateHintId} className={css.templateHint} role="status">{templateHint}</p>
             : null}
+          <div className={css.zipRow}>
+            <Button
+              variant="outline"
+              disabled={checking}
+              aria-describedby={zipHintId}
+              onClick={onChooseZip}
+            >
+              {t('installZipChoose')}
+            </Button>
+            <span id={zipHintId} className={css.zipHint}>{t('installZipHint')}</span>
+            <input
+              ref={zipInputRef}
+              type="file"
+              hidden
+              accept=".zip,application/zip"
+              data-install-zip
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                // Clearing the field lets the same file be chosen again after a refusal.
+                event.currentTarget.value = ''
+                if (file !== undefined) onInstallZip(file)
+              }}
+            />
+          </div>
           <div className={css.optionsRow}>
             <button
               type="button"
@@ -2355,6 +2391,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
         onChooseRegistry={props.chooseRegistry}
         onChangeRegistry={props.changeRegistry}
         onUseGithubMirror={props.useGithubMirror}
+        onInstallZip={props.installZip}
       />
       {state.confirm === null ? null : (
         <ConfirmDialog

@@ -280,6 +280,24 @@ export type PluginSpecInspection =
     readonly registries?: Registry[]
   }
 
+/**
+ * Why a plugin ZIP was refused before anything installed. `not-built` is a source copy whose program files are
+ * missing or whose dependencies resolve only inside its own repository; `unsafe` names a path that cannot be unpacked.
+ */
+export type PluginZipProblem =
+  | 'too-large'
+  | 'not-a-zip'
+  | 'unsafe'
+  | 'no-plugin'
+  | 'several-plugins'
+  | 'not-built'
+  | 'already-installed'
+
+/** The answer of the plugin ZIP route: the tarball `installBundle` takes as its spec, or the refusal. */
+export type PluginZipAnswer =
+  | { readonly status: 'accepted'; readonly spec: string; readonly name: string; readonly version: string }
+  | { readonly status: 'refused'; readonly problem: PluginZipProblem; readonly reason: string }
+
 /** One registry a lookup asked, in order; the registry that answered carries no problem. */
 export interface RegistryAttempt {
   readonly registry: Registry

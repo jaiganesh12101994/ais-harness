@@ -28,6 +28,7 @@ import type {
   PluginUpdateStep,
   PluginVersion,
   PluginVersionList,
+  PluginZipProblem,
   ReadOnlyReason,
   Registry,
   RestartReason,
@@ -41,6 +42,7 @@ import type { ConfigLedger } from './config-ledger.ts'
 import type { PluginTabInstall, PluginTabUpdate } from './slot-contract.ts'
 import type { PluginTab } from './tab-ledger.ts'
 import { shortName } from './presentation.ts'
+import { uploadPluginZip } from './zip-upload.ts'
 import { BundleDetailController, type BundleDetailsState } from './detail-store.ts'
 import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
 
@@ -192,7 +194,7 @@ export function offeredRegistries(registries: PluginRegistries | null): Registry
 /** Why the typed spec was refused before anything installed. */
 export interface InstallInputError {
   /** The Host's refusal, or `shipped` for a listed bundle the installation supplies. */
-  readonly problem: PluginInspectProblem | 'shipped'
+  readonly problem: PluginInspectProblem | 'shipped' | `zip-${PluginZipProblem | 'upload'}`
   readonly reason: string
   /** The registries the check asked, in order, when the refusal came from asking them. */
   readonly registries?: readonly Registry[]
@@ -472,6 +474,8 @@ export interface PluginManagerFace {
   /** Hide immediately, abort a check, or request cancellation while retaining the Host-owned installation. */
   closeInstall: () => void
   editInstallSpec: (text: string) => void
+  /** Send a plugin ZIP to the Host, then install the package it holds. */
+  installZip: (file: File) => void
   /** Check the spec with the Host, then install it; from the failed screen, run it again. */
   runInstall: () => void
   /** Fold or unfold the registry options under the spec. */
@@ -810,6 +814,7 @@ export class PluginManagerController {
         this.patchInstall(install.phase === 'idle' ? { spec: text, inputError: null, subject: null }
           : { ...specAgain(install), spec: text, subject: null })
       },
+      installZip: (file) => { void this.installZip(file) },
       runInstall: () => { void this.runInstall() },
       toggleRegistryOptions: () => { this.patchInstall({ registryOpen: !this.getSnapshot().install.registryOpen }) },
       chooseRegistry: (choice) => {
@@ -1262,6 +1267,35 @@ export class PluginManagerController {
     this.registryRead = read
     read.done = this.readRegistries(read).finally(() => { delete read.done })
     void this.runInstall()
+  }
+
+  /**
+   * Have the Host check and keep a ZIP, then install the package tarball it answers with. The dialog then names the
+   * plugin and version found in the ZIP; a refused ZIP returns to the form with its reason.
+   */
+  private async installZip(file: File): Promise<void> {
+    if (this.getSnapshot().install.phase !== 'idle') return
+    this.abortInspect()
+    const controller = new AbortController()
+    this.inspectAbort = controller
+    this.patchInstall({ phase: 'checking', spec: file.name, inputError: null, subject: null, registryOpen: false })
+    let inputError: InstallInputError
+    try {
+      const answer = await uploadPluginZip(file, controller.signal)
+      if (this.gone(controller.signal)) return
+      if (answer.status === 'accepted') {
+        this.inspectAbort = undefined
+        this.patchInstall({ phase: 'idle', spec: answer.spec, confirmed: { title: answer.name, version: answer.version } })
+        await this.runInstall()
+        return
+      }
+      inputError = { problem: `zip-${answer.problem}`, reason: answer.reason }
+    } catch (error) {
+      if (this.gone(controller.signal)) return
+      inputError = { problem: 'zip-upload', reason: error instanceof Error ? error.message : String(error) }
+    }
+    this.inspectAbort = undefined
+    this.patchInstall({ phase: 'idle', spec: '', inputError })
   }
 
   /**

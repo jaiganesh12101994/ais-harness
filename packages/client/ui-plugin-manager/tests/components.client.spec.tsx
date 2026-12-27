@@ -148,6 +148,7 @@ function renderTab(
     cancelInstall: vi.fn(),
     reconcileInstall: vi.fn(),
     toggleInstallDetails: vi.fn(),
+    installZip: vi.fn(),
     toggleRegistryOptions: vi.fn(),
     chooseRegistry: vi.fn(),
     changeRegistry: vi.fn(),
@@ -2929,6 +2930,7 @@ describe('PluginManagerPage', () => {
     expect(screen.getByRole('button', { name: zh.installRun })).toHaveProperty('disabled', true)
     expect(form.getAllByRole('button')).toEqual([
       form.getByRole('button', { name: zh.close }),
+      form.getByRole('button', { name: zh.installZipChoose }),
       form.getByRole('button', { name: zh.installGuideToggle }),
       form.getByRole('button', { name: '安装源 中国大陆镜像源' }),
       form.getByRole('button', { name: zh.installRun }),

@@ -2717,12 +2717,18 @@ importers:
       execa:
         specifier: ^10.0.1
         version: 10.0.1
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.3
       hosted-git-info:
         specifier: ^9.0.3
         version: 9.0.3
       semver:
         specifier: ^7.8.5
         version: 7.8.5
+      tar:
+        specifier: ^7.5.22
+        version: 7.5.22
       yaml:
         specifier: ^2.9.0
         version: 2.9.0

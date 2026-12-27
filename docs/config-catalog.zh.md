@@ -4124,6 +4124,10 @@ export interface Config {
   detailMaxBytes?: number
   /** Largest image served beside a bundle detail document, in bytes. */
   detailImageMaxBytes?: number
+  /** Largest plugin ZIP the install dialog may upload, in bytes. */
+  zipMaxBytes?: number
+  /** Largest total size of a plugin ZIP's unpacked files, in bytes. */
+  zipMaxUnpackedBytes?: number
   /** Deadline of one npm file CDN request for an offered bundle's detail document. */
   detailFetchTimeoutMs?: number
   /** npm file CDNs that offered bundles are read from, in order; a read's `npmFileSources` moves the CDNs it names first. */

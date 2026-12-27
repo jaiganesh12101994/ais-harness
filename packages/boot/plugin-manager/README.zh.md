@@ -53,6 +53,8 @@ kind: "package-reference"
 
 `inspect(spec, options)` 在任何东西安装之前读出 spec 指向什么：注册表包名通过 `pnpm view` 询问注册表，在 profile 目录中运行，因而与安装使用同样的代理与认证设置；绝对路径读取其 `package.json`；git 地址或 tarball 只答复自己的形式和它被拉取的 `host`。答复携带名称、版本、描述、该包是否声明组合包，以及作答的 `registry`，否则给出 `problem`：`invalid-spec`、`already-installed`、`not-found`、`not-a-package`、`not-a-bundle`、`network` 或 `unknown`，并附上问过的 `registries`。调用方的 `signal` 或 `inspectTimeoutMs` 会结束查询。
 
+`POST /api/plugin-manager/zip` 以 `application/octet-stream` 请求体接收一个插件 ZIP，例如从 GitHub 下载的文件。包可以位于根目录、GitHub 的 `<仓库>-<分支>` 目录，或作为其下任意位置唯一的组合包。该路由解压归档但不运行其中任何内容，把组合包打包为 profile 的 `plugin-archives` 目录下的 tarball，并返回传给 `installBundle` 的 tarball 路径以及包的名称和版本。以下归档会被拒绝：超出大小限制、包含指向归档之外的路径、没有组合包或有多个组合包，或只是源代码副本，即缺少入口文件或 patch 文件，或依赖使用 `workspace:`、`catalog:` 或本地路径。已安装的包也会被拒绝。profile 之后会再次从该 tarball 安装，因此依赖仍被保存时它会保留；没有依赖引用的 tarball 会在一天之后、下一个 ZIP 到达时删除。
+
 已发布的安装提供 `package@<当前 AIS 版本>`。源码 Web 与开发 Desktop 提供 `link:<工作区包的绝对目录>`，目录来自当前 CLI 的安装位置，包括其开发符号链接。包名通过工作区清单解析；当前工作目录和预发布版本后缀不用于选择 checkout。包、bundle patch 或已构建入口缺失时报告诊断，不回退到注册表。使用 `pnpm install` 和 `pnpm run build` 准备 checkout。链接包使用该 checkout 的依赖与 peer；代码改变后仍需重新构建并重启。即使版本相同，注册表副本或其他 checkout 的链接也可能需要替换。
 
 官方按需安装调用和其他组合包相同的 `installBundle` 操作。注册表目标使用 `saveExact: true`；开发目标保留普通 `link:` 依赖。显式更新先删除已安装的包，再以当前 `enabled` 选择状态安装目标；没有 HMR 时，自启动起运行的组合包无法删除，因此安装直接覆盖它并报告 `restart-required`。删除之后安装失败或被取消时，该包保持未安装，重新安装的组合包排在选择列表末尾。关闭仅取消选择配置层，移除使用原有移除检查。安装失败恢复 profile 清单和锁文件；安装成功后激活失败可能保留已保存的依赖和选择。原有 peer 兼容性检查继续生效，不增加仅针对官方条目的版本准入规则。
@@ -103,6 +105,8 @@ CLI 提供 `ais plugin --profile <profile> version-exemptions`、`allow-version 
 | `idleTimeoutMs` | `600000` | service 包操作允许持续无捕获输出的最长毫秒数，达到即被管理器终止；继承描述符运行的 `ais plugin` 不受此上界约束。 |
 | `detailMaxBytes` | `1048576` | 组合包详细介绍文档的最大大小，以及为读取它而读取的 locale 文件的最大大小，单位字节。 |
 | `detailImageMaxBytes` | `5242880` | 与组合包详细介绍文档一同提供的图片的最大大小，单位字节。 |
+| `zipMaxBytes` | `52428800` | 安装对话框可上传的插件 ZIP 的最大大小，单位字节。 |
+| `zipMaxUnpackedBytes` | `209715200` | 插件 ZIP 解压后文件的最大总大小，单位字节。 |
 | `detailFetchTimeoutMs` | `15000` | 为读取当前安装提供、尚未安装的组合包的详细介绍文档而发出的单次 npm 文件 CDN 请求的时限。 |
 | `detailNpmFileSources` | `['jsdelivr', 'unpkg', 'npmmirror']` | 读取当前安装提供、尚未安装的组合包时按顺序使用的 npm 文件 CDN；一次读取的 `npmFileSources` 把其中列出的 CDN 移到最前。 |
 

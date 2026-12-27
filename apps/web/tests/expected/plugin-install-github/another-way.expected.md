@@ -3,6 +3,8 @@
   - button "关闭"
   - textbox "插件包名":
     - /placeholder: 例如 dsh-plugin-whale-pet
+  - button "选择 ZIP 文件"
+  - text: 从 GitHub 下载的插件 ZIP 文件
   - button "收起引导" [expanded]
   - button "安装源 中国大陆镜像源"
   - list:

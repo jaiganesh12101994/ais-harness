@@ -2675,3 +2675,54 @@ it.each(['bundle', 'row'] as const)('publishes %s activity before dispatch and s
   await f.controller.load()
   expect(observations).toHaveLength(count)
 })
+
+describe('installing a plugin ZIP', () => {
+  const file = new File(['zip'], 'hello-main.zip')
+  const serve = (answer: () => Promise<Response>) => {
+    const send = vi.fn(answer)
+    vi.stubGlobal('fetch', send)
+    vi.stubGlobal('document', { baseURI: 'http://127.0.0.1:3080/' })
+    onTestFinished(() => { vi.unstubAllGlobals() })
+    return send
+  }
+
+  it('uploads the file, then installs the tarball the Host kept under the name found in it', async () => {
+    const spec = '/profile/plugin-archives/dsh-hello-1.0.0-abc.tgz'
+    const send = serve(() => Promise.resolve(Response.json({ status: 'accepted', spec, name: 'dsh-hello', version: '1.0.0' })))
+    const { face, plugins, state } = bench({
+      inspect: vi.fn(() => Promise.resolve(ok({ status: 'accepted', kind: 'tarball', bundle: null, registry: null }))),
+    })
+    face.openInstall()
+    face.installZip(file)
+    expect(state().install.phase).toBe('checking')
+    await vi.waitFor(() => { expect(plugins.installBundle).toHaveBeenCalledWith(spec, expect.objectContaining({ enabled: false })) })
+    expect(send).toHaveBeenCalledWith(expect.stringMatching(/\/api\/plugin-manager\/zip$/), expect.objectContaining({ method: 'POST', body: file }))
+    expect(state().install.confirmed).toEqual({ title: 'dsh-hello', version: '1.0.0' })
+  })
+
+  it('returns to the form with the refusal, and with a failed upload', async () => {
+    serve(() => Promise.resolve(Response.json({ status: 'refused', problem: 'not-built', reason: './lib/index.js' })))
+    const { face, plugins, state } = bench()
+    face.openInstall()
+    face.installZip(file)
+    await vi.waitFor(() => { expect(state().install.inputError).toEqual({ problem: 'zip-not-built', reason: './lib/index.js' }) })
+    expect(state().install).toMatchObject({ phase: 'idle', spec: '' })
+    serve(() => Promise.resolve(new Response('gone', { status: 404 })))
+    face.installZip(file)
+    await vi.waitFor(() => { expect(state().install.inputError).toEqual({ problem: 'zip-upload', reason: 'HTTP 404: gone' }) })
+    expect(plugins.installBundle).not.toHaveBeenCalled()
+  })
+
+  it('drops the answer of an upload the person closed', async () => {
+    const answer = deferred<Response>()
+    serve(() => answer.promise)
+    const { face, plugins, state } = bench()
+    face.openInstall()
+    face.installZip(file)
+    face.closeInstall()
+    answer.resolve(Response.json({ status: 'accepted', spec: '/x.tgz', name: 'x', version: '1.0.0' }))
+    await Promise.resolve()
+    expect(state().install.open).toBe(false)
+    expect(plugins.inspect).not.toHaveBeenCalled()
+  })
+})

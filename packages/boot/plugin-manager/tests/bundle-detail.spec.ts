@@ -113,7 +113,7 @@ it('serves images beside a bundle document without caching and refuses other pat
   const served = await roomy('bundle=documented&document=guide%2FDETAIL.md&path=img%2Fshot.svg')
   expect([served.status, served.headers.get('content-type')]).toEqual([200, 'image/svg+xml'])
   expect(await served.text()).toContain('<svg')
-  expect([...connection.routes.keys()]).toEqual(['/api/plugin-manager/detail-file'])
+  expect([...connection.routes.keys()]).toEqual(['/api/plugin-manager/detail-file', '/api/plugin-manager/zip'])
 })
 
 it('reads only the named bundle manifest for its detail and images', async () => {

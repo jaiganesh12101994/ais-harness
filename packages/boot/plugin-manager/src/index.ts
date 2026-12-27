@@ -41,13 +41,14 @@ import { installPluginReference } from './plugin-reference.ts'
 import { approveBuilds, recordPendingBuilds } from './build-approval.ts'
 import { checkGitConnection, checkGithubConnection, type GithubConnectionFailure } from './github-connection.ts'
 import { chooseGitTransport, sshGitSpec } from './git-transport.ts'
+import { packPluginZip } from './plugin-zip.ts'
 import { newerVersions, VERSION_FIELDS, VERSION_LIST_FIELDS, versionFacts } from './versions.ts'
 import type {
   BundleDetail, BundleInfo, BundleRowInfo, ChangeResult, InspectOptions, InstallBundleOptions, ListBundlesOptions, ListVersionsOptions,
   ManagementError,
   PackageResult, PluginChange, PluginEntryId, PluginInfo, PluginInstallCancellation, PluginInstallProgress, PluginInstallRequestId,
   PluginRegistries, PluginSpecInspection, PluginUpdateResult, PluginUpdateStep, PluginVersion, PluginVersionList, Registry,
-  RegistryAttempt, UpdateBundleOptions,
+  PluginZipAnswer, RegistryAttempt, UpdateBundleOptions,
   PluginOperation, PluginOperationId,
 } from './types.ts'
 export type * from './types.ts'
@@ -87,6 +88,10 @@ export interface Config {
   detailMaxBytes?: number
   /** Largest image served beside a bundle detail document, in bytes. */
   detailImageMaxBytes?: number
+  /** Largest plugin ZIP the install dialog may upload, in bytes. */
+  zipMaxBytes?: number
+  /** Largest total size of a plugin ZIP's unpacked files, in bytes. */
+  zipMaxUnpackedBytes?: number
   /** Deadline of one npm file CDN request for an offered bundle's detail document. */
   detailFetchTimeoutMs?: number
   /** npm file CDNs that offered bundles are read from, in order; a read's `npmFileSources` moves the CDNs it names first. */
@@ -95,6 +100,9 @@ export interface Config {
 
 /** The Fetch route serving images beside bundle detail documents. */
 const DETAIL_FILE_PATH = '/api/plugin-manager/detail-file'
+
+/** The Fetch route receiving one plugin ZIP from the install dialog. */
+const PLUGIN_ZIP_PATH = '/api/plugin-manager/zip'
 
 /** An http(s) URL, as pnpm's `--registry` takes it. */
 const REGISTRY_URL = /^https?:\/\/\S+$/
@@ -341,6 +349,8 @@ export class PluginManager extends TypertRemoteService {
     versionLookupConcurrency: z.number().step(1).min(1).default(4),
     detailMaxBytes: z.natural().min(1).default(1024 * 1024),
     detailImageMaxBytes: z.natural().min(1).default(5 * 1024 * 1024),
+    zipMaxBytes: z.natural().min(1).default(50 * 1024 * 1024),
+    zipMaxUnpackedBytes: z.natural().min(1).default(200 * 1024 * 1024),
     detailFetchTimeoutMs: z.natural().min(1).max(MAX_TIMER_DELAY_MS).default(15000),
     detailNpmFileSources: z.array(z.union(NPM_FILE_SOURCES)).min(1).default([...NPM_FILE_SOURCES]),
   })
@@ -361,6 +371,8 @@ export class PluginManager extends TypertRemoteService {
   private readonly gitTransportTimeoutMs: number
   private readonly idleTimeoutMs: number
   private readonly pnpmCommand: string
+  private readonly zipMaxBytes: number
+  private readonly zipMaxUnpackedBytes: number
   private readonly versionListLimit: number
   private readonly versionLookupConcurrency: number
   private readonly configuredRegistries: Omit<PluginRegistries, 'resolved'>
@@ -390,6 +402,8 @@ export class PluginManager extends TypertRemoteService {
     this.gitTransportTimeoutMs = (config as Required<Config>).gitTransportTimeoutMs
     this.idleTimeoutMs = (config as Required<Config>).idleTimeoutMs
     this.pnpmCommand = (config as Required<Config>).pnpmCommand
+    this.zipMaxBytes = (config as Required<Config>).zipMaxBytes
+    this.zipMaxUnpackedBytes = (config as Required<Config>).zipMaxUnpackedBytes
     this.versionListLimit = (config as Required<Config>).versionListLimit
     this.versionLookupConcurrency = (config as Required<Config>).versionLookupConcurrency
     this.configuredRegistries = {
@@ -418,6 +432,9 @@ export class PluginManager extends TypertRemoteService {
       scope.effect(() => scope.connection.fetch.register({
         path: DETAIL_FILE_PATH, methods: ['GET'], requestBody: 'buffered', fetch: request => this.serveDetailFile(request),
       }), `plugin-manager: ${DETAIL_FILE_PATH}`)
+      scope.effect(() => scope.connection.fetch.register({
+        path: PLUGIN_ZIP_PATH, methods: ['POST'], requestBody: 'streaming', fetch: request => this.receiveZip(request),
+      }), `plugin-manager: ${PLUGIN_ZIP_PATH}`)
     })
   }
 
@@ -668,6 +685,44 @@ export class PluginManager extends TypertRemoteService {
     }
   }
 
+  /**
+   * Answer `POST ${PLUGIN_ZIP_PATH}`, whose body is one ZIP, with a {@link PluginZipAnswer}. The required content type
+   * is one a page of another origin cannot send without the browser asking this server first.
+   */
+  private async receiveZip(request: Request): Promise<Response> {
+    if (request.headers.get('content-type') !== 'application/octet-stream') {
+      await request.body?.cancel()
+      return new Response('content type must be application/octet-stream', { status: 415 })
+    }
+    const chunks: Uint8Array[] = []
+    let bytes = 0
+    const reader = request.body?.getReader()
+    while (reader !== undefined) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > this.zipMaxBytes) {
+        await reader.cancel()
+        const answer: PluginZipAnswer = { status: 'refused', problem: 'too-large', reason: `more than ${this.zipMaxBytes} bytes` }
+        return Response.json(answer)
+      }
+      chunks.push(value)
+    }
+    return Response.json(await packPluginZip(Buffer.concat(chunks), {
+      profileDir: this.profile.dir, installed: this.knownPackages(), maxUnpackedBytes: this.zipMaxUnpackedBytes,
+      savedSpecs: Object.values(readProfileManifest('ais', this.profile.dir).dependencies ?? {}),
+    }))
+  }
+
+  /** The packages an installation cannot add again: selected bundles, profile dependencies, and what the installation supplies. */
+  private knownPackages(): Set<string> {
+    const manifest = readProfileManifest('ais', this.profile.dir)
+    const installation = JSON.parse(readFileSync(this.profile.installAnchor, 'utf8')) as InstallationManifest
+    return new Set([
+      ...bundleSelection(manifest), ...Object.keys(manifest.dependencies ?? {}), ...Object.keys(installation.dependencies ?? {}),
+    ])
+  }
+
   /** Read what a spec names before installing it.
    * @param spec One package spec: a registry name, an absolute path, a git address, or a tarball.
    * @param options The registry asked first.
@@ -684,11 +739,7 @@ export class PluginManager extends TypertRemoteService {
       if (!(error instanceof InvalidInstallSpecError)) throw error
       return refused('invalid-spec', error.reason)
     }
-    const manifest = readProfileManifest('ais', this.profile.dir)
-    const installation = JSON.parse(readFileSync(this.profile.installAnchor, 'utf8')) as InstallationManifest
-    const known = new Set([
-      ...bundleSelection(manifest), ...Object.keys(manifest.dependencies ?? {}), ...Object.keys(installation.dependencies ?? {}),
-    ])
+    const known = this.knownPackages()
     const plan = registryPlan(options?.registry, await this.registries())
     const registry = plan[0] as Registry
     switch (parsed.kind) {
