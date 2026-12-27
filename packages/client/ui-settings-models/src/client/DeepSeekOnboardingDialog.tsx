@@ -42,7 +42,7 @@ export type DeepSeekOnboardingDialogProps =
 
 /* v8 ignore next 3 -- closed-union defaults only defend future source widening */
 function assertNever(_value: never): never {
-  throw new Error('unexpected provider onboarding state')
+  throw /* plain-error: unreachable onboarding state */ new Error('unexpected provider onboarding state')
 }
 
 /**

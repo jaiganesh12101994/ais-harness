@@ -69,7 +69,7 @@ export class SpendingFile {
     try {
       return fileSchema.parse(JSON.parse(source)).months
     } catch (error) {
-      throw new Error(`cost-control: ${this.path} is not a valid totals file; fix or move it`, { cause: error })
+      throw /* plain-error: a damaged local file is reported as written */ new Error(`cost-control: ${this.path} is not a valid totals file; fix or move it`, { cause: error })
     }
   }
 }

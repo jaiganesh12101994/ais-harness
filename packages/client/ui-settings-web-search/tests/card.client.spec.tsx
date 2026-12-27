@@ -151,13 +151,14 @@ describe('WebSearchCard billing', () => {
     expect(region(en.fetchSection).getByText('Overridden by fetchBaseURL、fetchApiKeyEnv', { exact: true })).toBeTruthy()
   })
 
-  it('lists the three billings and selects a new one for its capability only', () => {
+  it('lists account billing only where it is selected, and selects a new one for its capability only', () => {
     const { actions } = renderPage(apis())
     fireEvent.click(billingMenu(en.fetchSection))
     expect(screen.getAllByRole('menuitem').map(item => item.textContent))
       .toEqual(['Automatic', 'Signed-in DeepSeek account', 'DeepSeek API key'])
     fireEvent.click(screen.getByRole('menuitem', { name: 'DeepSeek API key' }))
     fireEvent.click(billingMenu(en.searchSection))
+    expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Automatic', 'DeepSeek API key'])
     fireEvent.click(screen.getByRole('menuitem', { name: 'Automatic' }))
     expect(actions.selectBilling.mock.calls).toEqual([['fetch', 'api-key']])
   })

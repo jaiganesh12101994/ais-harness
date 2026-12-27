@@ -26,7 +26,7 @@ export const FILE_DELETE_CHILD = 0x0040
  * DACLs or take ownership to escape the allowlist.
  */
 export const GRANT_MASK = (FILE_GENERIC_WRITE | DELETE | FILE_DELETE_CHILD) & ~STANDARD_RIGHTS_WRITE
-/** Full access used in the restricted token default DACL. */
+/** Full access used in the restricted token default DACL and in an owner's own grant. */
 export const FILE_ALL_ACCESS = 0x1F01FF
 /** CreateRestrictedToken flag that disables maximum privileges. */
 export const DISABLE_MAX_PRIVILEGE = 0x1
@@ -40,6 +40,8 @@ export const WinWorldSid = 1
 export const TokenGroups = 2
 /** TOKEN_INFORMATION_CLASS value for the token default DACL. */
 export const TokenDefaultDacl = 6
+/** SECURITY_INFORMATION flag selecting the owner. */
+export const OWNER_SECURITY_INFORMATION = 0x00000001
 /** SECURITY_INFORMATION flag selecting the DACL. */
 export const DACL_SECURITY_INFORMATION = 0x00000004
 /** SECURITY_INFORMATION flag selecting the mandatory integrity label. */
@@ -91,6 +93,8 @@ export const CONTAINER_INHERIT_ACE = 0x2
 export const MAX_PATH = 260
 /** Successful Win32 status code. */
 export const ERROR_SUCCESS = 0
+/** Win32 error reported when the caller lacks a required right. */
+export const ERROR_ACCESS_DENIED = 5
 /** Win32 error reported when an immediate byte-range lock cannot be obtained. */
 export const ERROR_LOCK_VIOLATION = 33
 /** Generic read access bit. */

@@ -136,6 +136,7 @@ function Answer({ answer, question, labels, startChat, t }: {
   if (answer.durationMs !== undefined) facts.push(t('seconds', { seconds: (answer.durationMs / 1000).toFixed(1) }))
   if (answer.outputTokens !== undefined) facts.push(t('tokens', { tokens: String(answer.outputTokens) }))
   if (answer.usd !== undefined) facts.push(answer.usd > 0 && answer.usd < 0.0001 ? '<$0.0001' : `$${answer.usd.toFixed(4)}`)
+  const copyLabel = copied ? t('copied') : t('copy')
   return <section className={css.answer} aria-labelledby={titleId} aria-busy={busy}>
     <h2 id={titleId} title={`${answer.provider}/${answer.model}`}>{answer.name}</h2>
     <p className={css.facts}>{answer.status === 'done' ? facts.join(' · ') : t(`status.${answer.status}`)}</p>
@@ -146,7 +147,7 @@ function Answer({ answer, question, labels, startChat, t }: {
       {answer.status === 'failed' ? <p className={css.error} role="alert">{answer.error ?? t('connectionFailed')}</p> : null}
     </div>
     {busy ? null : <div className={css.actions}>
-      <Button size="sm" variant="outline" disabled={answer.text === ''} onClick={copy}>{copied ? t('copied') : t('copy')}</Button>
+      <Button size="sm" variant="outline" disabled={answer.text === ''} onClick={copy}>{copyLabel}</Button>
       <Button size="sm" variant="outline" onClick={chat}>{t('startChat')}</Button>
     </div>}
   </section>

@@ -23,7 +23,7 @@
           - id: tool-registry-native
             name: '@deepseek-ai/dsh-tool-registry-native'
             config:
-              allow: [web_search, web_fetch]
+              allow: [web_search, web_fetch, use_main_model]
           - id: tool-web
             name: '@deepseek-ai/dsh-tool-web'
             config:

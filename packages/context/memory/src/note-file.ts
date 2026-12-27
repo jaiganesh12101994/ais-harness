@@ -62,7 +62,7 @@ export class NoteFile {
     try {
       return fileSchema.parse(JSON.parse(source)).notes as MemoryNote[]
     } catch (error) {
-      throw new Error(`memory: ${this.path} is not a valid notes file; fix or move it`, { cause: error })
+      throw /* plain-error: a damaged local file is reported as written */ new Error(`memory: ${this.path} is not a valid notes file; fix or move it`, { cause: error })
     }
   }
 

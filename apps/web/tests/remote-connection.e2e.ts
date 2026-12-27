@@ -608,7 +608,8 @@ describe('web e2e: one-use QR browser login', () => {
         await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(colorScheme)
         await dialog.getByRole('button', { name: '模型', exact: true }).click()
         const modelsHeading = dialog.getByRole('heading', { name: '模型', level: 2, exact: true })
-        await modelsHeading.locator('..').locator('..').locator(':scope > ul').waitFor({ state: 'attached' })
+        // Only configured providers are listed, and this fixture has none; the auxiliary section marks a loaded page.
+        await dialog.getByText('默认辅助模型', { exact: true }).waitFor()
         const models = await headingTypography(modelsHeading, 4)
         expect(models.title).toMatchObject({ fontSize: '16px', lineHeight: '24px', fontWeight: '500' })
         expect(models.intro).toMatchObject({ fontSize: '14px', lineHeight: '22px' })

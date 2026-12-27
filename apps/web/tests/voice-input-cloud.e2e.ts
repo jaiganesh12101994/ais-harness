@@ -129,7 +129,7 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     const input = page.locator('[data-composer-input]')
 
     await page.getByRole('button', { name: 'Open voice input setup', exact: true }).click()
-    const prompt = page.getByRole('dialog', { name: 'Cloud recognition requires a DeepSeek account or API key', exact: true })
+    const prompt = page.getByRole('dialog', { name: 'Cloud recognition requires a DeepSeek API key', exact: true })
     await prompt.waitFor()
     await compareOrRefreshGolden(SIGN_IN_EXPECTED, await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd), MODE)
     const tab = context.waitForEvent('page')
@@ -162,7 +162,7 @@ describe.skipIf(MODE === 'record')('web e2e: cloud dictation after DeepSeek sign
     await stop.waitFor()
     await page.waitForTimeout(300)
     await stop.click()
-    await page.getByText('Your DeepSeek sign-in has expired. Sign in again.', { exact: true }).waitFor({ timeout: 30_000 })
+    await page.getByText('A DeepSeek API key is needed. Add one in model settings.', { exact: true }).waitFor({ timeout: 30_000 })
     await page.getByRole('button', { name: 'Sign in to DeepSeek', exact: true }).waitFor()
     expect(services.recognitions).toHaveLength(2)
     expect(await input.innerText()).toBe(TEXT)

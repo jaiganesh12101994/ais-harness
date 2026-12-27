@@ -39,7 +39,7 @@ it('prices a discarded attempt at the route of its request and ignores other eve
     event('request/header', { header: { config: { provider: 'p', model: 'm' } } }),
   ])
   const attempt = event('assistant/attempt', {
-    turn: 1, step: 1, stream: [{ time: 1, chunk: { type: 'usage', usage: { inputTokens: 1_000_000, outputTokens: 0 } } }],
+    turn: 1, step: 1, stream: [{ type: 'chunk', time: 1, chunk: { type: 'usage', usage: { inputTokens: 1_000_000, outputTokens: 0 } } }],
   })
   expect(chargeOf(state, attempt)).toEqual({ provider: 'p', model: 'm', usd: 1 })
   expect(chargeOf(state, event('turn/start', { turn: 1 }))).toBeUndefined()

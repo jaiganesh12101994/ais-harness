@@ -34,9 +34,9 @@ kind: "package-reference"
 |---|---|---|
 | `chatLimit` | `0` | 一个对话最多可花费的金额；`0` 表示无上限 |
 | `monthLimit` | `0` | 所有对话在一个本地自然月内最多可花费的金额；`0` 表示无上限 |
-| `prices` | `[]` | 每百万 token 的价格，格式为 `{ provider, model, input, output, cacheRead, cacheWrite }`；条目会替换提供方适配器公布的价格 |
+| `prices` | `[]` | 每百万 token 的价格，格式为 `{ provider, model, input, output, cacheRead, cacheWrite }`；条目会替换内置价格或提供方适配器公布的价格 |
 
-Web bundle 提供 DeepSeek 官方模型的价格。pi-ai 适配器公布其目录中的价格。没有价格的模型（例如本地模型）在此不计费，也不会被拒绝。
+本包内置 DeepSeek 官方模型的公布价格。pi-ai 适配器公布其目录中的价格。没有价格的模型（例如本地模型）在此不计费，也不会被拒绝。
 
 上限在有价格的模型的每次请求之前检查，因此最后一次请求可能超出上限。被拒绝的请求会以 `SPENDING_LIMIT` 失败结束该轮次。提高上限或选择没有价格的模型后，对话可以继续。
 

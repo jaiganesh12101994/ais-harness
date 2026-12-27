@@ -12,6 +12,7 @@ import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import z from '@deepseek-ai/schemastery'
 import { chargeOf, costOf, routeKey, sessionCostProjection, type Route, type SessionCostState } from './cost.ts'
+import { PUBLISHED_PRICES } from './prices.ts'
 import { monthOf, SpendingFile } from './spending-file.ts'
 import type { MonthlySpending } from './types.ts'
 
@@ -148,13 +149,15 @@ export class Spending extends TypertRemoteService {
     }
   }
 
-  /** Price from the settings, else from the provider; a failed lookup means no known price. */
+  /** Price from the settings, else the published or provider-reported one; a failed lookup means no known price. */
   private async priceOf(route: Route, signal?: AbortSignal): Promise<LlmModelPricing | undefined> {
     const own = this.config.prices.find(entry => routeKey(entry) === routeKey(route))
     if (own !== undefined) {
       const { input, output, cacheRead, cacheWrite } = own
       return { input, output, cacheRead, cacheWrite }
     }
+    const published = PUBLISHED_PRICES[`${route.provider}/${route.model}`]
+    if (published !== undefined) return published
     try {
       return (await this.ctx.llm.resolveModelInfo(route.provider, route.model, signal)).pricing
     } catch {

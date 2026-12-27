@@ -156,7 +156,7 @@ export function attachPixelMark(canvas: HTMLCanvasElement, options: MarkArtwork,
     if (!moving() || !drawable()) return
     if (fill === 'pixels') {
       code ??= createCodeFill(options, ATLAS)
-      if (code === undefined) { fail(new Error('Home mark code Canvas context is unavailable')); return }
+      if (code === undefined) { fail(/* plain-error: browser drawing failure, logged by the page */ new Error('Home mark code Canvas context is unavailable')); return }
       code.resize(canvas, sceneWidth)
     }
     fill = fill === 'pixels' ? 'code' : 'pixels'
@@ -172,10 +172,10 @@ export function attachPixelMark(canvas: HTMLCanvasElement, options: MarkArtwork,
     try {
       if (source.width !== ATLAS.width * ATLAS.columns
         || source.height !== ATLAS.height * Math.ceil(ATLAS.frames / ATLAS.columns)) {
-        throw new Error('Home mark atlas dimensions do not match its frame geometry')
+        throw /* plain-error: browser drawing failure, logged by the page */ new Error('Home mark atlas dimensions do not match its frame geometry')
       }
       const reader = source.getContext('2d')
-      if (reader === null) { fail(new Error('Home mark atlas Canvas context is unavailable')); return }
+      if (reader === null) { fail(/* plain-error: browser drawing failure, logged by the page */ new Error('Home mark atlas Canvas context is unavailable')); return }
       reader.drawImage(image, 0, 0)
       pixels = reader.getImageData(0, 0, source.width, source.height).data
     } catch (error) {
@@ -187,7 +187,7 @@ export function attachPixelMark(canvas: HTMLCanvasElement, options: MarkArtwork,
     }
     begin()
   }
-  image.onerror = () => { fail(new Error('Home mark atlas could not be decoded')) }
+  image.onerror = () => { fail(/* plain-error: browser drawing failure, logged by the page */ new Error('Home mark atlas could not be decoded')) }
 
   function play(): void {
     if (failed || !moving() || !drawable() || started !== undefined) return

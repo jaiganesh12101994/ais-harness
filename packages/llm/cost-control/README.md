@@ -34,9 +34,9 @@ This package estimates what each conversation and each calendar month cost from 
 |---|---|---|
 | `chatLimit` | `0` | Most one conversation may cost; `0` sets no limit |
 | `monthLimit` | `0` | Most all conversations may cost in one local calendar month; `0` sets no limit |
-| `prices` | `[]` | Prices per million tokens as `{ provider, model, input, output, cacheRead, cacheWrite }`; an entry replaces the price the provider adapter publishes |
+| `prices` | `[]` | Prices per million tokens as `{ provider, model, input, output, cacheRead, cacheWrite }`; an entry replaces the included or adapter-published price |
 
-The Web bundle supplies prices for the official DeepSeek models. The pi-ai adapter publishes the prices of its catalog. A model without a price, such as a local one, costs nothing here and is never refused.
+The package includes the published prices of the official DeepSeek models. The pi-ai adapter publishes the prices of its catalog. A model without a price, such as a local one, costs nothing here and is never refused.
 
 A limit is checked before each request of a priced model, so the last request can exceed it. A refused request ends the turn with the `SPENDING_LIMIT` failure. Raising the limit or choosing a model without a price lets the conversation continue.
 

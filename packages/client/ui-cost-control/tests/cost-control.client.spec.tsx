@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentType } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
+import type {} from '../src/client/index.ts'
 import { CostPill, type CostPillProps } from '../src/client/CostPill.tsx'
 import { en } from '../src/client/locales.ts'
 import { formatCost } from '../src/client/money.ts'

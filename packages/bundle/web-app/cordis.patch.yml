@@ -67,22 +67,9 @@
     - id: auto-model
       name: '@deepseek-ai/dsh-auto-model'
 
-    # Estimated costs and spending limits. The prices are DeepSeek's published ones, in US dollars per million tokens;
-    # other providers' prices come from the model catalog.
+    # Estimated costs and spending limits.
     - id: cost-control
       name: '@deepseek-ai/dsh-cost-control'
-      config:
-        prices:
-          - provider: deepseek-official
-            model: deepseek-flash
-            input: 0.3
-            output: 1.2
-            cacheRead: 0.006
-          - provider: deepseek-official
-            model: deepseek-v4-pro
-            input: 1.32
-            output: 3.96
-            cacheRead: 0.044
 
     # Asks several models one question for the Compare page.
     - id: model-comparison

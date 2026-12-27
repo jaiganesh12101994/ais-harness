@@ -176,8 +176,8 @@ export class AgentPresetRegistry extends TypertRemoteService {
   private composition({ config, context }: Definition): { plugins: PresetDefinition['plugins']; baseUrl: string | undefined } {
     if (config.extends === undefined) return { plugins: config.plugins, baseUrl: context.baseUrl }
     const base = this.definitions.get(config.extends)
-    if (base === undefined) throw new Error(`Unknown agent preset to extend: ${config.extends}`)
-    if (base.config.extends !== undefined) throw new Error(`Agent preset ${config.extends} extends another preset and cannot be extended`)
+    if (base === undefined) throw /* plain-error: preset definition mistake, reported like the sibling checks */ new Error(`Unknown agent preset to extend: ${config.extends}`)
+    if (base.config.extends !== undefined) throw /* plain-error: preset definition mistake, reported like the sibling checks */ new Error(`Agent preset ${config.extends} extends another preset and cannot be extended`)
     const problem = entryListProblem(base.config.plugins)
     if (problem !== undefined) throw new Error(problem)
     return { plugins: extendedRows(base.config.plugins, config.plugins), baseUrl: base.context.baseUrl }

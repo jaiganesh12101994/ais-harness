@@ -361,6 +361,49 @@ describe('mergeAndApply failure paths', () => {
     expect(localFree).toHaveBeenCalledWith(11n) // label ACL
   })
 
+  /** A read whose directory has `owner` and no DACL, label, or descriptor. */
+  function ownedStub(owner: NativePtr) {
+    return vi.fn((
+      _path: unknown, _type: unknown, _info: unknown, ownerSlot: NativePtr, _group: unknown,
+      dacl: NativePtr, sacl: NativePtr, descriptor: NativePtr,
+    ) => {
+      koffi.encode(ownerSlot, PVOID, ptrAddress(owner))
+      for (const slot of [dacl, sacl, descriptor]) koffi.encode(slot, PVOID, 0n)
+      return 0
+    })
+  }
+
+  it('gives the owner Full control once when the label is denied, then grants again', () => {
+    const setNamedSecurityInfoW = vi.fn<Win32Bindings['setNamedSecurityInfoW']>(() => 0).mockReturnValueOnce(5)
+    const owner = craftSid(1, 0)
+    const api = aclApi({ getNamedSecurityInfoW: ownedStub(owner), setNamedSecurityInfoW })
+    grantWrite(api, 'E:\\granted', craftSid(1, 0), craftLowLabelSid(), craftWorldSid())
+    const label = abi.DACL_SECURITY_INFORMATION | abi.LABEL_SECURITY_INFORMATION
+    expect(setNamedSecurityInfoW.mock.calls.map(call => call[2])).toEqual([label, abi.DACL_SECURITY_INFORMATION, label])
+    const entry = (api.setEntriesInAclW as Mock).mock.calls[1]![1] as Buffer
+    expect(entry.readUInt32LE(0)).toBe(abi.FILE_ALL_ACCESS)
+    expect(entry.readBigUInt64LE(40)).toBe(ptrAddress(owner))
+  })
+
+  it.each([
+    ['the owner grant is denied too', 5, 'SetNamedSecurityInfoW', 5],
+    ['the owner grant fails otherwise', 87, 'SetNamedSecurityInfoW', 87],
+  ])('fails when %s', (_case, second, api, code) => {
+    const setNamedSecurityInfoW = vi.fn<Win32Bindings['setNamedSecurityInfoW']>(() => 0).mockReturnValueOnce(5).mockReturnValueOnce(second)
+    const stub = aclApi({ getNamedSecurityInfoW: ownedStub(craftSid(1, 0)), setNamedSecurityInfoW })
+    expect(() => { grantWrite(stub, 'E:\\granted', craftSid(1, 0), craftLowLabelSid(), craftWorldSid()) })
+      .toThrow(expect.objectContaining({ api, win32Code: code }))
+    expect(setNamedSecurityInfoW).toHaveBeenCalledTimes(2)
+  })
+
+  it('frees the descriptor of an ownerless directory and reports the denied grant', () => {
+    const localFree = vi.fn(() => 0n as NativePtr)
+    const api = aclApi({ getNamedSecurityInfoW: readStub(null, null, 6n), setNamedSecurityInfoW: vi.fn(() => 5), localFree })
+    expect(() => { grantWrite(api, 'E:\\granted', craftSid(1, 0), craftLowLabelSid(), craftWorldSid()) })
+      .toThrow(expect.objectContaining({ api: 'SetNamedSecurityInfoW', win32Code: 5 }))
+    expect(localFree.mock.calls.filter(([pointer]: unknown[]) => pointer === 6n)).toHaveLength(2)
+  })
+
   it('reports a failed descriptor LocalFree after a successful apply', () => {
     const api = aclApi({
       getNamedSecurityInfoW: readStub(null, null, 6n),

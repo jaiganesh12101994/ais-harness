@@ -213,7 +213,10 @@ it('uses 16px text for coarse-pointer font fields and preserves compact fine-poi
 
 it('shares settings card materials and control sizes in both palettes', async () => {
   const scaffold = await launchWebScaffold({
-    extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
+    extraOverlayPath: [
+      fileURLToPath(new URL('./fixtures/account-ui/cordis.patch.yml', import.meta.url)),
+      fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
+    ],
   })
   onTestFinished(() => scaffold.close())
   await scaffold.ctx.settings.mutate('ui-settings-account', [
@@ -294,6 +297,8 @@ it('shares settings card materials and control sizes in both palettes', async ()
     const field = dialog.getByLabel('提供商', { exact: true })
     await field.waitFor()
     expect(await appearance(field)).toMatchObject({ radius: '12px', height: 32 })
+    // The form, including its save button, follows an explicit provider choice.
+    await field.selectOption('minimax-cn')
     const save = await appearance(dialog.getByRole('button', { name: '保存', exact: true }))
     expect(save).toMatchObject({ radius: '12px', height: 36 })
     await compareOrRefreshGolden(join(EXPECTED, `${palette}.expected.md`),

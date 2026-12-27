@@ -310,7 +310,8 @@ describe('session.create reuse of a live blank Session', () => {
     const reused = await remote.create({ sessionId: brandString<SessionId>('draft'), agentPreset: 'minimal' })
 
     expect(reused).toMatchObject({ ok: true, value: { sessionId: 'draft', agentPreset: 'minimal' } })
-    expect(selections).toEqual([])
+    // Selecting the same preset again picks up a definition that changed since the Agent joined it.
+    expect(selections).toEqual([{ sessionId: 'draft', agentPreset: 'minimal' }])
   })
 
   it('validates the requested preset before touching the blank Session', async () => {

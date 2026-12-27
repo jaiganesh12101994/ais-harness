@@ -59,7 +59,7 @@ None.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- The plugin manager and store, automation tasks, the desktop menus and update windows, sign-in and pairing pages, and experimental plugins remain in English.
+- Most of the plugin manager, automation tasks, the desktop menus and update windows, sign-in and pairing pages, and experimental plugins remain in English.
 - Package titles and descriptions remain in English.
 - A native speaker has not yet reviewed the translation.
 

@@ -271,7 +271,8 @@ function BillingField(props: {
           </Tag>
         )}
       </div>
-      <Dropdown id={id} labelledBy={labelId} items={BILLINGS.map(mode => ({ id: mode, label: t(BILLING_COPY[mode].nameKey) }))}
+      {/* AIS offers no account sign-in, so account billing is listed only where settings already select it. */}
+      <Dropdown id={id} labelledBy={labelId} items={BILLINGS.filter(mode => mode !== 'account' || billing.value === 'account').map(mode => ({ id: mode, label: t(BILLING_COPY[mode].nameKey) }))}
         selectedId={billing.value} valueLabel={t(BILLING_COPY[billing.value].nameKey)}
         disabled={props.disabled || billing.advancedOverride.length > 0}
         // The menu offers only BILLINGS entries, so the fallback never applies.

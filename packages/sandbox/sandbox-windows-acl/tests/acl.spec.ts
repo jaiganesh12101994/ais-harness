@@ -9,6 +9,7 @@
  * whose per-test lock file is removed in cleanup.
  */
 
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -267,6 +268,27 @@ describe.skipIf(!isWin32)('ACL editing', () => {
     }
   })
 
+  it('grantWrite works in a folder its owner may only modify, as on a secondary drive', async () => {
+    const api = await win32()
+    const dir = scratch()
+    const child = join(dir, 'child.txt')
+    writeFileSync(child, 'x')
+    // Authenticated Users: Modify, with no inherited entry left.
+    execFileSync('icacls', [dir, '/inheritance:r', '/grant', '*S-1-5-11:(OI)(CI)M'], { stdio: 'ignore' })
+    const capabilitySid = sidFromString(api, 'S-1-4-4242-21')
+    const lowSid = lowLabelSid(api)
+    const world = worldSid(api)
+    try {
+      grantWrite(api, dir, capabilitySid, lowSid, world)
+      expect(readDirectAces(api, dir).some(ace => ace.sid === 'S-1-4-4242-21')).toBe(true)
+      expect(readLabelAces(api, dir)).toHaveLength(1)
+      // The child inherits the label; icacls prints it with the inherited flag.
+      expect(execFileSync('icacls', [child], { encoding: 'utf8' })).toMatch(/\(I\)\(NW\)/u)
+    } finally {
+      for (const sid of [capabilitySid, lowSid, world]) if (!isNullPtr(sid)) api.localFree(sid)
+    }
+  })
+
   it('grantWrite merges into the current DACL: an explicit Users ACE survives grant+revoke', async () => {
     const api = await win32()
     const dir = scratch()
@@ -345,11 +367,12 @@ describe.skipIf(!isWin32)('ACL editing', () => {
     const apply = vi.spyOn(api, 'setNamedSecurityInfoW')
     try {
       grantWrite(api, dir, capabilitySid, lowSid, world)
-      expect(apply).toHaveBeenCalledTimes(1)
+      // A temp folder on a secondary drive takes the owner's Full control first.
+      const applied = apply.mock.calls.length
       // The exact ACE, deny, and label now stand (the per-session grant
       // surviving from a previous server lifetime): the second grant is a read only.
       grantWrite(api, dir, capabilitySid, lowSid, world)
-      expect(apply).toHaveBeenCalledTimes(1)
+      expect(apply).toHaveBeenCalledTimes(applied)
       const aces = readDirectAces(api, dir)
       expect(aces.filter(ace => ace.sid === 'S-1-4-4242-2')).toHaveLength(1)
       expect(aces.filter(ace => ace.sid === 'S-1-1-0')).toHaveLength(1)

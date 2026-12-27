@@ -5,6 +5,10 @@
   - button "Plugins"
   - button "Automation tasks"
   - button "Unpin Automation tasks from sidebar"
+  - button "Assistants"
+  - button "Unpin Assistants from sidebar"
+  - button "Compare"
+  - button "Unpin Compare from sidebar"
   - button "More"
 - text: Workspaces
 - button "Search sessions"

@@ -9,6 +9,7 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { Win32Error } from '@deepseek-ai/dsh-win32-process'
 
 import { allocOverlapped, allocPtrSlot, decodePtr, decodeUint8At, decodeUint16At, decodeUint32At, getTempPath, isInvalidHandle, isNullPtr, ptrAddress, sameSidAt, throwLastError, throwWin32 } from './ffi.ts'
 import type { NativePtr, Win32Bindings } from './ffi.ts'
@@ -112,32 +113,36 @@ export function withPathLock<T>(api: Win32Bindings, path: string, action: () => 
 }
 
 /**
- * Read the directory's current explicit DACL and mandatory label via
+ * Read the directory's owner, current explicit DACL and mandatory label via
  * GetNamedSecurityInfoW.
  * Allocation contract (the POC's RevokeAccess, minus its missing checks): the
- * returned ACL pointer sits INSIDE the security descriptor allocation — only
+ * returned owner and ACL pointers sit INSIDE the security descriptor allocation — only
  * the descriptor may be LocalFree'd, and it must not be freed before
  * SetEntriesInAclW has consumed the ACL. Freeing the ACL pointer itself
  * corrupts the heap (verified the hard way).
  * @param api - the binding table.
- * @param path - the directory whose DACL and label are read.
- * @returns the current explicit DACL and label ACL (null when the directory carries none) plus their owning descriptor.
+ * @param path - the directory whose security information is read.
+ * @returns the owner SID, the current explicit DACL and the label ACL (null when the directory carries none) plus their owning descriptor.
  */
 function readCurrentSecurity(
   api: Win32Bindings,
   path: string,
-): { oldAcl: NativePtr | null; labelAcl: NativePtr | null; descriptor: NativePtr | null } {
+): { owner: NativePtr | null; oldAcl: NativePtr | null; labelAcl: NativePtr | null; descriptor: NativePtr | null } {
   const ownerSlot = allocPtrSlot()
   const groupSlot = allocPtrSlot()
   const daclSlot = allocPtrSlot()
   const saclSlot = allocPtrSlot()
   const descriptorSlot = allocPtrSlot()
   const readResult = api.getNamedSecurityInfoW(
-    path, abi.SE_FILE_OBJECT, abi.DACL_SECURITY_INFORMATION | abi.LABEL_SECURITY_INFORMATION,
+    path, abi.SE_FILE_OBJECT,
+    abi.OWNER_SECURITY_INFORMATION | abi.DACL_SECURITY_INFORMATION | abi.LABEL_SECURITY_INFORMATION,
     ownerSlot, groupSlot, daclSlot, saclSlot, descriptorSlot,
   )
   if (readResult !== abi.ERROR_SUCCESS) throwWin32(api, 'GetNamedSecurityInfoW', readResult, path)
-  return { oldAcl: decodePtr(daclSlot), labelAcl: decodePtr(saclSlot), descriptor: decodePtr(descriptorSlot) }
+  return {
+    owner: decodePtr(ownerSlot), oldAcl: decodePtr(daclSlot),
+    labelAcl: decodePtr(saclSlot), descriptor: decodePtr(descriptorSlot),
+  }
 }
 
 /**
@@ -342,9 +347,10 @@ function hasForeignGrant(oldAcl: NativePtr, sidPtr: NativePtr): boolean {
  * identical descriptor across the whole tree (eager inheritance; minutes on
  * large workspaces). Otherwise read-merge-write, so pre-existing explicit ACEs
  * survive (same shape as {@link revokeWrite}). Runs under the per-path lock.
- * The directory must be owned by the caller AND grant WRITE_OWNER (the label
- * lives in the SACL; owner-implicit rights cover only READ_CONTROL and
- * WRITE_DAC) — a Full-control workspace satisfies both.
+ * The label lives in the SACL and needs WRITE_OWNER, which an owner does not
+ * hold implicitly. Folders on a secondary drive usually inherit only Modify, so
+ * a denied apply first gives the owner Full control ({@link grantOwner}) and is
+ * then tried once more. A directory the caller neither owns nor fully controls fails.
  * @param api - the binding table.
  * @param path - the directory whose DACL and label gain the grant (the workspace or temp root).
  * @param sidPtr - the capability SID the ACE names.
@@ -359,35 +365,80 @@ export function grantWrite(
   worldSidPtr: NativePtr,
 ): void {
   withPathLock(api, path, () => {
-    const { oldAcl, labelAcl, descriptor } = readCurrentSecurity(api, path)
-    if (oldAcl !== null && labelAcl !== null
-      && hasExactGrant(oldAcl, sidPtr) && hasExactDeny(oldAcl, worldSidPtr)
-      && hasExactLabel(labelAcl, lowLabelSidPtr)) {
-      // The exact ACE, deny, and label stand: releasing the descriptor is the whole operation.
-      if (descriptor !== null) {
-        const freed = api.localFree(descriptor)
-        if (!isNullPtr(freed)) throwLastError(api, 'LocalFree', `grantWrite(${path}) descriptor`)
-      }
-      return
-    }
-    let label: NativePtr
     try {
-      label = buildLowLabelAcl(api, lowLabelSidPtr)
+      applyGrant(api, path, sidPtr, lowLabelSidPtr, worldSidPtr)
     } catch (error) {
-      // The read already owns a descriptor allocation; release it before the
-      // label failure propagates.
-      if (descriptor !== null) api.localFree(descriptor)
-      throw error
+      if (!isDeniedApply(error) || !grantOwner(api, path)) throw error
+      applyGrant(api, path, sidPtr, lowLabelSidPtr, worldSidPtr)
     }
-    mergeAndApply(
-      api, path,
-      Buffer.concat([
-        buildExplicitAccess(worldSidPtr, abi.DENY_ACCESS, abi.FILE_DELETE_CHILD, abi.CONTAINER_INHERIT_ACE),
-        buildExplicitAccess(sidPtr, abi.GRANT_ACCESS, abi.GRANT_MASK),
-      ]),
-      oldAcl, { kind: 'apply', acl: label }, descriptor, 'grantWrite',
-    )
   })
+}
+
+/** Whether Windows refused to change a directory's security descriptor. */
+function isDeniedApply(error: unknown): boolean {
+  return error instanceof Win32Error && error.api === 'SetNamedSecurityInfoW' && error.win32Code === abi.ERROR_ACCESS_DENIED
+}
+
+/**
+ * Give the directory's owner Full control of it and its children, as folders in a user profile have. The
+ * owner may always change the DACL, so this adds no authority the owner could not take.
+ * @param api - the binding table.
+ * @param path - the directory whose owner gains the ACE.
+ * @returns whether the ACE was applied; false when Windows reports no owner or the caller may not change the DACL.
+ */
+function grantOwner(api: Win32Bindings, path: string): boolean {
+  const { owner, oldAcl, descriptor } = readCurrentSecurity(api, path)
+  if (owner === null) {
+    if (descriptor !== null) api.localFree(descriptor) // best-effort: the caller reports the denied grant
+    return false
+  }
+  try {
+    mergeAndApply(
+      api, path, buildExplicitAccess(owner, abi.GRANT_ACCESS, abi.FILE_ALL_ACCESS), oldAcl, { kind: 'keep' }, descriptor, 'grantOwner',
+    )
+    return true
+  } catch (error) {
+    if (isDeniedApply(error)) return false
+    throw error
+  }
+}
+
+/** One read-merge-write attempt of {@link grantWrite}; the caller holds the per-path lock. */
+function applyGrant(
+  api: Win32Bindings,
+  path: string,
+  sidPtr: NativePtr,
+  lowLabelSidPtr: NativePtr,
+  worldSidPtr: NativePtr,
+): void {
+  const { oldAcl, labelAcl, descriptor } = readCurrentSecurity(api, path)
+  if (oldAcl !== null && labelAcl !== null
+    && hasExactGrant(oldAcl, sidPtr) && hasExactDeny(oldAcl, worldSidPtr)
+    && hasExactLabel(labelAcl, lowLabelSidPtr)) {
+    // The exact ACE, deny, and label stand: releasing the descriptor is the whole operation.
+    if (descriptor !== null) {
+      const freed = api.localFree(descriptor)
+      if (!isNullPtr(freed)) throwLastError(api, 'LocalFree', `grantWrite(${path}) descriptor`)
+    }
+    return
+  }
+  let label: NativePtr
+  try {
+    label = buildLowLabelAcl(api, lowLabelSidPtr)
+  } catch (error) {
+    // The read already owns a descriptor allocation; release it before the
+    // label failure propagates.
+    if (descriptor !== null) api.localFree(descriptor)
+    throw error
+  }
+  mergeAndApply(
+    api, path,
+    Buffer.concat([
+      buildExplicitAccess(worldSidPtr, abi.DENY_ACCESS, abi.FILE_DELETE_CHILD, abi.CONTAINER_INHERIT_ACE),
+      buildExplicitAccess(sidPtr, abi.GRANT_ACCESS, abi.GRANT_MASK),
+    ]),
+    oldAcl, { kind: 'apply', acl: label }, descriptor, 'grantWrite',
+  )
 }
 
 /**

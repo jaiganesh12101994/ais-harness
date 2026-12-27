@@ -48,12 +48,18 @@ export class ComparisonController {
   /** @param ctx - browser context carrying the `modelComparison` Remote. */
   constructor(private readonly ctx: Context) {}
 
-  /** @param question - the edited question. */
+  /**
+   * Edit the question the next comparison asks.
+   * @param question - the edited question.
+   */
   setQuestion(question: string): void {
     this.state.update((state) => { state.question = question })
   }
 
-  /** @param model - the model to add, or to remove when it is chosen; a fifth model is ignored. */
+  /**
+   * Choose a model for the next comparison, or stop using it.
+   * @param model - the model to add, or to remove when it is chosen; a fifth model is ignored.
+   */
   toggle(model: ComparedModel): void {
     this.state.update((state) => {
       const index = state.models.findIndex(chosen => same(chosen, model))

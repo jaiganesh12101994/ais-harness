@@ -20,7 +20,7 @@ export interface Route {
  * @param route - provider and model.
  * @returns a key that no other route shares.
  */
-export const routeKey = ({ provider, model }: Route): string => JSON.stringify([provider, model])
+export const routeKey = (route: Route): string => JSON.stringify([route.provider, route.model])
 
 /**
  * Price one request.

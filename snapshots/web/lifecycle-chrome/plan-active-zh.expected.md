@@ -5,6 +5,10 @@
   - button "插件"
   - button "自动化任务"
   - button "从侧边栏取消固定自动化任务"
+  - button "助手"
+  - button "从侧边栏取消固定助手"
+  - button "比较"
+  - button "从侧边栏取消固定比较"
   - button "更多"
 - text: 工作区
 - button "搜索会话"

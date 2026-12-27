@@ -55,19 +55,19 @@ export const Config: z<Config> = z.object({
  * @param config - the prefix, suffix, and complete-prompt policy.
  */
 export function apply(ctx: Context, config: Config): void {
-  const interpolate = !(config.literal ?? false)
+  const literal = config.literal === true ? { interpolate: false } : {}
   ctx.systemPrompt.section({
     name: PERSONA_PREFIX_SECTION,
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
     text: config.prefix,
-    interpolate,
+    ...literal,
     complete: config.complete ?? false,
   })
   ctx.systemPrompt.section({
     name: PERSONA_SUFFIX_SECTION,
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX'),
     text: config.suffix ?? '',
-    interpolate,
+    ...literal,
   })
   if (!(config.includeRuntimeContext ?? true)) ctx.systemPrompt.suppressRuntimeContext()
 }

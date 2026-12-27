@@ -96,16 +96,18 @@ it.each(['plain', 'signature'])('shows completed paragraph first lines with a ri
           document.body.append(probe)
           try {
             const style = getComputedStyle(path)
+            // The AIS mark is a filled shape; a stroked mark paints through its stroke.
+            const paint = style.stroke === 'none' ? style.fill : style.stroke
             return {
-              stroke: style.stroke.toLowerCase() === 'currentcolor' ? style.color : style.stroke,
+              paint: paint.toLowerCase() === 'currentcolor' ? style.color : paint,
               canvas: getComputedStyle(probe).color,
               length: (path as SVGPathElement).getTotalLength(),
             }
           } finally { probe.remove() }
         })
-        expect(colors.stroke).not.toBe('none')
-        expect(colors.stroke).not.toBe('transparent')
-        expect(colors.stroke).not.toBe(colors.canvas)
+        expect(colors.paint).not.toBe('none')
+        expect(colors.paint).not.toBe('transparent')
+        expect(colors.paint).not.toBe(colors.canvas)
         expect(colors.length).toBeGreaterThan(0)
       }
       try {

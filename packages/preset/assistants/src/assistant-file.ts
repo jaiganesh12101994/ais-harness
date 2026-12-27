@@ -66,7 +66,7 @@ export class AssistantFile {
     try {
       return fileSchema.parse(JSON.parse(source)).assistants
     } catch (error) {
-      throw new Error(`assistants: ${this.path} is not a valid assistants file; fix or move it`, { cause: error })
+      throw /* plain-error: a damaged local file is reported at startup and on the page as written */ new Error(`assistants: ${this.path} is not a valid assistants file; fix or move it`, { cause: error })
     }
   }
 

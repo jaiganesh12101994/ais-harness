@@ -69,13 +69,15 @@ export class ModelComparison extends TypertRemoteService {
           const usd = usage === undefined ? undefined : await spending?.charge({ provider, model }, usage)
           settled = true
           const { reason } = chunk
-          yield reason.kind === 'error' || reason.kind === 'aborted'
-            ? { type: 'failed', message: reason.failure.message, code: reason.failure.code }
-            : {
+          if (reason.kind === 'error' || reason.kind === 'aborted') {
+            yield { type: 'failed', message: reason.failure.message, code: reason.failure.code }
+          } else {
+            yield {
               type: 'done', durationMs, truncated: reason.kind === 'max-tokens',
               ...usage === undefined ? {} : { usage },
               ...usd === undefined ? {} : { usd },
             }
+          }
         }
       }
     } catch (error: unknown) {
